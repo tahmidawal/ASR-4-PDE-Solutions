@@ -61,4 +61,4 @@ multi_step_lr:
   gamma: 0.5
 
 epoch_val: 1
-epoch_save: 100 
+epoch_save: 500 

@@ -2,12 +2,12 @@
 #SBATCH --job-name=thera_math_8x_diag
 #SBATCH --account=bcqs-delta-gpu
 #SBATCH --partition=gpuA100x4
-#SBATCH --nodes=1
+#SBATCH --nodes=2
 #SBATCH --ntasks-per-node=1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=32G
 #SBATCH --gpus-per-node=1
-#SBATCH --time=24:00:00
+#SBATCH --time=2:00:00
 #SBATCH --output=logs/thera_math_8x_diag_%j.out
 #SBATCH --error=logs/thera_math_8x_diag_%j.err
 

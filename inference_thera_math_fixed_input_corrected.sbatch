@@ -2,7 +2,7 @@
 #SBATCH --job-name=thera_inf_32x_diag
 #SBATCH --account=bcqs-delta-gpu
 #SBATCH --partition=gpuA100x4
-#SBATCH --nodes=1
+#SBATCH --nodes=2
 #SBATCH --ntasks-per-node=1
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=16G
