@@ -53,6 +53,10 @@ class TheraNet(nn.Module):
         
         # Expand dimensions for broadcasting
         nu_squared = nu_squared.unsqueeze(0).expand(z.shape[0], -1)  # (batch_size, num_frequencies)
+        
+        # Handle t dimension properly - squeeze if needed
+        if t.dim() > 1:
+            t = t.squeeze(-1)  # Remove extra dimensions
         t_expanded = t.unsqueeze(-1).expand(-1, self.num_frequencies)  # (batch_size, num_frequencies)
         
         # Thermal decay: exp(-|ν|²κt)

@@ -297,3 +297,204 @@ class MathFunctionDownsampled(Dataset):
             'gt': hr_values,
             'scale': torch.tensor(s, dtype=torch.float32)  # Add explicit scale information
         }
+
+
+@register('pde-solution-implicit')
+class PDESolutionImplicit(Dataset):
+    """Wrapper for PDE solution dataset with implicit downsampling for super-resolution training"""
+    
+    def __init__(self, dataset, scale_min=1, scale_max=None, 
+                 augment=False, sample_q=None):
+        self.dataset = dataset
+        self.scale_min = scale_min
+        if scale_max is None:
+            scale_max = scale_min
+        self.scale_max = scale_max
+        self.augment = augment
+        self.sample_q = sample_q
+    
+    def __len__(self):
+        return len(self.dataset)
+    
+    def __getitem__(self, idx):
+        fem_solution, analytical_solution = self.dataset[idx]  # fem: (1, 64, 64), analytical: (1, H, W)
+        s = random.uniform(self.scale_min, self.scale_max)
+        
+        # The FEM solution is always 64x64, treat it as the low-resolution input
+        # The analytical solution at high resolution is our target
+        crop_lr = fem_solution  # (1, 64, 64)
+        crop_hr = analytical_solution  # (1, H, W) where H = target_resolution
+        
+        # For implicit representation, we need to sample from the high-res analytical solution
+        # The scale factor relates the 64x64 FEM to the sampled region
+        # Since FEM is fixed at 64x64, we need to crop from analytical solution accordingly
+        
+        # Calculate the crop size from analytical solution based on scale
+        # If s=2, we want a 128x128 region from analytical solution
+        # If s=4, we want a 256x256 region from analytical solution
+        w_hr = round(64 * s)
+        
+        # Crop from analytical solution if needed
+        if w_hr < crop_hr.shape[-1]:
+            # Random crop from the high-resolution analytical solution
+            x0 = random.randint(0, crop_hr.shape[-2] - w_hr)
+            y0 = random.randint(0, crop_hr.shape[-1] - w_hr)
+            crop_hr = crop_hr[:, x0: x0 + w_hr, y0: y0 + w_hr]
+            
+            # Keep source at full resolution - attention can handle different sizes
+            # This avoids tensor size mismatch issues in batching
+            
+            # Also crop the corresponding region from FEM solution
+            fem_x0 = round(x0 * 64 / analytical_solution.shape[-2])
+            fem_y0 = round(y0 * 64 / analytical_solution.shape[-1])
+            fem_size = round(w_hr * 64 / analytical_solution.shape[-1])
+            
+            # Ensure we don't go out of bounds
+            fem_size = min(fem_size, 64)
+            fem_x0 = min(fem_x0, 64 - fem_size)
+            fem_y0 = min(fem_y0, 64 - fem_size)
+            
+            crop_lr = crop_lr[:, fem_x0: fem_x0 + fem_size, fem_y0: fem_y0 + fem_size]
+            
+            # Resize crop_lr back to 64x64 if needed
+            if crop_lr.shape[-1] != 64:
+                crop_lr = resize_fn_single_channel(crop_lr, (64, 64))
+        
+        if self.augment:
+            hflip = random.random() < 0.5
+            vflip = random.random() < 0.5
+            dflip = random.random() < 0.5
+            
+            def augment(x):
+                if hflip:
+                    x = x.flip(-2)
+                if vflip:
+                    x = x.flip(-1)
+                if dflip:
+                    x = x.transpose(-2, -1)
+                return x
+            
+            crop_lr = augment(crop_lr)
+            crop_hr = augment(crop_hr)
+        
+        hr_coord, hr_values = to_function_samples(crop_hr.contiguous())
+        
+        if self.sample_q is not None:
+            sample_lst = np.random.choice(
+                len(hr_coord), self.sample_q, replace=False)
+            hr_coord = hr_coord[sample_lst]
+            hr_values = hr_values[sample_lst]
+        
+        cell = torch.ones_like(hr_coord)
+        cell[:, 0] *= 2 / crop_hr.shape[-2]
+        cell[:, 1] *= 2 / crop_hr.shape[-1]
+        
+        return {
+            'inp': crop_lr,
+            'coord': hr_coord,
+            'cell': cell,
+            'gt': hr_values,
+            'scale': torch.tensor(s, dtype=torch.float32)
+        }
+
+
+@register('pde-solution-attention-implicit')
+class PDESolutionAttentionImplicit(Dataset):
+    """Wrapper for attention-based PDE solution dataset"""
+    
+    def __init__(self, dataset, scale_min=1, scale_max=None, 
+                 augment=False, sample_q=None):
+        self.dataset = dataset
+        self.scale_min = scale_min
+        if scale_max is None:
+            scale_max = scale_min
+        self.scale_max = scale_max
+        self.augment = augment
+        self.sample_q = sample_q
+    
+    def __len__(self):
+        return len(self.dataset)
+    
+    def __getitem__(self, idx):
+        data = self.dataset[idx]
+        fem_solution = data['fem_solution']  # (1, 64, 64)
+        analytical_solution = data['analytical_solution']  # (1, H, W)
+        source_term = data['source_term']  # (1, source_res, source_res)
+        k1, k2 = data['k1'], data['k2']
+        
+        s = random.uniform(self.scale_min, self.scale_max)
+        
+        # The FEM solution is always 64x64
+        crop_lr = fem_solution  # (1, 64, 64)
+        crop_hr = analytical_solution  # (1, H, W)
+        crop_source = source_term  # (1, source_res, source_res)
+        
+        # Calculate the crop size from analytical solution based on scale
+        w_hr = round(64 * s)
+        
+        # Crop from analytical solution and source if needed
+        if w_hr < crop_hr.shape[-1]:
+            # Random crop from the high-resolution analytical solution
+            x0 = random.randint(0, crop_hr.shape[-2] - w_hr)
+            y0 = random.randint(0, crop_hr.shape[-1] - w_hr)
+            crop_hr = crop_hr[:, x0: x0 + w_hr, y0: y0 + w_hr]
+            
+            # Keep source at full resolution - attention can handle different sizes
+            # This avoids tensor size mismatch issues in batching
+            
+            # Also crop the corresponding region from FEM solution
+            fem_x0 = round(x0 * 64 / analytical_solution.shape[-2])
+            fem_y0 = round(y0 * 64 / analytical_solution.shape[-1])
+            fem_size = round(w_hr * 64 / analytical_solution.shape[-1])
+            
+            # Ensure we don't go out of bounds
+            fem_size = min(fem_size, 64)
+            fem_x0 = min(fem_x0, 64 - fem_size)
+            fem_y0 = min(fem_y0, 64 - fem_size)
+            
+            crop_lr = crop_lr[:, fem_x0: fem_x0 + fem_size, fem_y0: fem_y0 + fem_size]
+            
+            # Resize crop_lr back to 64x64 if needed
+            if crop_lr.shape[-1] != 64:
+                crop_lr = resize_fn_single_channel(crop_lr, (64, 64))
+        
+        if self.augment:
+            hflip = random.random() < 0.5
+            vflip = random.random() < 0.5
+            dflip = random.random() < 0.5
+            
+            def augment(x):
+                if hflip:
+                    x = x.flip(-2)
+                if vflip:
+                    x = x.flip(-1)
+                if dflip:
+                    x = x.transpose(-2, -1)
+                return x
+            
+            crop_lr = augment(crop_lr)
+            crop_hr = augment(crop_hr)
+            crop_source = augment(crop_source)
+        
+        hr_coord, hr_values = to_function_samples(crop_hr.contiguous())
+        
+        if self.sample_q is not None:
+            sample_lst = np.random.choice(
+                len(hr_coord), self.sample_q, replace=False)
+            hr_coord = hr_coord[sample_lst]
+            hr_values = hr_values[sample_lst]
+        
+        cell = torch.ones_like(hr_coord)
+        cell[:, 0] *= 2 / crop_hr.shape[-2]
+        cell[:, 1] *= 2 / crop_hr.shape[-1]
+        
+        return {
+            'inp': crop_lr,
+            'source': crop_source,
+            'coord': hr_coord,
+            'cell': cell,
+            'gt': hr_values,
+            'scale': torch.tensor(s, dtype=torch.float32),
+            'k1': torch.tensor(k1, dtype=torch.float32),
+            'k2': torch.tensor(k2, dtype=torch.float32)
+        }

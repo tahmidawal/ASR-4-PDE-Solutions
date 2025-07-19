@@ -1,13 +1,14 @@
 #!/bin/bash
 #SBATCH --job-name=thera_inf_32x_diag
 #SBATCH --account=bcqs-delta-gpu
-#SBATCH --partition=gpuA100x4
+#SBATCH --partition=gpuA40x4
 #SBATCH --nodes=2
 #SBATCH --ntasks-per-node=1
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=16G
 #SBATCH --gpus-per-node=1
 #SBATCH --time=02:00:00
+
 #SBATCH --output=logs/thera_inf_32x_diag_%j.out
 #SBATCH --error=logs/thera_inf_32x_diag_%j.err
 
@@ -43,7 +44,7 @@ echo "Testing scales: 2x, 4x, 6x, 8x"
 echo "Testing functions: diagonal combinations + superposition"
 
 # Run corrected inference - diagonal combinations + superposition, all scales
-python inference_thera_math_fixed_input.py \
+python inference_thera_math.py \
     --thera_model save/thera_math_training_8x_diagonal/epoch-best.pth \
     --output_dir results/thera_fixed_input_corrected_diagonal_8x \
     --scale_factors 2 4 6 8 \
