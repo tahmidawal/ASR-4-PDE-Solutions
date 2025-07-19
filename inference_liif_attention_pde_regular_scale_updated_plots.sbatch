@@ -40,13 +40,13 @@ MODEL_PATH="./save/liif_attention_pde_higher_source_res/epoch-best.pth"
 
 # Run inference with all k combinations
 echo "Running inference with all k combinations..."
-python inference_liif_attention_pde.py \
+python "inference_liif_attention_pde_regular_scale_updated_plots.py" \
     --model $MODEL_PATH \
     --k_combinations 1 2 3 4 5 6 \
     --scales 1 2 3 4 5 6 7 8 \
-    --output_dir ./results/liif_attention_pde_inference
+    --output_dir ./results/liif_attention_pde_inference_fixed
 
 echo "Inference completed!"
-echo "Results saved to ./results/liif_attention_pde_inference/"
+echo "Results saved to ./results/liif_attention_pde_inference_fixed/"
 echo "Check mse_vs_scale_comparison.png for performance comparison"
 echo "Check loss_ratio_comparison.png for loss ratios between scales" 

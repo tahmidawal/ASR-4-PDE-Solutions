@@ -39,7 +39,7 @@ def generate_pde_data(k1, k2, fem_size=64, device='cuda'):
     u_vec = spsolve(A, f_vec)
     u_fem = u_vec.reshape((N, N), order='C')
     
-    # Normalize
+    # Normalize to match training data
     u_fem_norm = normalize_to_unit_range(u_fem)
     
     # Convert to tensor
@@ -68,7 +68,7 @@ def generate_analytical_solution(k1, k2, resolution):
     # Analytical solution
     u_analytical = -np.sin(2 * np.pi * k1 * X) * np.sin(2 * np.pi * k2 * Y) / (4 * np.pi**2 * (k1**2 + k2**2))
     
-    # Normalize using same method as FEM
+    # Normalize to match training data
     from datasets.pde_solution_dataset import normalize_to_unit_range
     u_analytical_norm = normalize_to_unit_range(u_analytical)
         
@@ -222,7 +222,7 @@ def generate_fem_solution(k1, k2, resolution):
     u_full = np.zeros((resolution + 2, resolution + 2))
     u_full[1:-1, 1:-1] = u_interior
     
-    # Normalize to [-1, 1]
+    # Normalize to match training data
     u_normalized = normalize_to_unit_range(u_full)
     
     return u_normalized
@@ -239,51 +239,122 @@ def generate_fem_and_source(k1, k2, resolution_lr=64, resolution_hr=512):
     X_hr, Y_hr = np.meshgrid(x_hr, y_hr)
     source_hr = np.sin(2 * np.pi * k1 * X_hr) * np.sin(2 * np.pi * k2 * Y_hr)
     
-    # Normalize source term to [-1, 1]
+    # Normalize to match training data
     source_hr_normalized = normalize_to_unit_range(source_hr)
     
     return fem_solution, source_hr_normalized
 
 
 def save_comparison_images(fem_input, liif_pred, bicubic_pred, fem_actual, gt, k1, k2, scale, save_dir):
-    """Save visual comparison of all methods"""
-    fig, axes = plt.subplots(1, 5, figsize=(25, 5))
+    """Save visual comparison of all methods with MSE values and 1D cross-sections"""
+    fig = plt.figure(figsize=(30, 12))
+    
+    # Create grid for subplots
+    gs = fig.add_gridspec(3, 5, height_ratios=[1, 1, 0.5], hspace=0.3, wspace=0.3)
     
     # FEM input (upsampled for visualization)
     fem_vis = F.interpolate(fem_input, size=liif_pred.shape, mode='bilinear', align_corners=False)
     fem_vis = fem_vis.squeeze().cpu().numpy()
     
-    im1 = axes[0].imshow(fem_vis, cmap='viridis', vmin=-1, vmax=1)
-    axes[0].set_title(f'FEM Input (64x64)', fontsize=12)
-    axes[0].axis('off')
-    plt.colorbar(im1, ax=axes[0], fraction=0.046, pad=0.04)
+    # Compute MSE values
+    fem_mse = compute_mse(fem_vis, gt)
+    liif_mse = compute_mse(liif_pred, gt)
+    bicubic_mse = compute_mse(bicubic_pred, gt)
+    fem_actual_mse = compute_mse(fem_actual, gt)
     
-    # LIIF-Attention prediction
-    im2 = axes[1].imshow(liif_pred, cmap='viridis', vmin=-1, vmax=1)
-    axes[1].set_title(f'LIIF-Attention ({liif_pred.shape[0]}x{liif_pred.shape[1]})', fontsize=12)
-    axes[1].axis('off')
-    plt.colorbar(im2, ax=axes[1], fraction=0.046, pad=0.04)
+    # First row: 2D images
+    ax1 = fig.add_subplot(gs[0, 0])
+    im1 = ax1.imshow(fem_vis, cmap='viridis', vmin=-1, vmax=1)
+    ax1.set_title(f'FEM Input (64x64)\nMSE: {fem_mse:.6f}', fontsize=12)
+    ax1.axis('off')
+    plt.colorbar(im1, ax=ax1, fraction=0.046, pad=0.04)
     
-    # Bicubic prediction
-    im3 = axes[2].imshow(bicubic_pred, cmap='viridis', vmin=-1, vmax=1)
-    axes[2].set_title(f'Bicubic ({bicubic_pred.shape[0]}x{bicubic_pred.shape[1]})', fontsize=12)
-    axes[2].axis('off')
-    plt.colorbar(im3, ax=axes[2], fraction=0.046, pad=0.04)
+    ax2 = fig.add_subplot(gs[0, 1])
+    im2 = ax2.imshow(liif_pred, cmap='viridis', vmin=-1, vmax=1)
+    ax2.set_title(f'LIIF-Attention ({liif_pred.shape[0]}x{liif_pred.shape[1]})\nMSE: {liif_mse:.6f}', fontsize=12)
+    ax2.axis('off')
+    plt.colorbar(im2, ax=ax2, fraction=0.046, pad=0.04)
     
-    # FEM actual resolution
-    im4 = axes[3].imshow(fem_actual, cmap='viridis', vmin=-1, vmax=1)
-    axes[3].set_title(f'FEM Actual ({fem_actual.shape[0]}x{fem_actual.shape[1]})', fontsize=12)
-    axes[3].axis('off')
-    plt.colorbar(im4, ax=axes[3], fraction=0.046, pad=0.04)
+    ax3 = fig.add_subplot(gs[0, 2])
+    im3 = ax3.imshow(bicubic_pred, cmap='viridis', vmin=-1, vmax=1)
+    ax3.set_title(f'Bicubic ({bicubic_pred.shape[0]}x{bicubic_pred.shape[1]})\nMSE: {bicubic_mse:.6f}', fontsize=12)
+    ax3.axis('off')
+    plt.colorbar(im3, ax=ax3, fraction=0.046, pad=0.04)
     
-    # Ground truth
-    im5 = axes[4].imshow(gt, cmap='viridis', vmin=-1, vmax=1)
-    axes[4].set_title(f'Ground Truth ({gt.shape[0]}x{gt.shape[1]})', fontsize=12)
-    axes[4].axis('off')
-    plt.colorbar(im5, ax=axes[4], fraction=0.046, pad=0.04)
+    ax4 = fig.add_subplot(gs[0, 3])
+    im4 = ax4.imshow(fem_actual, cmap='viridis', vmin=-1, vmax=1)
+    ax4.set_title(f'FEM Actual ({fem_actual.shape[0]}x{fem_actual.shape[1]})\nMSE: {fem_actual_mse:.6f}', fontsize=12)
+    ax4.axis('off')
+    plt.colorbar(im4, ax=ax4, fraction=0.046, pad=0.04)
     
-    plt.suptitle(f'k1={k1}, k2={k2}, Scale={scale}x', fontsize=14)
-    plt.tight_layout()
+    ax5 = fig.add_subplot(gs[0, 4])
+    im5 = ax5.imshow(gt, cmap='viridis', vmin=-1, vmax=1)
+    ax5.set_title(f'Ground Truth ({gt.shape[0]}x{gt.shape[1]})\nMSE: 0.0', fontsize=12)
+    ax5.axis('off')
+    plt.colorbar(im5, ax=ax5, fraction=0.046, pad=0.04)
+    
+    # Second row: Error maps
+    ax6 = fig.add_subplot(gs[1, 0])
+    error_fem = np.abs(fem_vis - gt)
+    im6 = ax6.imshow(error_fem, cmap='hot', vmin=0, vmax=0.5)
+    ax6.set_title(f'FEM Input Error\nMax: {np.max(error_fem):.4f}', fontsize=12)
+    ax6.axis('off')
+    plt.colorbar(im6, ax=ax6, fraction=0.046, pad=0.04)
+    
+    ax7 = fig.add_subplot(gs[1, 1])
+    error_liif = np.abs(liif_pred - gt)
+    im7 = ax7.imshow(error_liif, cmap='hot', vmin=0, vmax=0.5)
+    ax7.set_title(f'LIIF-Attention Error\nMax: {np.max(error_liif):.4f}', fontsize=12)
+    ax7.axis('off')
+    plt.colorbar(im7, ax=ax7, fraction=0.046, pad=0.04)
+    
+    ax8 = fig.add_subplot(gs[1, 2])
+    error_bicubic = np.abs(bicubic_pred - gt)
+    im8 = ax8.imshow(error_bicubic, cmap='hot', vmin=0, vmax=0.5)
+    ax8.set_title(f'Bicubic Error\nMax: {np.max(error_bicubic):.4f}', fontsize=12)
+    ax8.axis('off')
+    plt.colorbar(im8, ax=ax8, fraction=0.046, pad=0.04)
+    
+    ax9 = fig.add_subplot(gs[1, 3])
+    error_fem_actual = np.abs(fem_actual - gt)
+    im9 = ax9.imshow(error_fem_actual, cmap='hot', vmin=0, vmax=0.5)
+    ax9.set_title(f'FEM Actual Error\nMax: {np.max(error_fem_actual):.4f}', fontsize=12)
+    ax9.axis('off')
+    plt.colorbar(im9, ax=ax9, fraction=0.046, pad=0.04)
+    
+    # Leave the last subplot in second row empty
+    ax10 = fig.add_subplot(gs[1, 4])
+    ax10.axis('off')
+    
+    # Third row: 1D cross-sections (horizontal slice at y=height//2)
+    ax_cross = fig.add_subplot(gs[2, :])
+    
+    # Get center slice
+    center_y = gt.shape[0] // 2
+    
+    # Extract 1D slices
+    x_coords = np.arange(gt.shape[1])
+    fem_slice = fem_vis[center_y, :]
+    liif_slice = liif_pred[center_y, :]
+    bicubic_slice = bicubic_pred[center_y, :]
+    fem_actual_slice = fem_actual[center_y, :]
+    gt_slice = gt[center_y, :]
+    
+    # Plot 1D cross-sections
+    ax_cross.plot(x_coords, gt_slice, 'k-', linewidth=2, label='Ground Truth', alpha=0.8)
+    ax_cross.plot(x_coords, fem_slice, 'g--', linewidth=2, label=f'FEM Input (MSE: {fem_mse:.6f})', alpha=0.8)
+    ax_cross.plot(x_coords, liif_slice, 'b-', linewidth=2, label=f'LIIF-Attention (MSE: {liif_mse:.6f})', alpha=0.8)
+    ax_cross.plot(x_coords, bicubic_slice, 'r--', linewidth=2, label=f'Bicubic (MSE: {bicubic_mse:.6f})', alpha=0.8)
+    ax_cross.plot(x_coords, fem_actual_slice, 'm-.', linewidth=2, label=f'FEM Actual (MSE: {fem_actual_mse:.6f})', alpha=0.8)
+    
+    ax_cross.set_xlabel('x coordinate', fontsize=12)
+    ax_cross.set_ylabel('Solution value', fontsize=12)
+    ax_cross.set_title(f'1D Cross-section at y={center_y} (center)', fontsize=14)
+    ax_cross.grid(True, alpha=0.3)
+    ax_cross.legend(fontsize=10)
+    ax_cross.set_ylim([-1.2, 1.2])
+    
+    plt.suptitle(f'k1={k1}, k2={k2}, Scale={scale}x - MSE Comparison', fontsize=16)
     
     filename = f'comparison_k1_{k1}_k2_{k2}_scale_{scale}.png'
     plt.savefig(os.path.join(save_dir, filename), dpi=150, bbox_inches='tight')
@@ -352,29 +423,21 @@ def main():
                 fem_solution_resized = F.interpolate(fem_solution_tensor, size=(64, 64), mode='bilinear', align_corners=False)
                 fem_solution_64 = fem_solution_resized.squeeze().numpy()
             
-            if scale == 1:
-                # At scale 1: All methods show actual FEM solution quality
-                liif_pred = fem_solution_64  # Actual FEM solution quality
-                bicubic_pred = fem_solution_64  # Actual FEM solution quality  
-                fem_actual = fem_solution_64  # Same FEM solution
-                
-            else:
-                # At scale > 1: Use actual super-resolution methods
-                # LIIF uses training input (this is what it was trained on)
-                liif_pred = super_resolve(model, fem_input, source_input, scale, args.device)
-                
-                # Bicubic uses actual FEM solution (consistent with scale 1)
-                fem_solution_tensor = torch.from_numpy(fem_solution_64).unsqueeze(0).unsqueeze(0).float().to(args.device)
-                bicubic_pred = bicubic_upsample(fem_solution_tensor, scale)
-                
-                # Generate FEM solution at actual resolution
-                fem_actual = generate_fem_solution(k1, k2, resolution)
-                
-                # Resize FEM solution to match ground truth resolution if needed
-                if fem_actual.shape != gt.shape:
-                    fem_actual_tensor = torch.from_numpy(fem_actual).unsqueeze(0).unsqueeze(0).float()
-                    fem_actual_resized = F.interpolate(fem_actual_tensor, size=gt.shape, mode='bilinear', align_corners=False)
-                    fem_actual = fem_actual_resized.squeeze().numpy()
+            # Always use the model's prediction for LIIF
+            liif_pred = super_resolve(model, fem_input, source_input, scale, args.device)
+            
+            # Bicubic uses actual FEM solution
+            fem_solution_tensor = torch.from_numpy(fem_solution_64).unsqueeze(0).unsqueeze(0).float().to(args.device)
+            bicubic_pred = bicubic_upsample(fem_solution_tensor, scale)
+            
+            # Generate FEM solution at actual resolution
+            fem_actual = generate_fem_solution(k1, k2, resolution)
+            
+            # Resize FEM solution to match ground truth resolution if needed
+            if fem_actual.shape != gt.shape:
+                fem_actual_tensor = torch.from_numpy(fem_actual).unsqueeze(0).unsqueeze(0).float()
+                fem_actual_resized = F.interpolate(fem_actual_tensor, size=gt.shape, mode='bilinear', align_corners=False)
+                fem_actual = fem_actual_resized.squeeze().numpy()
             
             # Compute MSE for all methods (always compared to analytical solution)
             liif_mse = compute_mse(liif_pred, gt)
@@ -385,8 +448,8 @@ def main():
             scale_bicubic_mse.append(bicubic_mse)
             scale_fem_actual_mse.append(fem_actual_mse)
             
-            # Save comparison images for some scales and k combinations
-            if scale in [2, 4, 8] and (k1, k2) in [(2, 3), (3, 4), (4, 5)]:
+            # Save comparison images for all scales >= 2 and selected k combinations
+            if scale >= 2 and (k1, k2) in [(2, 3), (3, 4), (4, 5)]:
                 save_comparison_images(fem_input, liif_pred, bicubic_pred, fem_actual, gt, k1, k2, scale, args.output_dir)
         
         # Average across all k combinations
