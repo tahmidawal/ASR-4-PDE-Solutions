@@ -1,6 +1,5 @@
 # Directories to exclude
 load/
-save/
 # logs/
 # results/
 # outputs/
@@ -47,7 +46,6 @@ Thumbs.db
 *.npz
 
 # Log files
-*.log
 *.out
 *.err
 
