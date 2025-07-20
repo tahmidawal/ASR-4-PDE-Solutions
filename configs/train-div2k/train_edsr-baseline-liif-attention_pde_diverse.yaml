@@ -41,7 +41,7 @@ val_dataset:
       scale_min: 2
       scale_max: 8
       augment: false
-      sample_q: null
+      sample_q: 2304  # Fixed sample size for validation
   batch_size: 4
 
 data_norm:

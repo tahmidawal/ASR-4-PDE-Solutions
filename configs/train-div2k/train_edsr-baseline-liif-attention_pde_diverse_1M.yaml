@@ -1,0 +1,87 @@
+train_dataset:
+  dataset:
+    name: pde-solution-attention-diverse
+    args:
+      # Extended range of frequencies
+      k_values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+      fem_resolution: 64
+      target_resolution: 512
+      source_resolution: 512
+      num_functions: 20000  # Large dataset
+      # Simplified diversity options
+      function_types: ['sin', 'cos', 'mixed', 'superposition']
+      noise_level: 0.01  # Small noise for robustness
+      boundary_types: ['dirichlet']  # Keep simple for now
+      cache: none  # Generate on-the-fly for diversity
+  wrapper:
+    name: pde-solution-attention-implicit
+    args:
+      scale_min: 1
+      scale_max: 12  # Train up to 12x
+      augment: true
+      sample_q: 2304
+  batch_size: 16
+
+val_dataset:
+  dataset:
+    name: pde-solution-attention-diverse
+    args:
+      k_values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+      fem_resolution: 64
+      target_resolution: 512
+      source_resolution: 512
+      num_functions: 1000
+      function_types: ['sin', 'cos', 'mixed', 'superposition']
+      noise_level: 0.0  # No noise for validation
+      boundary_types: ['dirichlet']
+      cache: in_memory
+  wrapper:
+    name: pde-solution-attention-implicit
+    args:
+      scale_min: 2
+      scale_max: 8
+      augment: false
+      sample_q: 2304  # Fixed sample size for validation
+  batch_size: 4
+
+data_norm:
+  inp:
+    sub: [0.0]
+    div: [1.0]
+  gt:
+    sub: [0.0]
+    div: [1.0]
+
+eval_type: metrics
+
+model:
+  name: liif-attention
+  args:
+    encoder_spec:
+      name: edsr-baseline
+      args:
+        no_upsampling: true
+        n_colors: 1
+        # Using default n_resblocks and n_feats for 1M parameter model
+    imnet_spec:
+      name: mlp
+      args:
+        out_dim: 1
+        hidden_list: [256, 256, 256, 256]
+    local_ensemble: true
+    feat_unfold: true
+    cell_decode: true
+    source_channels: 32
+    num_attention_layers: 1  # Original model uses 1 attention layer
+
+optimizer:
+  name: adam
+  args:
+    lr: 1.e-4
+epoch_max: 1000
+multi_step_lr:
+  milestones: [200, 400, 600, 800]
+  gamma: 0.5
+
+epoch_val: 5
+epoch_save: 100 

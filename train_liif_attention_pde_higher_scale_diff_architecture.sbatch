@@ -22,7 +22,7 @@ echo "- k values: {1, 2, 3, 4, 5, 6, 7, 8, 9, 10}"
 echo "- Scale range: 1x to 12x for better generalization"
 echo "- Boundary conditions: Dirichlet (zero boundary)"
 echo "- Training samples: 20,000 diverse functions"
-echo "- Model: EDSR (16 blocks, 256 features) + 2 attention layers"
+echo "- Model: EDSR-baseline (1M parameters, default config) + 1 attention layer"
 echo "- Added noise: 1% for robustness"
 
 # Load conda module if available
@@ -49,8 +49,8 @@ export CUDA_VISIBLE_DEVICES=0
 # Run training
 echo "Starting training..."
 python train_liif_attention_higher_scale_diff_architecture.py \
-    --config configs/train-div2k/train_edsr-baseline-liif-attention_pde_diverse.yaml \
-    --name liif_attention_pde_diverse \
+    --config configs/train-div2k/train_edsr-baseline-liif-attention_pde_diverse_1M.yaml \
+    --name liif_attention_pde_diverse_1M \
     --gpu 0
 
 echo "Training completed!" 

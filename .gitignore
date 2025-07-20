@@ -33,11 +33,11 @@ Thumbs.db
 .ipynb_checkpoints/
 
 # Model checkpoints and large files
-*.pth
-*.ckpt
-*.h5
-*.pkl
-*.joblib
+# *.pth
+# *.ckpt
+# *.h5
+# *.pkl
+# *.joblib
 
 # Data files
 *.csv
@@ -52,9 +52,9 @@ Thumbs.db
 *.err
 
 # Image files (keeping sample images but excluding generated ones)
-results/
-outputs/
-math_function_sample_*.png
+# results/
+# outputs/
+# math_function_sample_*.png
 
 # Temporary files
 *.tmp
