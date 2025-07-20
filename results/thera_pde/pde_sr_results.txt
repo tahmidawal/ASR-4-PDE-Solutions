@@ -1,0 +1,55 @@
+PDE Super-Resolution Results
+================================================================================
+
+Scale Factor: 2×
+----------------------------------------
+Average Bicubic  - L1: 0.088844, PSNR: 25.48 dB
+Average Thera    - L1: 0.044610, PSNR: 31.65 dB
+Improvement      - L1: 49.8%, PSNR: +6.17 dB
+
+  k1=1, k2=1: Bicubic PSNR=35.52, Thera PSNR=42.76
+  k1=1, k2=2: Bicubic PSNR=32.06, Thera PSNR=40.10
+  k1=1, k2=3: Bicubic PSNR=29.23, Thera PSNR=37.17
+  k1=1, k2=4: Bicubic PSNR=27.01, Thera PSNR=33.76
+  k1=1, k2=5: Bicubic PSNR=25.13, Thera PSNR=30.79
+  ... and 31 more
+
+Scale Factor: 4×
+----------------------------------------
+Average Bicubic  - L1: 0.073975, PSNR: 27.04 dB
+Average Thera    - L1: 0.030770, PSNR: 34.87 dB
+Improvement      - L1: 58.4%, PSNR: +7.83 dB
+
+  k1=1, k2=1: Bicubic PSNR=37.08, Thera PSNR=46.56
+  k1=1, k2=2: Bicubic PSNR=33.63, Thera PSNR=44.05
+  k1=1, k2=3: Bicubic PSNR=30.80, Thera PSNR=41.20
+  k1=1, k2=4: Bicubic PSNR=28.57, Thera PSNR=37.28
+  k1=1, k2=5: Bicubic PSNR=26.68, Thera PSNR=33.89
+  ... and 31 more
+
+Scale Factor: 6×
+----------------------------------------
+Average Bicubic  - L1: 0.069083, PSNR: 27.63 dB
+Average Thera    - L1: 0.026639, PSNR: 36.12 dB
+Improvement      - L1: 61.4%, PSNR: +8.50 dB
+
+  k1=1, k2=1: Bicubic PSNR=37.67, Thera PSNR=48.11
+  k1=1, k2=2: Bicubic PSNR=34.22, Thera PSNR=45.70
+  k1=1, k2=3: Bicubic PSNR=31.39, Thera PSNR=42.82
+  k1=1, k2=4: Bicubic PSNR=29.16, Thera PSNR=38.61
+  k1=1, k2=5: Bicubic PSNR=27.26, Thera PSNR=35.03
+  ... and 31 more
+
+Scale Factor: 8×
+----------------------------------------
+Average Bicubic  - L1: 0.066641, PSNR: 27.93 dB
+Average Thera    - L1: 0.024742, PSNR: 36.78 dB
+Improvement      - L1: 62.9%, PSNR: +8.85 dB
+
+  k1=1, k2=1: Bicubic PSNR=37.98, Thera PSNR=48.91
+  k1=1, k2=2: Bicubic PSNR=34.52, Thera PSNR=46.57
+  k1=1, k2=3: Bicubic PSNR=31.70, Thera PSNR=43.66
+  k1=1, k2=4: Bicubic PSNR=29.47, Thera PSNR=39.28
+  k1=1, k2=5: Bicubic PSNR=27.56, Thera PSNR=35.62
+  ... and 31 more
+

@@ -1,0 +1,123 @@
+Fixed Input Size Results (CORRECTED) - Thera vs Bicubic (64×64 downsampled input)
+================================================================================
+
+Scale: 2×, Input: 64×64 → Output: 128×128
+Function: sin(2π2x)sin(2π2y)
+  Bicubic  - L1: 0.012250, PSNR: 36.73 dB
+  Thera    - L1: 0.001116, PSNR: 56.92 dB
+
+Scale: 2×, Input: 64×64 → Output: 128×128
+Function: sin(2π3x)sin(2π3y)
+  Bicubic  - L1: 0.016976, PSNR: 33.66 dB
+  Thera    - L1: 0.003858, PSNR: 46.39 dB
+
+Scale: 2×, Input: 64×64 → Output: 128×128
+Function: sin(2π4x)sin(2π4y)
+  Bicubic  - L1: 0.020541, PSNR: 31.60 dB
+  Thera    - L1: 0.008689, PSNR: 39.21 dB
+
+Scale: 2×, Input: 64×64 → Output: 128×128
+Function: sin(2π5x)sin(2π5y)
+  Bicubic  - L1: 0.024444, PSNR: 29.60 dB
+  Thera    - L1: 0.016283, PSNR: 33.81 dB
+
+Scale: 2×, Input: 64×64 → Output: 128×128
+Function: sin(2π6x)sin(2π6y)
+  Bicubic  - L1: 0.033411, PSNR: 26.87 dB
+  Thera    - L1: 0.027338, PSNR: 29.39 dB
+
+Scale: 2×, Input: 64×64 → Output: 128×128
+Function: Superposition of sin(4πx)sin(4πy) + sin(12πx)sin(12πy)
+  Bicubic  - L1: 0.017664, PSNR: 32.46 dB
+  Thera    - L1: 0.026662, PSNR: 29.69 dB
+
+Scale: 4×, Input: 64×64 → Output: 256×256
+Function: sin(2π2x)sin(2π2y)
+  Bicubic  - L1: 0.010371, PSNR: 36.83 dB
+  Thera    - L1: 0.000600, PSNR: 61.59 dB
+
+Scale: 4×, Input: 64×64 → Output: 256×256
+Function: sin(2π3x)sin(2π3y)
+  Bicubic  - L1: 0.015149, PSNR: 33.33 dB
+  Thera    - L1: 0.000641, PSNR: 60.87 dB
+
+Scale: 4×, Input: 64×64 → Output: 256×256
+Function: sin(2π4x)sin(2π4y)
+  Bicubic  - L1: 0.018720, PSNR: 31.09 dB
+  Thera    - L1: 0.001040, PSNR: 56.67 dB
+
+Scale: 4×, Input: 64×64 → Output: 256×256
+Function: sin(2π5x)sin(2π5y)
+  Bicubic  - L1: 0.019283, PSNR: 29.66 dB
+  Thera    - L1: 0.002086, PSNR: 50.85 dB
+
+Scale: 4×, Input: 64×64 → Output: 256×256
+Function: sin(2π6x)sin(2π6y)
+  Bicubic  - L1: 0.016961, PSNR: 28.56 dB
+  Thera    - L1: 0.004670, PSNR: 44.39 dB
+
+Scale: 4×, Input: 64×64 → Output: 256×256
+Function: Superposition of sin(4πx)sin(4πy) + sin(12πx)sin(12πy)
+  Bicubic  - L1: 0.009802, PSNR: 33.98 dB
+  Thera    - L1: 0.015639, PSNR: 34.11 dB
+
+Scale: 6×, Input: 64×64 → Output: 384×384
+Function: sin(2π2x)sin(2π2y)
+  Bicubic  - L1: 0.010233, PSNR: 36.67 dB
+  Thera    - L1: 0.000611, PSNR: 61.21 dB
+
+Scale: 6×, Input: 64×64 → Output: 384×384
+Function: sin(2π3x)sin(2π3y)
+  Bicubic  - L1: 0.015254, PSNR: 33.05 dB
+  Thera    - L1: 0.000811, PSNR: 59.21 dB
+
+Scale: 6×, Input: 64×64 → Output: 384×384
+Function: sin(2π4x)sin(2π4y)
+  Bicubic  - L1: 0.019138, PSNR: 30.69 dB
+  Thera    - L1: 0.001008, PSNR: 57.31 dB
+
+Scale: 6×, Input: 64×64 → Output: 384×384
+Function: sin(2π5x)sin(2π5y)
+  Bicubic  - L1: 0.020362, PSNR: 29.20 dB
+  Thera    - L1: 0.001312, PSNR: 54.90 dB
+
+Scale: 6×, Input: 64×64 → Output: 384×384
+Function: sin(2π6x)sin(2π6y)
+  Bicubic  - L1: 0.017937, PSNR: 28.22 dB
+  Thera    - L1: 0.001847, PSNR: 51.70 dB
+
+Scale: 6×, Input: 64×64 → Output: 384×384
+Function: Superposition of sin(4πx)sin(4πy) + sin(12πx)sin(12πy)
+  Bicubic  - L1: 0.010181, PSNR: 33.66 dB
+  Thera    - L1: 0.013841, PSNR: 35.05 dB
+
+Scale: 8×, Input: 64×64 → Output: 512×512
+Function: sin(2π2x)sin(2π2y)
+  Bicubic  - L1: 0.010207, PSNR: 36.60 dB
+  Thera    - L1: 0.000602, PSNR: 61.09 dB
+
+Scale: 8×, Input: 64×64 → Output: 512×512
+Function: sin(2π3x)sin(2π3y)
+  Bicubic  - L1: 0.015343, PSNR: 32.94 dB
+  Thera    - L1: 0.000835, PSNR: 58.84 dB
+
+Scale: 8×, Input: 64×64 → Output: 512×512
+Function: sin(2π4x)sin(2π4y)
+  Bicubic  - L1: 0.019417, PSNR: 30.54 dB
+  Thera    - L1: 0.001139, PSNR: 56.40 dB
+
+Scale: 8×, Input: 64×64 → Output: 512×512
+Function: sin(2π5x)sin(2π5y)
+  Bicubic  - L1: 0.020891, PSNR: 29.02 dB
+  Thera    - L1: 0.001583, PSNR: 53.51 dB
+
+Scale: 8×, Input: 64×64 → Output: 512×512
+Function: sin(2π6x)sin(2π6y)
+  Bicubic  - L1: 0.018643, PSNR: 28.05 dB
+  Thera    - L1: 0.001822, PSNR: 51.91 dB
+
+Scale: 8×, Input: 64×64 → Output: 512×512
+Function: Superposition of sin(4πx)sin(4πy) + sin(12πx)sin(12πy)
+  Bicubic  - L1: 0.010482, PSNR: 33.51 dB
+  Thera    - L1: 0.013289, PSNR: 35.36 dB
+

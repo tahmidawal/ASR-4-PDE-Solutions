@@ -1,9 +1,9 @@
 # Directories to exclude
 load/
 save/
-logs/
-results/
-outputs/
+# logs/
+# results/
+# outputs/
 __pycache__/
 venv/
 
