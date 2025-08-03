@@ -2,12 +2,12 @@
 #SBATCH --job-name=thera_math_8x_diag
 #SBATCH --account=bcqs-delta-gpu
 #SBATCH --partition=gpuA100x4
-#SBATCH --nodes=2
+#SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=32G
 #SBATCH --gpus-per-node=1
-#SBATCH --time=2:00:00
+#SBATCH --time=24:00:00
 #SBATCH --output=logs/thera_math_8x_diag_%j.out
 #SBATCH --error=logs/thera_math_8x_diag_%j.err
 
@@ -20,6 +20,12 @@ echo "- Scale range: 1x to 8x (reduced from 32x)"
 echo "- Resolution: 384x384 (adjusted for 8x scaling)"
 echo "- Functions: sin(2πkx)sin(2πky) for k∈{2,3,4,5,6}"
 echo "- Training combinations: (2,2), (3,3), (4,4), (5,5), (6,6)"
+
+# Load CUDA and conda modules
+module load cuda/11.7.0 2>/dev/null || \
+module load cuda/11.6.1 2>/dev/null || \
+module load cuda 2>/dev/null || \
+echo "Warning: No CUDA module loaded..."
 
 # Load conda module if available
 module load anaconda3_cpu 2>/dev/null || \
@@ -39,13 +45,24 @@ echo "Verifying environment..."
 python -c "import torch, yaml, tensorboardX, imageio; print('Environment check passed!')"
 echo "PyTorch CUDA available: $(python -c 'import torch; print(torch.cuda.is_available())')"
 
+
 # Set CUDA device
 export CUDA_VISIBLE_DEVICES=0
 
-# Run training
-python train_liif.py \
-    --config configs/train-div2k/train_edsr-baseline-thera_math.yaml \
-    --name thera_math_training_8x_diagonal \
-    --gpu 0
+# Run training (resume from last checkpoint if exists)
+if [ -f "save/thera_math_training_8x_diagonal/epoch-last.pth" ]; then
+    echo "Resuming from last checkpoint..."
+    python train_liif.py \
+        --config configs/train-div2k/train_edsr-baseline-thera_math.yaml \
+        --name thera_math_training_8x_diagonal \
+        --resume save/thera_math_training_8x_diagonal/epoch-last.pth \
+        --gpu 0
+else
+    echo "Starting fresh training..."
+    python train_liif.py \
+        --config configs/train-div2k/train_edsr-baseline-thera_math.yaml \
+        --name thera_math_training_8x_diagonal \
+        --gpu 0
+fi
 
 echo "Training completed!" 

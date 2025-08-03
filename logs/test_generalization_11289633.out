@@ -1,0 +1,151 @@
+Starting generalization test...
+Testing current model on diverse mathematical functions
+Activating conda environment: liif_env
+Verifying environment...
+PyTorch CUDA available: True
+Loading model...
+
+Testing model generalization on diverse functions...
+
+Testing scale factor: 2× (64×64 → 128×128)
+  Testing function: single_sine_3
+    Bicubic  - L1: 0.016976, MSE: 0.000431, MAE: 0.016976, PSNR: 33.66 dB
+    Model    - L1: 0.007277, MSE: 0.000075, MAE: 0.007277, PSNR: 41.24 dB
+    Improvement: L1: 57.1%, PSNR: +7.58 dB
+  Testing function: single_sine_5
+    Bicubic  - L1: 0.024444, MSE: 0.001097, MAE: 0.024444, PSNR: 29.60 dB
+    Model    - L1: 0.020259, MSE: 0.000624, MAE: 0.020259, PSNR: 32.05 dB
+    Improvement: L1: 17.1%, PSNR: +2.45 dB
+  Testing function: non_diag_2_5
+    Bicubic  - L1: 0.017842, MSE: 0.000599, MAE: 0.017842, PSNR: 32.22 dB
+    Model    - L1: 0.012317, MSE: 0.000237, MAE: 0.012317, PSNR: 36.25 dB
+    Improvement: L1: 31.0%, PSNR: +4.03 dB
+  Testing function: non_diag_3_7
+    Bicubic  - L1: 0.030263, MSE: 0.001768, MAE: 0.030263, PSNR: 27.52 dB
+    Model    - L1: 0.026803, MSE: 0.001124, MAE: 0.026803, PSNR: 29.49 dB
+    Improvement: L1: 11.4%, PSNR: +1.97 dB
+  Testing function: sine_superpos
+    Bicubic  - L1: 0.013003, MSE: 0.000290, MAE: 0.013003, PSNR: 35.38 dB
+    Model    - L1: 0.009481, MSE: 0.000141, MAE: 0.009481, PSNR: 38.50 dB
+    Improvement: L1: 27.1%, PSNR: +3.12 dB
+  Testing function: sine_step
+    Bicubic  - L1: 0.130576, MSE: 0.026902, MAE: 0.130576, PSNR: 15.70 dB
+    Model    - L1: 0.092206, MSE: 0.016699, MAE: 0.092206, PSNR: 17.77 dB
+    Improvement: L1: 29.4%, PSNR: +2.07 dB
+  Testing function: sine_grf
+    Bicubic  - L1: 0.013676, MSE: 0.000322, MAE: 0.013676, PSNR: 34.92 dB
+    Model    - L1: 0.012847, MSE: 0.000265, MAE: 0.012847, PSNR: 35.77 dB
+    Improvement: L1: 6.1%, PSNR: +0.85 dB
+  Testing function: gaussian_mix
+    Bicubic  - L1: 0.002593, MSE: 0.000014, MAE: 0.002593, PSNR: 48.51 dB
+    Model    - L1: 0.003306, MSE: 0.000018, MAE: 0.003306, PSNR: 47.35 dB
+    Improvement: L1: -27.5%, PSNR: +-1.16 dB
+  Testing function: polynomial
+    Bicubic  - L1: 0.000373, MSE: 0.000002, MAE: 0.000373, PSNR: 57.74 dB
+    Model    - L1: 0.004017, MSE: 0.000022, MAE: 0.004017, PSNR: 46.61 dB
+    Improvement: L1: -976.2%, PSNR: +-11.13 dB
+  Testing function: chirp
+    Bicubic  - L1: 0.290757, MSE: 0.140147, MAE: 0.290757, PSNR: 8.53 dB
+    Model    - L1: 0.293033, MSE: 0.145267, MAE: 0.293033, PSNR: 8.38 dB
+    Improvement: L1: -0.8%, PSNR: +-0.16 dB
+  Testing function: circular_step
+    Bicubic  - L1: 0.008582, MSE: 0.000491, MAE: 0.008582, PSNR: 33.09 dB
+    Model    - L1: 0.007588, MSE: 0.000171, MAE: 0.007588, PSNR: 37.68 dB
+    Improvement: L1: 11.6%, PSNR: +4.59 dB
+
+Testing scale factor: 4× (64×64 → 256×256)
+  Testing function: single_sine_3
+    Bicubic  - L1: 0.015149, MSE: 0.000464, MAE: 0.015149, PSNR: 33.33 dB
+    Model    - L1: 0.005466, MSE: 0.000046, MAE: 0.005466, PSNR: 43.35 dB
+    Improvement: L1: 63.9%, PSNR: +10.02 dB
+  Testing function: single_sine_5
+    Bicubic  - L1: 0.019283, MSE: 0.001082, MAE: 0.019283, PSNR: 29.66 dB
+    Model    - L1: 0.009062, MSE: 0.000132, MAE: 0.009062, PSNR: 38.80 dB
+    Improvement: L1: 53.0%, PSNR: +9.14 dB
+  Testing function: non_diag_2_5
+    Bicubic  - L1: 0.015089, MSE: 0.000641, MAE: 0.015089, PSNR: 31.93 dB
+    Model    - L1: 0.008248, MSE: 0.000102, MAE: 0.008248, PSNR: 39.94 dB
+    Improvement: L1: 45.3%, PSNR: +8.00 dB
+  Testing function: non_diag_3_7
+    Bicubic  - L1: 0.013848, MSE: 0.001175, MAE: 0.013848, PSNR: 29.30 dB
+    Model    - L1: 0.014224, MSE: 0.000323, MAE: 0.014224, PSNR: 34.90 dB
+    Improvement: L1: -2.7%, PSNR: +5.60 dB
+  Testing function: sine_superpos
+    Bicubic  - L1: 0.009034, MSE: 0.000306, MAE: 0.009034, PSNR: 35.15 dB
+    Model    - L1: 0.006454, MSE: 0.000077, MAE: 0.006454, PSNR: 41.14 dB
+    Improvement: L1: 28.6%, PSNR: +6.00 dB
+  Testing function: sine_step
+    Bicubic  - L1: 0.070922, MSE: 0.010437, MAE: 0.070922, PSNR: 19.81 dB
+    Model    - L1: 0.025248, MSE: 0.001939, MAE: 0.025248, PSNR: 27.12 dB
+    Improvement: L1: 64.4%, PSNR: +7.31 dB
+  Testing function: sine_grf
+    Bicubic  - L1: 0.007020, MSE: 0.000102, MAE: 0.007020, PSNR: 39.92 dB
+    Model    - L1: 0.005136, MSE: 0.000042, MAE: 0.005136, PSNR: 43.76 dB
+    Improvement: L1: 26.8%, PSNR: +3.84 dB
+  Testing function: gaussian_mix
+    Bicubic  - L1: 0.001491, MSE: 0.000005, MAE: 0.001491, PSNR: 52.68 dB
+    Model    - L1: 0.002455, MSE: 0.000015, MAE: 0.002455, PSNR: 48.33 dB
+    Improvement: L1: -64.7%, PSNR: +-4.35 dB
+  Testing function: polynomial
+    Bicubic  - L1: 0.000893, MSE: 0.000003, MAE: 0.000893, PSNR: 55.12 dB
+    Model    - L1: 0.003772, MSE: 0.000025, MAE: 0.003772, PSNR: 46.07 dB
+    Improvement: L1: -322.5%, PSNR: +-9.05 dB
+  Testing function: chirp
+    Bicubic  - L1: 0.282688, MSE: 0.147396, MAE: 0.282688, PSNR: 8.32 dB
+    Model    - L1: 0.286672, MSE: 0.158378, MAE: 0.286672, PSNR: 8.00 dB
+    Improvement: L1: -1.4%, PSNR: +-0.31 dB
+  Testing function: circular_step
+    Bicubic  - L1: 0.017585, MSE: 0.002935, MAE: 0.017585, PSNR: 25.32 dB
+    Model    - L1: 0.013320, MSE: 0.001081, MAE: 0.013320, PSNR: 29.66 dB
+    Improvement: L1: 24.3%, PSNR: +4.34 dB
+
+Testing scale factor: 8× (64×64 → 512×512)
+  Testing function: single_sine_3
+    Bicubic  - L1: 0.015343, MSE: 0.000508, MAE: 0.015343, PSNR: 32.94 dB
+    Model    - L1: 0.005662, MSE: 0.000049, MAE: 0.005662, PSNR: 43.06 dB
+    Improvement: L1: 63.1%, PSNR: +10.12 dB
+  Testing function: single_sine_5
+    Bicubic  - L1: 0.020891, MSE: 0.001254, MAE: 0.020891, PSNR: 29.02 dB
+    Model    - L1: 0.008978, MSE: 0.000129, MAE: 0.008978, PSNR: 38.90 dB
+    Improvement: L1: 57.0%, PSNR: +9.88 dB
+  Testing function: non_diag_2_5
+    Bicubic  - L1: 0.015729, MSE: 0.000715, MAE: 0.015729, PSNR: 31.46 dB
+    Model    - L1: 0.008430, MSE: 0.000105, MAE: 0.008430, PSNR: 39.78 dB
+    Improvement: L1: 46.4%, PSNR: +8.32 dB
+  Testing function: non_diag_3_7
+    Bicubic  - L1: 0.013852, MSE: 0.001243, MAE: 0.013852, PSNR: 29.06 dB
+    Model    - L1: 0.014283, MSE: 0.000316, MAE: 0.014283, PSNR: 35.00 dB
+    Improvement: L1: -3.1%, PSNR: +5.95 dB
+  Testing function: sine_superpos
+    Bicubic  - L1: 0.008492, MSE: 0.000212, MAE: 0.008492, PSNR: 36.73 dB
+    Model    - L1: 0.008615, MSE: 0.000139, MAE: 0.008615, PSNR: 38.58 dB
+    Improvement: L1: -1.5%, PSNR: +1.86 dB
+  Testing function: sine_step
+    Bicubic  - L1: 0.210638, MSE: 0.076237, MAE: 0.210638, PSNR: 11.18 dB
+    Model    - L1: 0.100483, MSE: 0.024346, MAE: 0.100483, PSNR: 16.14 dB
+    Improvement: L1: 52.3%, PSNR: +4.96 dB
+  Testing function: sine_grf
+    Bicubic  - L1: 0.008427, MSE: 0.000150, MAE: 0.008427, PSNR: 38.23 dB
+    Model    - L1: 0.007080, MSE: 0.000082, MAE: 0.007080, PSNR: 40.87 dB
+    Improvement: L1: 16.0%, PSNR: +2.64 dB
+  Testing function: gaussian_mix
+    Bicubic  - L1: 0.001146, MSE: 0.000006, MAE: 0.001146, PSNR: 52.41 dB
+    Model    - L1: 0.002213, MSE: 0.000015, MAE: 0.002213, PSNR: 48.24 dB
+    Improvement: L1: -93.1%, PSNR: +-4.16 dB
+  Testing function: polynomial
+    Bicubic  - L1: 0.000659, MSE: 0.000005, MAE: 0.000659, PSNR: 52.90 dB
+    Model    - L1: 0.002069, MSE: 0.000015, MAE: 0.002069, PSNR: 48.12 dB
+    Improvement: L1: -214.0%, PSNR: +-4.78 dB
+  Testing function: chirp
+    Bicubic  - L1: 0.287059, MSE: 0.158057, MAE: 0.287059, PSNR: 8.01 dB
+    Model    - L1: 0.296597, MSE: 0.175015, MAE: 0.296597, PSNR: 7.57 dB
+    Improvement: L1: -3.3%, PSNR: +-0.44 dB
+  Testing function: circular_step
+    Bicubic  - L1: 0.026410, MSE: 0.008629, MAE: 0.026410, PSNR: 20.64 dB
+    Model    - L1: 0.021911, MSE: 0.004843, MAE: 0.021911, PSNR: 23.15 dB
+    Improvement: L1: 17.0%, PSNR: +2.51 dB
+
+Results saved to results/generalization_test
+Visualizations created in {args.output_dir}/visualizations/
+Generalization test completed!
+Generalization test completed!

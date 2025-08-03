@@ -1,0 +1,54 @@
+/u/tawal/ASR4PDE_0802/test_generalization_v2.py:359: UserWarning: No artists with labels found to put in legend.  Note that artists whose label start with an underscore are ignored when legend() is called with no argument.
+  ax.legend()
+/u/tawal/ASR4PDE_0802/test_generalization_v2.py:389: UserWarning: No artists with labels found to put in legend.  Note that artists whose label start with an underscore are ignored when legend() is called with no argument.
+  ax.legend()
+/u/tawal/ASR4PDE_0802/test_generalization_v2.py:412: UserWarning: No artists with labels found to put in legend.  Note that artists whose label start with an underscore are ignored when legend() is called with no argument.
+  ax.legend()
+/u/tawal/ASR4PDE_0802/test_generalization_v2.py:434: UserWarning: No artists with labels found to put in legend.  Note that artists whose label start with an underscore are ignored when legend() is called with no argument.
+  ax.legend()
+/u/tawal/ASR4PDE_0802/test_generalization_v2.py:471: UserWarning: No artists with labels found to put in legend.  Note that artists whose label start with an underscore are ignored when legend() is called with no argument.
+  ax.legend()
+/u/tawal/ASR4PDE_0802/test_generalization_v2.py:359: UserWarning: No artists with labels found to put in legend.  Note that artists whose label start with an underscore are ignored when legend() is called with no argument.
+  ax.legend()
+/u/tawal/ASR4PDE_0802/test_generalization_v2.py:389: UserWarning: No artists with labels found to put in legend.  Note that artists whose label start with an underscore are ignored when legend() is called with no argument.
+  ax.legend()
+/u/tawal/ASR4PDE_0802/test_generalization_v2.py:412: UserWarning: No artists with labels found to put in legend.  Note that artists whose label start with an underscore are ignored when legend() is called with no argument.
+  ax.legend()
+/u/tawal/ASR4PDE_0802/test_generalization_v2.py:434: UserWarning: No artists with labels found to put in legend.  Note that artists whose label start with an underscore are ignored when legend() is called with no argument.
+  ax.legend()
+/u/tawal/ASR4PDE_0802/test_generalization_v2.py:471: UserWarning: No artists with labels found to put in legend.  Note that artists whose label start with an underscore are ignored when legend() is called with no argument.
+  ax.legend()
+/u/tawal/ASR4PDE_0802/test_generalization_v2.py:359: UserWarning: No artists with labels found to put in legend.  Note that artists whose label start with an underscore are ignored when legend() is called with no argument.
+  ax.legend()
+/u/tawal/ASR4PDE_0802/test_generalization_v2.py:389: UserWarning: No artists with labels found to put in legend.  Note that artists whose label start with an underscore are ignored when legend() is called with no argument.
+  ax.legend()
+/u/tawal/ASR4PDE_0802/test_generalization_v2.py:412: UserWarning: No artists with labels found to put in legend.  Note that artists whose label start with an underscore are ignored when legend() is called with no argument.
+  ax.legend()
+/u/tawal/ASR4PDE_0802/test_generalization_v2.py:434: UserWarning: No artists with labels found to put in legend.  Note that artists whose label start with an underscore are ignored when legend() is called with no argument.
+  ax.legend()
+/u/tawal/ASR4PDE_0802/test_generalization_v2.py:471: UserWarning: No artists with labels found to put in legend.  Note that artists whose label start with an underscore are ignored when legend() is called with no argument.
+  ax.legend()
+/u/tawal/ASR4PDE_0802/test_generalization_v2.py:359: UserWarning: No artists with labels found to put in legend.  Note that artists whose label start with an underscore are ignored when legend() is called with no argument.
+  ax.legend()
+/u/tawal/ASR4PDE_0802/test_generalization_v2.py:389: UserWarning: No artists with labels found to put in legend.  Note that artists whose label start with an underscore are ignored when legend() is called with no argument.
+  ax.legend()
+/u/tawal/ASR4PDE_0802/test_generalization_v2.py:412: UserWarning: No artists with labels found to put in legend.  Note that artists whose label start with an underscore are ignored when legend() is called with no argument.
+  ax.legend()
+/u/tawal/ASR4PDE_0802/test_generalization_v2.py:434: UserWarning: No artists with labels found to put in legend.  Note that artists whose label start with an underscore are ignored when legend() is called with no argument.
+  ax.legend()
+/u/tawal/ASR4PDE_0802/test_generalization_v2.py:471: UserWarning: No artists with labels found to put in legend.  Note that artists whose label start with an underscore are ignored when legend() is called with no argument.
+  ax.legend()
+/u/tawal/ASR4PDE_0802/test_generalization_v2.py:359: UserWarning: No artists with labels found to put in legend.  Note that artists whose label start with an underscore are ignored when legend() is called with no argument.
+  ax.legend()
+/u/tawal/ASR4PDE_0802/test_generalization_v2.py:389: UserWarning: No artists with labels found to put in legend.  Note that artists whose label start with an underscore are ignored when legend() is called with no argument.
+  ax.legend()
+/u/tawal/ASR4PDE_0802/test_generalization_v2.py:412: UserWarning: No artists with labels found to put in legend.  Note that artists whose label start with an underscore are ignored when legend() is called with no argument.
+  ax.legend()
+/u/tawal/ASR4PDE_0802/test_generalization_v2.py:434: UserWarning: No artists with labels found to put in legend.  Note that artists whose label start with an underscore are ignored when legend() is called with no argument.
+  ax.legend()
+/u/tawal/ASR4PDE_0802/test_generalization_v2.py:471: UserWarning: No artists with labels found to put in legend.  Note that artists whose label start with an underscore are ignored when legend() is called with no argument.
+  ax.legend()
+/u/tawal/ASR4PDE_0802/test_generalization_v2.py:896: UserWarning: set_ticklabels() should only be used with a fixed number of ticks, i.e. after set_ticks() or using a FixedLocator.
+  ax.set_xticklabels(classes, rotation=45, ha='right')
+/u/tawal/ASR4PDE_0802/test_generalization_v2.py:1053: UserWarning: set_ticklabels() should only be used with a fixed number of ticks, i.e. after set_ticks() or using a FixedLocator.
+  ax.set_xticklabels(classes, rotation=45, ha='right')

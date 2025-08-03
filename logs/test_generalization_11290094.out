@@ -1,0 +1,402 @@
+Starting generalization test...
+Testing current model on diverse mathematical functions
+Activating conda environment: liif_env
+Verifying environment...
+PyTorch CUDA available: True
+Loading model...
+
+================================================================================
+TESTING ON TRAINING DATA SAMPLES
+================================================================================
+Generalized Math Dataset initialized:
+  sine_single: 20.0% (5 functions)
+  sine_pair: 20.0% (5 functions)
+  sine_superposition: 20.0% (5 functions)
+  sine_step: 20.0% (5 functions)
+  sine_grf: 20.0% (5 functions)
+
+Testing on training data samples...
+
+Scale 2x (64×64 → 128×128)
+  Testing Single Sine...
+    Sample 1: PSNR improvement +21.39 dB
+    Sample 2: PSNR improvement +13.64 dB
+    Sample 3: PSNR improvement +4.82 dB
+    Sample 4: PSNR improvement +15.98 dB
+    Sample 5: PSNR improvement +4.35 dB
+  Testing Sine Pairs...
+    Sample 1: PSNR improvement +13.80 dB
+    Sample 2: PSNR improvement +4.69 dB
+    Sample 3: PSNR improvement +19.36 dB
+    Sample 4: PSNR improvement +13.80 dB
+    Sample 5: PSNR improvement +6.20 dB
+  Testing Sine Superposition...
+    Sample 1: PSNR improvement +4.35 dB
+    Sample 2: PSNR improvement +4.38 dB
+    Sample 3: PSNR improvement +4.87 dB
+    Sample 4: PSNR improvement +4.91 dB
+    Sample 5: PSNR improvement +3.17 dB
+  Testing Sine Step...
+    Sample 1: PSNR improvement +5.62 dB
+    Sample 2: PSNR improvement +5.02 dB
+    Sample 3: PSNR improvement +6.28 dB
+    Sample 4: PSNR improvement +7.17 dB
+    Sample 5: PSNR improvement +6.28 dB
+  Testing Sine GRF...
+    Sample 1: PSNR improvement +2.62 dB
+    Sample 2: PSNR improvement +2.30 dB
+    Sample 3: PSNR improvement +3.57 dB
+    Sample 4: PSNR improvement +2.90 dB
+    Sample 5: PSNR improvement +3.67 dB
+
+Scale 4x (64×64 → 256×256)
+  Testing Single Sine...
+    Sample 1: PSNR improvement +18.34 dB
+    Sample 2: PSNR improvement +13.28 dB
+    Sample 3: PSNR improvement +15.59 dB
+    Sample 4: PSNR improvement +21.97 dB
+    Sample 5: PSNR improvement +16.47 dB
+  Testing Sine Pairs...
+    Sample 1: PSNR improvement +22.73 dB
+    Sample 2: PSNR improvement +15.92 dB
+    Sample 3: PSNR improvement +20.81 dB
+    Sample 4: PSNR improvement +22.73 dB
+    Sample 5: PSNR improvement +18.36 dB
+  Testing Sine Superposition...
+    Sample 1: PSNR improvement +13.85 dB
+    Sample 2: PSNR improvement +13.92 dB
+    Sample 3: PSNR improvement +12.24 dB
+    Sample 4: PSNR improvement +16.95 dB
+    Sample 5: PSNR improvement +12.80 dB
+  Testing Sine Step...
+    Sample 1: PSNR improvement +13.26 dB
+    Sample 2: PSNR improvement +6.10 dB
+    Sample 3: PSNR improvement +10.87 dB
+    Sample 4: PSNR improvement +12.96 dB
+    Sample 5: PSNR improvement +11.15 dB
+  Testing Sine GRF...
+    Sample 1: PSNR improvement +4.43 dB
+    Sample 2: PSNR improvement +2.36 dB
+    Sample 3: PSNR improvement +4.32 dB
+    Sample 4: PSNR improvement +3.82 dB
+    Sample 5: PSNR improvement +4.30 dB
+
+Scale 8x (64×64 → 512×512)
+  Testing Single Sine...
+    Sample 1: PSNR improvement +18.42 dB
+    Sample 2: PSNR improvement +14.04 dB
+    Sample 3: PSNR improvement +19.52 dB
+    Sample 4: PSNR improvement +20.40 dB
+    Sample 5: PSNR improvement +19.03 dB
+  Testing Sine Pairs...
+    Sample 1: PSNR improvement +21.52 dB
+    Sample 2: PSNR improvement +19.30 dB
+    Sample 3: PSNR improvement +20.27 dB
+    Sample 4: PSNR improvement +21.52 dB
+    Sample 5: PSNR improvement +20.33 dB
+  Testing Sine Superposition...
+    Sample 1: PSNR improvement +15.67 dB
+    Sample 2: PSNR improvement +14.80 dB
+    Sample 3: PSNR improvement +13.85 dB
+    Sample 4: PSNR improvement +17.47 dB
+    Sample 5: PSNR improvement +14.19 dB
+  Testing Sine Step...
+    Sample 1: PSNR improvement +13.43 dB
+    Sample 2: PSNR improvement +2.82 dB
+    Sample 3: PSNR improvement +10.36 dB
+    Sample 4: PSNR improvement +12.54 dB
+    Sample 5: PSNR improvement +11.57 dB
+  Testing Sine GRF...
+    Sample 1: PSNR improvement +4.75 dB
+    Sample 2: PSNR improvement +2.24 dB
+    Sample 3: PSNR improvement +4.46 dB
+    Sample 4: PSNR improvement +3.07 dB
+    Sample 5: PSNR improvement +4.38 dB
+
+================================================================================
+TESTING ON IN/OUT DISTRIBUTION DATA
+================================================================================
+
+Testing Single Sine...
+  Scale 2x (64×64 → 128×128)
+    Testing single_sine_k3_in (in-distribution)...
+      Bicubic PSNR: 33.66 dB
+      Model PSNR: 49.53 dB
+      Improvement: +15.87 dB
+    Testing single_sine_k5_in (in-distribution)...
+      Bicubic PSNR: 29.60 dB
+      Model PSNR: 35.33 dB
+      Improvement: +5.73 dB
+    Testing single_sine_k7_in (in-distribution)...
+      Bicubic PSNR: 23.49 dB
+      Model PSNR: 27.91 dB
+      Improvement: +4.42 dB
+    Testing single_sine_high_k_out (out-distribution)...
+      Bicubic PSNR: 12.27 dB
+      Model PSNR: 19.69 dB
+      Improvement: +7.42 dB
+  Scale 4x (64×64 → 256×256)
+    Testing single_sine_k3_in (in-distribution)...
+      Bicubic PSNR: 33.33 dB
+      Model PSNR: 55.33 dB
+      Improvement: +21.99 dB
+    Testing single_sine_k5_in (in-distribution)...
+      Bicubic PSNR: 29.66 dB
+      Model PSNR: 51.83 dB
+      Improvement: +22.17 dB
+    Testing single_sine_k7_in (in-distribution)...
+      Bicubic PSNR: 26.90 dB
+      Model PSNR: 43.26 dB
+      Improvement: +16.36 dB
+    Testing single_sine_high_k_out (out-distribution)...
+      Bicubic PSNR: 20.70 dB
+      Model PSNR: 36.65 dB
+      Improvement: +15.96 dB
+  Scale 8x (64×64 → 512×512)
+    Testing single_sine_k3_in (in-distribution)...
+      Bicubic PSNR: 32.94 dB
+      Model PSNR: 54.42 dB
+      Improvement: +21.48 dB
+    Testing single_sine_k5_in (in-distribution)...
+      Bicubic PSNR: 29.02 dB
+      Model PSNR: 51.72 dB
+      Improvement: +22.70 dB
+    Testing single_sine_k7_in (in-distribution)...
+      Bicubic PSNR: 26.97 dB
+      Model PSNR: 48.55 dB
+      Improvement: +21.58 dB
+    Testing single_sine_high_k_out (out-distribution)...
+      Bicubic PSNR: 21.67 dB
+      Model PSNR: 43.83 dB
+      Improvement: +22.15 dB
+
+Testing Sine Pairs...
+  Scale 2x (64×64 → 128×128)
+    Testing sine_pair_2_5_in (in-distribution)...
+      Bicubic PSNR: 32.22 dB
+      Model PSNR: 42.43 dB
+      Improvement: +10.20 dB
+    Testing sine_pair_3_7_in (in-distribution)...
+      Bicubic PSNR: 27.52 dB
+      Model PSNR: 33.54 dB
+      Improvement: +6.01 dB
+    Testing sine_pair_4_6_in (in-distribution)...
+      Bicubic PSNR: 29.15 dB
+      Model PSNR: 34.93 dB
+      Improvement: +5.78 dB
+    Testing sine_pair_extreme_out (out-distribution)...
+      Bicubic PSNR: 14.20 dB
+      Model PSNR: 22.81 dB
+      Improvement: +8.61 dB
+  Scale 4x (64×64 → 256×256)
+    Testing sine_pair_2_5_in (in-distribution)...
+      Bicubic PSNR: 31.93 dB
+      Model PSNR: 54.06 dB
+      Improvement: +22.13 dB
+    Testing sine_pair_3_7_in (in-distribution)...
+      Bicubic PSNR: 29.30 dB
+      Model PSNR: 49.45 dB
+      Improvement: +20.15 dB
+    Testing sine_pair_4_6_in (in-distribution)...
+      Bicubic PSNR: 29.69 dB
+      Model PSNR: 51.06 dB
+      Improvement: +21.37 dB
+    Testing sine_pair_extreme_out (out-distribution)...
+      Bicubic PSNR: 18.57 dB
+      Model PSNR: 37.25 dB
+      Improvement: +18.68 dB
+  Scale 8x (64×64 → 512×512)
+    Testing sine_pair_2_5_in (in-distribution)...
+      Bicubic PSNR: 31.46 dB
+      Model PSNR: 52.40 dB
+      Improvement: +20.94 dB
+    Testing sine_pair_3_7_in (in-distribution)...
+      Bicubic PSNR: 29.06 dB
+      Model PSNR: 50.01 dB
+      Improvement: +20.95 dB
+    Testing sine_pair_4_6_in (in-distribution)...
+      Bicubic PSNR: 29.12 dB
+      Model PSNR: 51.15 dB
+      Improvement: +22.02 dB
+    Testing sine_pair_extreme_out (out-distribution)...
+      Bicubic PSNR: 12.02 dB
+      Model PSNR: 17.59 dB
+      Improvement: +5.57 dB
+
+Testing Sine Superposition...
+  Scale 2x (64×64 → 128×128)
+    Testing sine_super_in1 (in-distribution)...
+      Bicubic PSNR: 34.96 dB
+      Model PSNR: 42.52 dB
+      Improvement: +7.55 dB
+    Testing sine_super_in2 (in-distribution)...
+      Bicubic PSNR: 33.62 dB
+      Model PSNR: 37.87 dB
+      Improvement: +4.24 dB
+    Testing sine_super_in3 (in-distribution)...
+      Bicubic PSNR: 29.58 dB
+      Model PSNR: 34.15 dB
+      Improvement: +4.57 dB
+    Testing sine_super_many_out (out-distribution)...
+      Bicubic PSNR: 19.95 dB
+      Model PSNR: 26.30 dB
+      Improvement: +6.35 dB
+  Scale 4x (64×64 → 256×256)
+    Testing sine_super_in1 (in-distribution)...
+      Bicubic PSNR: 33.43 dB
+      Model PSNR: 49.03 dB
+      Improvement: +15.59 dB
+    Testing sine_super_in2 (in-distribution)...
+      Bicubic PSNR: 37.69 dB
+      Model PSNR: 55.16 dB
+      Improvement: +17.47 dB
+    Testing sine_super_in3 (in-distribution)...
+      Bicubic PSNR: 33.37 dB
+      Model PSNR: 51.07 dB
+      Improvement: +17.70 dB
+    Testing sine_super_many_out (out-distribution)...
+      Bicubic PSNR: 33.76 dB
+      Model PSNR: 40.49 dB
+      Improvement: +6.73 dB
+  Scale 8x (64×64 → 512×512)
+    Testing sine_super_in1 (in-distribution)...
+      Bicubic PSNR: 38.59 dB
+      Model PSNR: 54.02 dB
+      Improvement: +15.43 dB
+    Testing sine_super_in2 (in-distribution)...
+      Bicubic PSNR: 33.11 dB
+      Model PSNR: 51.60 dB
+      Improvement: +18.49 dB
+    Testing sine_super_in3 (in-distribution)...
+      Bicubic PSNR: 39.01 dB
+      Model PSNR: 53.46 dB
+      Improvement: +14.46 dB
+    Testing sine_super_many_out (out-distribution)...
+      Bicubic PSNR: 25.52 dB
+      Model PSNR: 40.97 dB
+      Improvement: +15.45 dB
+
+Testing Sine Step...
+  Scale 2x (64×64 → 128×128)
+    Testing sine_step_in1 (in-distribution)...
+      Bicubic PSNR: 18.65 dB
+      Model PSNR: 25.33 dB
+      Improvement: +6.68 dB
+    Testing sine_step_in2 (in-distribution)...
+      Bicubic PSNR: 18.96 dB
+      Model PSNR: 20.25 dB
+      Improvement: +1.29 dB
+    Testing sine_step_in3 (in-distribution)...
+      Bicubic PSNR: 20.30 dB
+      Model PSNR: 22.74 dB
+      Improvement: +2.44 dB
+    Testing sine_step_multi_out (out-distribution)...
+      Bicubic PSNR: 22.66 dB
+      Model PSNR: 23.04 dB
+      Improvement: +0.38 dB
+  Scale 4x (64×64 → 256×256)
+    Testing sine_step_in1 (in-distribution)...
+      Bicubic PSNR: 9.06 dB
+      Model PSNR: 11.60 dB
+      Improvement: +2.54 dB
+    Testing sine_step_in2 (in-distribution)...
+      Bicubic PSNR: 15.47 dB
+      Model PSNR: 26.56 dB
+      Improvement: +11.09 dB
+    Testing sine_step_in3 (in-distribution)...
+      Bicubic PSNR: 19.17 dB
+      Model PSNR: 31.10 dB
+      Improvement: +11.94 dB
+    Testing sine_step_multi_out (out-distribution)...
+      Bicubic PSNR: 15.03 dB
+      Model PSNR: 12.60 dB
+      Improvement: +-2.44 dB
+  Scale 8x (64×64 → 512×512)
+    Testing sine_step_in1 (in-distribution)...
+      Bicubic PSNR: 7.41 dB
+      Model PSNR: 8.25 dB
+      Improvement: +0.84 dB
+    Testing sine_step_in2 (in-distribution)...
+      Bicubic PSNR: 7.74 dB
+      Model PSNR: 9.22 dB
+      Improvement: +1.47 dB
+    Testing sine_step_in3 (in-distribution)...
+      Bicubic PSNR: 11.70 dB
+      Model PSNR: 24.64 dB
+      Improvement: +12.94 dB
+    Testing sine_step_multi_out (out-distribution)...
+      Bicubic PSNR: 12.46 dB
+      Model PSNR: 9.77 dB
+      Improvement: +-2.68 dB
+
+Testing Sine GRF...
+  Scale 2x (64×64 → 128×128)
+    Testing sine_grf_in1 (in-distribution)...
+      Bicubic PSNR: 37.37 dB
+      Model PSNR: 41.48 dB
+      Improvement: +4.12 dB
+    Testing sine_grf_in2 (in-distribution)...
+      Bicubic PSNR: 36.20 dB
+      Model PSNR: 39.53 dB
+      Improvement: +3.33 dB
+    Testing sine_grf_in3 (in-distribution)...
+      Bicubic PSNR: 36.07 dB
+      Model PSNR: 39.89 dB
+      Improvement: +3.82 dB
+    Testing sine_grf_aniso_out (out-distribution)...
+      Bicubic PSNR: 40.66 dB
+      Model PSNR: 45.33 dB
+      Improvement: +4.67 dB
+  Scale 4x (64×64 → 256×256)
+    Testing sine_grf_in1 (in-distribution)...
+      Bicubic PSNR: 40.09 dB
+      Model PSNR: 49.89 dB
+      Improvement: +9.80 dB
+    Testing sine_grf_in2 (in-distribution)...
+      Bicubic PSNR: 40.65 dB
+      Model PSNR: 47.99 dB
+      Improvement: +7.35 dB
+    Testing sine_grf_in3 (in-distribution)...
+      Bicubic PSNR: 39.18 dB
+      Model PSNR: 47.75 dB
+      Improvement: +8.56 dB
+    Testing sine_grf_aniso_out (out-distribution)...
+      Bicubic PSNR: 43.17 dB
+      Model PSNR: 53.61 dB
+      Improvement: +10.44 dB
+  Scale 8x (64×64 → 512×512)
+    Testing sine_grf_in1 (in-distribution)...
+      Bicubic PSNR: 37.35 dB
+      Model PSNR: 40.46 dB
+      Improvement: +3.11 dB
+    Testing sine_grf_in2 (in-distribution)...
+      Bicubic PSNR: 38.98 dB
+      Model PSNR: 44.67 dB
+      Improvement: +5.69 dB
+    Testing sine_grf_in3 (in-distribution)...
+      Bicubic PSNR: 37.29 dB
+      Model PSNR: 39.34 dB
+      Improvement: +2.04 dB
+    Testing sine_grf_aniso_out (out-distribution)...
+      Bicubic PSNR: 38.62 dB
+      Model PSNR: 50.21 dB
+      Improvement: +11.59 dB
+
+Creating training data visualizations...
+
+Creating in-distribution visualizations...
+
+Creating out-of-distribution visualizations...
+
+Creating overall summary plots...
+
+Creating overall summary plots...
+
+Results saved to results/2025_08_02_18_14_30
+  Training data: results/2025_08_02_18_14_30/training_data
+  In-distribution: results/2025_08_02_18_14_30/test_data_in_distribution
+  Out-of-distribution: results/2025_08_02_18_14_30/test_data_out_of_distribution
+  MSE summary: results/2025_08_02_18_14_30/overall_summary.png
+  L1 summary: results/2025_08_02_18_14_30/overall_summary_L1.png
+Generalization test completed!
+Generalization test completed!

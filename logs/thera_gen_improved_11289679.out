@@ -1,0 +1,27 @@
+Starting IMPROVED Thera generalized training with:
+- Early stopping (patience: 50 epochs)
+- Only saving best and last checkpoints
+- Plotting metrics after each epoch
+
+Dataset composition:
+- 20% Single sine functions (k=1-8)
+- 20% Non-diagonal sine pairs
+- 20% Sine superpositions (2-4 components)
+- 20% Step functions created from sine superpositions
+- 20% GRFs created from sine superpositions
+
+Training parameters:
+- Scale range: 1x to 8x
+- Input size: 48x48
+- Batch size: 16
+- Total training samples: 2,500 unique patterns
+- Total validation samples: 500 unique patterns
+- Max epochs: 1000 (with early stopping)
+- No repetition - each pattern seen once per epoch
+Activating conda environment: liif_env
+Verifying environment...
+Environment check passed!
+PyTorch CUDA available: True
+Starting training with improved features...
+config loaded.
+./save/thera_generalized_improved_v2 exists, remove? (y/[n]): Training completed!

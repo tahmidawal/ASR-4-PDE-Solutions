@@ -1,0 +1,4 @@
+/u/tawal/ASR4PDE_0802/test_generalization.py:239: UserWarning: This figure includes Axes that are not compatible with tight_layout, so results might be incorrect.
+  plt.tight_layout()
+/u/tawal/ASR4PDE_0802/test_generalization.py:490: UserWarning: set_ticklabels() should only be used with a fixed number of ticks, i.e. after set_ticks() or using a FixedLocator.
+  ax.set_xticklabels(cat_names, rotation=45, ha='right')

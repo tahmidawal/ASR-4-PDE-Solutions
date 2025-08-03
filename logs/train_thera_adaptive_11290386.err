@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/u/tawal/ASR4PDE_0802/train_liif_improved_v2.py", line 435, in <module>
+    main(config, save_path)
+  File "/u/tawal/ASR4PDE_0802/train_liif_improved_v2.py", line 264, in main
+    log, writer = utils.set_save_path(save_path)
+  File "/u/tawal/ASR4PDE_0802/utils.py", line 74, in set_save_path
+    ensure_path(save_path, remove=remove)
+  File "/u/tawal/ASR4PDE_0802/utils.py", line 66, in ensure_path
+    or input('{} exists, remove? (y/[n]): '.format(path)) == 'y'):
+EOFError: EOF when reading a line

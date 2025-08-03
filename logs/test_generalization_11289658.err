@@ -1,0 +1,2 @@
+/u/tawal/ASR4PDE_0802/test_generalization_v2.py:732: UserWarning: set_ticklabels() should only be used with a fixed number of ticks, i.e. after set_ticks() or using a FixedLocator.
+  ax.set_xticklabels(classes, rotation=45, ha='right')

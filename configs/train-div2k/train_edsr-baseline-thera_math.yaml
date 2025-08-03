@@ -26,7 +26,7 @@ val_dataset:
       num_functions: 100
       repeat: 160
       cache: in_memory
-      diagonal_only: true  # Only use k1=k2 combinations
+      diagonal_only: false  # Only use k1=k2 combinations
   wrapper:
     name: math-function-downsampled
     args:

@@ -99,6 +99,115 @@ def calculate_metrics(pred, gt):
     return l1_loss, psnr
 
 
+def create_scale_analysis_plot(results, output_dir):
+    """Create log-log plot of L1 loss vs scale factors"""
+    # Organize results by function
+    function_results = {}
+    for result in results:
+        func_key = f"{result['k1']},{result['k2']}"
+        if func_key not in function_results:
+            function_results[func_key] = {
+                'scales': [],
+                'thera_l1': [],
+                'bicubic_l1': [],
+                'liif_l1': []
+            }
+        function_results[func_key]['scales'].append(result['scale'])
+        function_results[func_key]['thera_l1'].append(result['thera_l1'])
+        function_results[func_key]['bicubic_l1'].append(result['bicubic_l1'])
+        if result['liif_l1'] is not None:
+            function_results[func_key]['liif_l1'].append(result['liif_l1'])
+    
+    # Create log-log plots
+    fig, axes = plt.subplots(2, 3, figsize=(15, 10))
+    axes = axes.flatten()
+    
+    colors = {'thera': 'blue', 'bicubic': 'red', 'liif': 'green'}
+    markers = {'thera': 'o', 'bicubic': 's', 'liif': '^'}
+    
+    for idx, (func_key, data) in enumerate(function_results.items()):
+        if idx >= 6:  # Only plot first 6 functions
+            break
+            
+        ax = axes[idx]
+        
+        # Sort by scale for proper line plotting
+        sorted_indices = np.argsort(data['scales'])
+        scales = np.array(data['scales'])[sorted_indices]
+        thera_l1 = np.array(data['thera_l1'])[sorted_indices]
+        bicubic_l1 = np.array(data['bicubic_l1'])[sorted_indices]
+        
+        # Plot on log-log scale
+        ax.loglog(scales, thera_l1, 'o-', color=colors['thera'], 
+                  marker=markers['thera'], markersize=8, linewidth=2, label='Thera')
+        ax.loglog(scales, bicubic_l1, 's-', color=colors['bicubic'], 
+                  marker=markers['bicubic'], markersize=8, linewidth=2, label='Bicubic')
+        
+        if data['liif_l1']:
+            liif_l1 = np.array(data['liif_l1'])[sorted_indices]
+            ax.loglog(scales, liif_l1, '^-', color=colors['liif'], 
+                      marker=markers['liif'], markersize=8, linewidth=2, label='LIIF')
+        
+        # Formatting
+        ax.set_xlabel('Scale Factor', fontsize=12)
+        ax.set_ylabel('L1 Loss', fontsize=12)
+        ax.grid(True, which="both", ls="-", alpha=0.2)
+        ax.legend()
+        
+        # Set title
+        if func_key == 'super,0':
+            ax.set_title('Superposition: sin(4πx)sin(4πy) + sin(12πx)sin(12πy)', fontsize=10)
+        else:
+            k1, k2 = func_key.split(',')
+            ax.set_title(f'sin(2π{k1}x)sin(2π{k2}y)', fontsize=10)
+        
+        # Set x-axis ticks to show actual scale values
+        ax.set_xticks([2, 4, 8])
+        ax.set_xticklabels(['2x', '4x', '8x'])
+    
+    # Turn off unused subplots
+    for idx in range(len(function_results), 6):
+        axes[idx].axis('off')
+    
+    plt.suptitle('Log-Log Plot: L1 Loss vs Scale Factor', fontsize=16, y=0.98)
+    plt.tight_layout()
+    
+    save_path = os.path.join(output_dir, 'scale_analysis_loglog.png')
+    plt.savefig(save_path, dpi=150, bbox_inches='tight')
+    plt.close()
+    
+    # Create combined plot for all functions
+    plt.figure(figsize=(10, 8))
+    
+    for func_key, data in function_results.items():
+        sorted_indices = np.argsort(data['scales'])
+        scales = np.array(data['scales'])[sorted_indices]
+        thera_l1 = np.array(data['thera_l1'])[sorted_indices]
+        
+        if func_key == 'super,0':
+            label = 'Superposition'
+        else:
+            k1, k2 = func_key.split(',')
+            label = f'k=({k1},{k2})'
+        
+        plt.loglog(scales, thera_l1, 'o-', markersize=8, linewidth=2, label=label)
+    
+    plt.xlabel('Scale Factor', fontsize=14)
+    plt.ylabel('L1 Loss', fontsize=14)
+    plt.title('Thera Model: L1 Loss vs Scale Factor (Log-Log Scale)', fontsize=16)
+    plt.grid(True, which="both", ls="-", alpha=0.2)
+    plt.legend(fontsize=12)
+    plt.xticks([2, 4, 8], ['2x', '4x', '8x'])
+    
+    save_path = os.path.join(output_dir, 'thera_scale_analysis_combined_loglog.png')
+    plt.savefig(save_path, dpi=150, bbox_inches='tight')
+    plt.close()
+    
+    print(f"\nLog-log plots saved to:")
+    print(f"  - {os.path.join(output_dir, 'scale_analysis_loglog.png')}")
+    print(f"  - {os.path.join(output_dir, 'thera_scale_analysis_combined_loglog.png')}")
+
+
 def visualize_results(gt, lr, bicubic, thera, liif, k1, k2, scale_factor, save_path):
     """Visualize and save comparison results"""
     fig, axes = plt.subplots(2, 3, figsize=(15, 10))
@@ -168,7 +277,7 @@ def main():
     parser.add_argument('--thera_model', required=True, help='Path to trained Thera model')
     parser.add_argument('--liif_model', default=None, help='Path to trained LIIF model for comparison')
     parser.add_argument('--output_dir', default='results/thera_fixed_input_corrected', help='Output directory')
-    parser.add_argument('--scale_factors', nargs='+', type=int, default=[2, 4, 6, 8], help='Scale factors to test')
+    parser.add_argument('--scale_factors', nargs='+', type=int, default=[2, 4, 8], help='Scale factors to test')
     parser.add_argument('--test_functions', nargs='+', default=['2,2', '3,3', '4,4', '5,5', '6,6', 'super,0'], 
                        help='Test functions as k1,k2 pairs or special cases')
     args = parser.parse_args()
@@ -280,6 +389,9 @@ def main():
             if result['liif_l1'] is not None:
                 f.write(f"  LIIF     - L1: {result['liif_l1']:.6f}, PSNR: {result['liif_psnr']:.2f} dB\n")
             f.write("\n")
+    
+    # Create log-log plots
+    create_scale_analysis_plot(results, args.output_dir)
     
     print(f"\nResults saved to {args.output_dir}")
     print("Fixed input size inference (CORRECTED) completed!")

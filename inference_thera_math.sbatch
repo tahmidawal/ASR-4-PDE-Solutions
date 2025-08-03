@@ -43,7 +43,7 @@ echo "Testing scales: 2x, 4x, 6x, 8x"
 echo "Testing functions: diagonal combinations + superposition"
 
 # Run corrected inference - diagonal combinations + superposition, all scales
-python inference_thera_math_fixed_input.py \
+python inference_thera_math.py \
     --thera_model save/thera_math_training_8x_diagonal/epoch-best.pth \
     --output_dir results/thera_fixed_input_corrected_diagonal_8x \
     --scale_factors 2 4 6 8 \
