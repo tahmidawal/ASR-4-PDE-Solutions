@@ -18,7 +18,7 @@
 # venv/
 # env/
 # ENV/
-
+data/
 # # IDE files
 # .vscode/
 # .idea/
@@ -43,7 +43,7 @@
 # *.csv
 # *.json
 # *.hdf5
-# *.npy
+*.npy
 # *.npz
 
 # # Log files

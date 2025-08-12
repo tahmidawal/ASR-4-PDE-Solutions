@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/u/tawal/ASR4PDE_0811/train_option_B.py", line 435, in <module>
+    main(config, save_path)
+  File "/u/tawal/ASR4PDE_0811/train_option_B.py", line 268, in main
+    train_loader, val_loader = make_data_loaders()
+  File "/u/tawal/ASR4PDE_0811/train_option_B.py", line 37, in make_data_loaders
+    train_loader = make_data_loader(config.get('train_dataset'), tag='train')
+  File "/u/tawal/ASR4PDE_0811/train_option_B.py", line 28, in make_data_loader
+    for k, v in dataset[0].items():
+  File "/u/tawal/ASR4PDE_0811/datasets/wrappers.py", line 69, in __getitem__
+    hr_rgb = hr_rgb[sample_lst]
+IndexError: index 18771 is out of bounds for dimension 0 with size 12288

@@ -1,0 +1,63 @@
+train_dataset:
+  dataset:
+    name: fem-paired-npy
+    args:
+      root: /u/tawal/ASR4PDE_0811/data/fem_sr_analytic_paired/train
+  wrapper:
+    name: sr-implicit-paired
+    args:
+      inp_size: 48
+      augment: true
+      sample_q: 2304
+  batch_size: 16
+
+val_dataset:
+  dataset:
+    name: fem-paired-npy
+    args:
+      root: /u/tawal/ASR4PDE_0811/data/fem_sr_analytic_paired/val
+  wrapper:
+    name: sr-implicit-paired
+    args:
+      inp_size: 48
+      sample_q: 2304
+  batch_size: 16
+
+data_norm:
+  inp: {sub: [0.0], div: [1.0]}
+  gt: {sub: [0.0], div: [1.0]}
+
+model:
+  name: liif
+  args:
+    encoder_spec:
+      name: edsr-baseline
+      args:
+        no_upsampling: true
+        n_colors: 1
+    imnet_spec:
+      name: thera-simple
+      args:
+        out_dim: 1
+        hidden_dim: 256
+        num_frequencies: 64
+        kappa: 1.0
+
+optimizer:
+  name: adam
+  args:
+    lr: 1.e-4
+
+epoch_max: 2500
+
+reduce_lr_on_plateau:
+  mode: 'min'
+  factor: 0.5
+  patience: 40
+  threshold: 1.e-4
+  min_lr: 1.e-7
+  cooldown: 5
+  verbose: true
+
+epoch_val: 1
+early_stopping_patience: 200 

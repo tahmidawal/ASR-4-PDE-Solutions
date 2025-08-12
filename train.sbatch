@@ -71,8 +71,8 @@ export CUDA_VISIBLE_DEVICES=0
 echo ""
 echo "Starting training..."
 python train.py \
-    --config configs/train-div2k/train_edsr-baseline-thera_generalized_adaptive.yaml \
-    --name thera_generalized_adaptive \
+    --config configs/train-div2k/train_edsr-baseline-fem_analytic.yaml \
+    --name edsr_inr_fem_analytic \
     --gpu 0
 
 echo "Training completed!"

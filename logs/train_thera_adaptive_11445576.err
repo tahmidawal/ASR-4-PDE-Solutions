@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/u/tawal/ASR4PDE_0811/train_option_B.py", line 435, in <module>
+    main(config, save_path)
+  File "/u/tawal/ASR4PDE_0811/train_option_B.py", line 268, in main
+    train_loader, val_loader = make_data_loaders()
+  File "/u/tawal/ASR4PDE_0811/train_option_B.py", line 37, in make_data_loaders
+    train_loader = make_data_loader(config.get('train_dataset'), tag='train')
+  File "/u/tawal/ASR4PDE_0811/train_option_B.py", line 24, in make_data_loader
+    dataset = datasets.make(spec['dataset'])
+  File "/u/tawal/ASR4PDE_0811/datasets/datasets.py", line 20, in make
+    dataset = datasets[dataset_spec['name']](**dataset_args)
+KeyError: 'fem-paired-npy'

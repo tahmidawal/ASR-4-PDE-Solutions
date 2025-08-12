@@ -1,0 +1,403 @@
+Detailed Generalization Test Results
+================================================================================
+
+
+Single Sine
+----------------------------------------
+
+IN-DISTRIBUTION:
+
+  single_sine_k3_in (Scale 2x):
+    Bicubic PSNR: 32.41 dB
+    Model PSNR: 25.63 dB
+    Improvement: -6.78 dB
+    MSE: 0.002737
+
+  single_sine_k5_in (Scale 2x):
+    Bicubic PSNR: 28.10 dB
+    Model PSNR: 20.07 dB
+    Improvement: -8.03 dB
+    MSE: 0.009839
+
+  single_sine_k7_in (Scale 2x):
+    Bicubic PSNR: 26.47 dB
+    Model PSNR: 13.91 dB
+    Improvement: -12.56 dB
+    MSE: 0.040631
+
+  single_sine_k3_in (Scale 4x):
+    Bicubic PSNR: 32.65 dB
+    Model PSNR: 26.31 dB
+    Improvement: -6.34 dB
+    MSE: 0.002337
+
+  single_sine_k5_in (Scale 4x):
+    Bicubic PSNR: 28.63 dB
+    Model PSNR: 21.16 dB
+    Improvement: -7.47 dB
+    MSE: 0.007664
+
+  single_sine_k7_in (Scale 4x):
+    Bicubic PSNR: 26.74 dB
+    Model PSNR: 14.98 dB
+    Improvement: -11.77 dB
+    MSE: 0.031797
+
+  single_sine_k3_in (Scale 8x):
+    Bicubic PSNR: 32.94 dB
+    Model PSNR: 26.46 dB
+    Improvement: -6.48 dB
+    MSE: 0.002259
+
+  single_sine_k5_in (Scale 8x):
+    Bicubic PSNR: 29.02 dB
+    Model PSNR: 21.38 dB
+    Improvement: -7.63 dB
+    MSE: 0.007273
+
+  single_sine_k7_in (Scale 8x):
+    Bicubic PSNR: 26.97 dB
+    Model PSNR: 15.30 dB
+    Improvement: -11.67 dB
+    MSE: 0.029533
+
+OUT-DISTRIBUTION:
+
+  single_sine_high_k_out (Scale 2x):
+    Bicubic PSNR: 15.87 dB
+    Model PSNR: 6.33 dB
+    Improvement: -9.55 dB
+    MSE: 0.232976
+
+  single_sine_high_k_out (Scale 4x):
+    Bicubic PSNR: 21.86 dB
+    Model PSNR: 7.94 dB
+    Improvement: -13.92 dB
+    MSE: 0.160589
+
+  single_sine_high_k_out (Scale 8x):
+    Bicubic PSNR: 21.67 dB
+    Model PSNR: 8.04 dB
+    Improvement: -13.64 dB
+    MSE: 0.157067
+
+Sine Pairs
+----------------------------------------
+
+IN-DISTRIBUTION:
+
+  sine_pair_2_5_in (Scale 2x):
+    Bicubic PSNR: 30.80 dB
+    Model PSNR: 21.83 dB
+    Improvement: -8.97 dB
+    MSE: 0.006557
+
+  sine_pair_3_7_in (Scale 2x):
+    Bicubic PSNR: 28.49 dB
+    Model PSNR: 16.49 dB
+    Improvement: -12.00 dB
+    MSE: 0.022452
+
+  sine_pair_4_6_in (Scale 2x):
+    Bicubic PSNR: 28.27 dB
+    Model PSNR: 18.96 dB
+    Improvement: -9.31 dB
+    MSE: 0.012702
+
+  sine_pair_2_5_in (Scale 4x):
+    Bicubic PSNR: 31.13 dB
+    Model PSNR: 22.48 dB
+    Improvement: -8.65 dB
+    MSE: 0.005645
+
+  sine_pair_3_7_in (Scale 4x):
+    Bicubic PSNR: 28.78 dB
+    Model PSNR: 17.33 dB
+    Improvement: -11.45 dB
+    MSE: 0.018507
+
+  sine_pair_4_6_in (Scale 4x):
+    Bicubic PSNR: 28.75 dB
+    Model PSNR: 19.98 dB
+    Improvement: -8.77 dB
+    MSE: 0.010041
+
+  sine_pair_2_5_in (Scale 8x):
+    Bicubic PSNR: 31.46 dB
+    Model PSNR: 22.60 dB
+    Improvement: -8.86 dB
+    MSE: 0.005500
+
+  sine_pair_3_7_in (Scale 8x):
+    Bicubic PSNR: 29.06 dB
+    Model PSNR: 17.54 dB
+    Improvement: -11.51 dB
+    MSE: 0.017610
+
+  sine_pair_4_6_in (Scale 8x):
+    Bicubic PSNR: 29.12 dB
+    Model PSNR: 20.22 dB
+    Improvement: -8.91 dB
+    MSE: 0.009514
+
+OUT-DISTRIBUTION:
+
+  sine_pair_extreme_out (Scale 2x):
+    Bicubic PSNR: 16.79 dB
+    Model PSNR: 7.62 dB
+    Improvement: -9.17 dB
+    MSE: 0.173066
+
+  sine_pair_extreme_out (Scale 4x):
+    Bicubic PSNR: 19.23 dB
+    Model PSNR: 8.76 dB
+    Improvement: -10.47 dB
+    MSE: 0.133158
+
+  sine_pair_extreme_out (Scale 8x):
+    Bicubic PSNR: 12.02 dB
+    Model PSNR: 6.95 dB
+    Improvement: -5.07 dB
+    MSE: 0.201734
+
+Sine Superposition
+----------------------------------------
+
+IN-DISTRIBUTION:
+
+  sine_super_in1 (Scale 2x):
+    Bicubic PSNR: 34.37 dB
+    Model PSNR: 23.99 dB
+    Improvement: -10.39 dB
+    MSE: 0.003994
+
+  sine_super_in2 (Scale 2x):
+    Bicubic PSNR: 32.89 dB
+    Model PSNR: 22.22 dB
+    Improvement: -10.68 dB
+    MSE: 0.006001
+
+  sine_super_in3 (Scale 2x):
+    Bicubic PSNR: 33.00 dB
+    Model PSNR: 17.53 dB
+    Improvement: -15.47 dB
+    MSE: 0.017665
+
+  sine_super_in1 (Scale 4x):
+    Bicubic PSNR: 33.07 dB
+    Model PSNR: 20.83 dB
+    Improvement: -12.25 dB
+    MSE: 0.008268
+
+  sine_super_in2 (Scale 4x):
+    Bicubic PSNR: 36.88 dB
+    Model PSNR: 29.34 dB
+    Improvement: -7.55 dB
+    MSE: 0.001165
+
+  sine_super_in3 (Scale 4x):
+    Bicubic PSNR: 32.21 dB
+    Model PSNR: 22.71 dB
+    Improvement: -9.51 dB
+    MSE: 0.005361
+
+  sine_super_in1 (Scale 8x):
+    Bicubic PSNR: 38.59 dB
+    Model PSNR: 22.89 dB
+    Improvement: -15.69 dB
+    MSE: 0.005138
+
+  sine_super_in2 (Scale 8x):
+    Bicubic PSNR: 33.11 dB
+    Model PSNR: 20.11 dB
+    Improvement: -12.99 dB
+    MSE: 0.009744
+
+  sine_super_in3 (Scale 8x):
+    Bicubic PSNR: 39.01 dB
+    Model PSNR: 24.08 dB
+    Improvement: -14.93 dB
+    MSE: 0.003910
+
+OUT-DISTRIBUTION:
+
+  sine_super_many_out (Scale 2x):
+    Bicubic PSNR: 25.06 dB
+    Model PSNR: 12.91 dB
+    Improvement: -12.15 dB
+    MSE: 0.051195
+
+  sine_super_many_out (Scale 4x):
+    Bicubic PSNR: 33.90 dB
+    Model PSNR: 20.76 dB
+    Improvement: -13.14 dB
+    MSE: 0.008385
+
+  sine_super_many_out (Scale 8x):
+    Bicubic PSNR: 25.52 dB
+    Model PSNR: 12.16 dB
+    Improvement: -13.37 dB
+    MSE: 0.060872
+
+Sine Step
+----------------------------------------
+
+IN-DISTRIBUTION:
+
+  sine_step_in1 (Scale 2x):
+    Bicubic PSNR: 9.50 dB
+    Model PSNR: 7.49 dB
+    Improvement: -2.01 dB
+    MSE: 0.178255
+
+  sine_step_in2 (Scale 2x):
+    Bicubic PSNR: 6.70 dB
+    Model PSNR: 4.58 dB
+    Improvement: -2.13 dB
+    MSE: 0.348535
+
+  sine_step_in3 (Scale 2x):
+    Bicubic PSNR: 8.32 dB
+    Model PSNR: 5.58 dB
+    Improvement: -2.73 dB
+    MSE: 0.276515
+
+  sine_step_in1 (Scale 4x):
+    Bicubic PSNR: 8.47 dB
+    Model PSNR: 7.55 dB
+    Improvement: -0.92 dB
+    MSE: 0.175931
+
+  sine_step_in2 (Scale 4x):
+    Bicubic PSNR: 9.53 dB
+    Model PSNR: 7.07 dB
+    Improvement: -2.46 dB
+    MSE: 0.196365
+
+  sine_step_in3 (Scale 4x):
+    Bicubic PSNR: 12.60 dB
+    Model PSNR: 9.44 dB
+    Improvement: -3.16 dB
+    MSE: 0.113663
+
+  sine_step_in1 (Scale 8x):
+    Bicubic PSNR: 7.41 dB
+    Model PSNR: 6.49 dB
+    Improvement: -0.93 dB
+    MSE: 0.224516
+
+  sine_step_in2 (Scale 8x):
+    Bicubic PSNR: 7.74 dB
+    Model PSNR: 6.78 dB
+    Improvement: -0.97 dB
+    MSE: 0.210029
+
+  sine_step_in3 (Scale 8x):
+    Bicubic PSNR: 11.70 dB
+    Model PSNR: 9.09 dB
+    Improvement: -2.61 dB
+    MSE: 0.123366
+
+OUT-DISTRIBUTION:
+
+  sine_step_multi_out (Scale 2x):
+    Bicubic PSNR: 10.58 dB
+    Model PSNR: 10.00 dB
+    Improvement: -0.59 dB
+    MSE: 0.100083
+
+  sine_step_multi_out (Scale 4x):
+    Bicubic PSNR: 11.48 dB
+    Model PSNR: 10.28 dB
+    Improvement: -1.20 dB
+    MSE: 0.093837
+
+  sine_step_multi_out (Scale 8x):
+    Bicubic PSNR: 12.46 dB
+    Model PSNR: 11.08 dB
+    Improvement: -1.38 dB
+    MSE: 0.078047
+
+Real GRF
+----------------------------------------
+
+OUT-DISTRIBUTION:
+
+  real_grf_out1 (Scale 2x):
+    Bicubic PSNR: 54.71 dB
+    Model PSNR: 40.93 dB
+    Improvement: -13.78 dB
+    MSE: 0.000081
+
+  real_grf_out2 (Scale 2x):
+    Bicubic PSNR: 50.71 dB
+    Model PSNR: 41.21 dB
+    Improvement: -9.50 dB
+    MSE: 0.000076
+
+  real_grf_out1 (Scale 4x):
+    Bicubic PSNR: 50.40 dB
+    Model PSNR: 39.96 dB
+    Improvement: -10.44 dB
+    MSE: 0.000101
+
+  real_grf_out2 (Scale 4x):
+    Bicubic PSNR: 51.09 dB
+    Model PSNR: 39.73 dB
+    Improvement: -11.36 dB
+    MSE: 0.000106
+
+  real_grf_out1 (Scale 8x):
+    Bicubic PSNR: 53.65 dB
+    Model PSNR: 40.93 dB
+    Improvement: -12.72 dB
+    MSE: 0.000081
+
+  real_grf_out2 (Scale 8x):
+    Bicubic PSNR: 49.40 dB
+    Model PSNR: 40.08 dB
+    Improvement: -9.32 dB
+    MSE: 0.000098
+
+Curved Shapes
+----------------------------------------
+
+IN-DISTRIBUTION:
+
+  shape_O (Scale 2x):
+    Bicubic PSNR: 39.69 dB
+    Model PSNR: 28.48 dB
+    Improvement: -11.21 dB
+    MSE: 0.001421
+
+  shape_O (Scale 4x):
+    Bicubic PSNR: 40.16 dB
+    Model PSNR: 29.00 dB
+    Improvement: -11.16 dB
+    MSE: 0.001260
+
+  shape_O (Scale 8x):
+    Bicubic PSNR: 40.64 dB
+    Model PSNR: 29.10 dB
+    Improvement: -11.53 dB
+    MSE: 0.001229
+
+OUT-DISTRIBUTION:
+
+  shape_squiggly_T (Scale 2x):
+    Bicubic PSNR: 37.68 dB
+    Model PSNR: 26.71 dB
+    Improvement: -10.97 dB
+    MSE: 0.002135
+
+  shape_squiggly_T (Scale 4x):
+    Bicubic PSNR: 38.08 dB
+    Model PSNR: 27.27 dB
+    Improvement: -10.81 dB
+    MSE: 0.001875
+
+  shape_squiggly_T (Scale 8x):
+    Bicubic PSNR: 38.49 dB
+    Model PSNR: 27.39 dB
+    Improvement: -11.10 dB
+    MSE: 0.001824

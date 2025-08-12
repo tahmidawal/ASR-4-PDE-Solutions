@@ -1,0 +1,38 @@
+train dataset: size=2500
+  inp: shape=(1, 48, 48)
+  coord: shape=(2304, 2)
+  cell: shape=(2304, 2)
+  gt: shape=(2304, 1)
+val dataset: size=500
+  inp: shape=(1, 48, 48)
+  coord: shape=(2304, 2)
+  cell: shape=(2304, 2)
+  gt: shape=(2304, 1)
+model: #params=1.5M
+epoch 1/2500, train: loss=0.0526, val: loss=0.0360, psnr=9.4454, (best), 12.6s 12.6s/8.7h
+epoch 2/2500, train: loss=0.0329, val: loss=0.0361, psnr=9.6057, (best), 8.8s 22.6s/7.8h
+epoch 3/2500, train: loss=0.0309, val: loss=0.0317, psnr=9.5415, 8.8s 32.4s/7.5h
+epoch 4/2500, train: loss=0.0280, val: loss=0.0284, psnr=9.7373, (best), 8.8s 42.3s/7.3h
+epoch 5/2500, train: loss=0.0255, val: loss=0.0279, psnr=9.5596, 8.8s 52.2s/7.3h
+epoch 6/2500, train: loss=0.0234, val: loss=0.0218, psnr=9.5831, 8.8s 1.0m/7.2h
+epoch 7/2500, train: loss=0.0211, val: loss=0.0215, psnr=9.6162, 8.8s 1.2m/7.1h
+epoch 8/2500, train: loss=0.0203, val: loss=0.0203, psnr=9.7210, 8.8s 1.4m/7.1h
+epoch 9/2500, train: loss=0.0189, val: loss=0.0218, psnr=9.6201, 8.8s 1.5m/7.1h
+epoch 10/2500, train: loss=0.0197, val: loss=0.0185, psnr=9.7365, 8.8s 1.7m/7.1h
+epoch 11/2500, train: loss=0.0179, val: loss=0.0182, psnr=9.4804, 8.8s 1.9m/7.1h
+epoch 12/2500, train: loss=0.0177, val: loss=0.0190, psnr=9.5678, 8.8s 2.0m/7.0h
+epoch 13/2500, train: loss=0.0176, val: loss=0.0196, psnr=9.6077, 8.8s 2.2m/7.0h
+epoch 14/2500, train: loss=0.0173, val: loss=0.0162, psnr=9.7789, (best), 8.9s 2.4m/7.0h
+epoch 15/2500, train: loss=0.0163, val: loss=0.0179, psnr=9.6167, 8.8s 2.5m/7.0h
+epoch 16/2500, train: loss=0.0161, val: loss=0.0167, psnr=9.4875, 8.8s 2.7m/7.0h
+epoch 17/2500, train: loss=0.0157, val: loss=0.0169, psnr=9.7135, 8.8s 2.9m/7.0h
+epoch 18/2500, train: loss=0.0161, val: loss=0.0164, psnr=9.6108, 8.8s 3.0m/7.0h
+epoch 19/2500, train: loss=0.0154, val: loss=0.0155, psnr=9.8324, (best), 8.9s 3.2m/7.0h
+epoch 20/2500, train: loss=0.0152, val: loss=0.0151, psnr=9.7562, 8.8s 3.4m/7.0h
+epoch 21/2500, train: loss=0.0146, val: loss=0.0156, psnr=9.6510, 8.9s 3.5m/7.0h
+epoch 22/2500, train: loss=0.0145, val: loss=0.0166, psnr=9.5401, 8.8s 3.7m/7.0h
+epoch 23/2500, train: loss=0.0148, val: loss=0.0141, psnr=9.5301, 8.9s 3.9m/7.0h
+epoch 24/2500, train: loss=0.0149, val: loss=0.0150, psnr=9.6239, 8.9s 4.0m/7.0h
+epoch 25/2500, train: loss=0.0145, val: loss=0.0150, psnr=9.7582, 8.9s 4.2m/7.0h
+epoch 26/2500, train: loss=0.0140, val: loss=0.0151, psnr=9.5978, 8.8s 4.4m/7.0h
+epoch 27/2500, train: loss=0.0142, val: loss=0.0145, psnr=9.6770, 8.8s 4.5m/7.0h

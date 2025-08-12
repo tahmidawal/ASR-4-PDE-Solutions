@@ -1,0 +1,4 @@
+usage: test_generalization_npy.py [-h] --model MODEL [--output_dir OUTPUT_DIR]
+                                  [--scale_factors SCALE_FACTORS [SCALE_FACTORS ...]]
+                                  [--eval_scale EVAL_SCALE]
+test_generalization_npy.py: error: unrecognized arguments: --input_resolution 48

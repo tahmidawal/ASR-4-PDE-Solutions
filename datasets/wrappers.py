@@ -60,7 +60,12 @@ class SRImplicitPaired(Dataset):
             crop_lr = augment(crop_lr)
             crop_hr = augment(crop_hr)
 
-        hr_coord, hr_rgb = to_pixel_samples(crop_hr.contiguous())
+        # Handle single-channel or multi-channel targets
+        if crop_hr.shape[0] == 1:
+            from datasets.wrappers import to_function_samples
+            hr_coord, hr_rgb = to_function_samples(crop_hr.contiguous())
+        else:
+            hr_coord, hr_rgb = to_pixel_samples(crop_hr.contiguous())
 
         if self.sample_q is not None:
             sample_lst = np.random.choice(
@@ -138,7 +143,12 @@ class SRImplicitDownsampled(Dataset):
             crop_lr = augment(crop_lr)
             crop_hr = augment(crop_hr)
 
-        hr_coord, hr_rgb = to_pixel_samples(crop_hr.contiguous())
+        # Handle single-channel or multi-channel targets
+        if crop_hr.shape[0] == 1:
+            from datasets.wrappers import to_function_samples
+            hr_coord, hr_rgb = to_function_samples(crop_hr.contiguous())
+        else:
+            hr_coord, hr_rgb = to_pixel_samples(crop_hr.contiguous())
 
         if self.sample_q is not None:
             sample_lst = np.random.choice(
