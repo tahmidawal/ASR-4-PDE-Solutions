@@ -1,13 +1,13 @@
 #!/bin/bash
 #SBATCH --job-name=test_generalization
 #SBATCH --account=bcqs-delta-gpu
-#SBATCH --partition=gpuA40x4
+#SBATCH --partition=gpuA100x4
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=32G
 #SBATCH --gpus-per-node=1
-#SBATCH --time=0:30:00
+#SBATCH --time=00:30:00
 #SBATCH --output=logs/test_generalization_%j.out
 #SBATCH --error=logs/test_generalization_%j.err
 
@@ -45,7 +45,8 @@ export CUDA_VISIBLE_DEVICES=0
 
 # Run generalization test (output will be in results/{timestamp}/)
 python test_generalization_npy.py \
-    --model /u/tawal/ASR4PDE_0811/save/edsr_inr_fem_paired_option_B/epoch-best.pth \
-    --scale_factors 2 4 8
+    --model /u/tawal/ASR4PDE_0811/save/edsr_inr_fem_paired_option_B_2500/epoch-best.pth \
+    --scale_factors 2 4 6 8 \
+    --output_dir results/slurm_${SLURM_JOB_ID}
 
 echo "Generalization test completed!"

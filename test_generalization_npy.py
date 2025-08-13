@@ -654,9 +654,6 @@ def create_loglog_mse_plot(results_class, class_name, output_dir):
     
     # Organize data
     scales = sorted(list(set(r['scale'] for r in results_class)))
-    # Add scale factor 1 to the beginning if not present
-    if 1 not in scales:
-        scales = [1] + scales
     
     in_dist_results = [r for r in results_class if r['distribution'] == 'in']
     out_dist_results = [r for r in results_class if r['distribution'] == 'out']
@@ -669,49 +666,47 @@ def create_loglog_mse_plot(results_class, class_name, output_dir):
         (out_dist_results, 'Out-dist', 'red', '^')
     ]:
         if results:
-            # Low resolution, Bicubic, and Model
+            # Low resolution, Bicubic, FEM, and Model
             lr_mse = []
             bicubic_mse = []
+            fem_mse = []
             model_mse = []
             
             for s in scales:
-                if s == 1:
-                    # For scale 1, all methods should give the same result as LR
-                    # Get the average LR MSE from any scale
-                    any_scale_results = [r for r in results if r.get('lr_mse') is not None]
-                    if any_scale_results:
-                        avg_lr_mse = np.mean([r['lr_mse'] for r in any_scale_results])
-                        lr_mse.append(avg_lr_mse)
-                        bicubic_mse.append(avg_lr_mse)
-                        model_mse.append(avg_lr_mse)
-                else:
-                    scale_results = [r for r in results if r['scale'] == s]
-                    if scale_results:
-                        lr_mse.append(np.mean([r['lr_mse'] for r in scale_results]))
-                        bicubic_mse.append(np.mean([r['bicubic_mse'] for r in scale_results]))
-                        model_mse.append(np.mean([r['model_mse'] for r in scale_results]))
+                scale_results = [r for r in results if r['scale'] == s]
+                if scale_results:
+                    lr_mse.append(np.mean([r.get('lr_mse', np.nan) for r in scale_results]))
+                    bicubic_mse.append(np.mean([r.get('bicubic_mse', np.nan) for r in scale_results]))
+                    model_mse.append(np.mean([r.get('model_mse', np.nan) for r in scale_results]))
+                    fem_vals = [r.get('fem_mse', np.nan) for r in scale_results if r.get('fem_mse') is not None]
+                    fem_mse.append(np.mean(fem_vals) if fem_vals else np.nan)
             
+            # Plot lines
             if bicubic_mse and len(bicubic_mse) == len(scales):
                 ax1.loglog(scales, lr_mse, f'{marker}:', label=f'Bilinear ({label})', 
                           markersize=8, color=color, alpha=0.3)
                 ax1.loglog(scales, bicubic_mse, f'{marker}--', label=f'Bicubic ({label})', 
                           markersize=8, color=color, alpha=0.5)
-                ax1.loglog(scales, model_mse, f'{marker}-', label=f'Thera ({label})', 
+                if any(np.isfinite(fem_mse)):
+                    fem_plot = np.array(fem_mse, dtype=float)
+                    ax1.loglog(scales, fem_plot, f'{marker}-.', label=f'FEM ({label})', 
+                               markersize=8, color=color, alpha=0.7)
+                ax1.loglog(scales, model_mse, f'{marker}-', label=f'EDSR + INR ({label})', 
                           markersize=8, color=color)
                 
-                # Calculate slope for model
-                if len(scales) > 1:
-                    log_scales = np.log(scales)
-                    log_mse = np.log(model_mse)
+                # Calculate slope for model using finite points
+                finite_idx = [i for i, v in enumerate(model_mse) if np.isfinite(v) and v > 0]
+                if len(finite_idx) >= 2:
+                    log_scales = np.log([scales[i] for i in finite_idx])
+                    log_mse = np.log([model_mse[i] for i in finite_idx])
                     slope, _ = np.polyfit(log_scales, log_mse, 1)
-                    ax1.text(scales[-1], model_mse[-1], f'slope={slope:.2f}', 
+                    ax1.text(scales[finite_idx[-1]], model_mse[finite_idx[-1]], f'slope={slope:.2f}', 
                             fontsize=9, ha='left', va='bottom', color=color)
     
     ax1.set_xlabel('Scale Factor')
     ax1.set_ylabel('MSE')
     ax1.set_title(f'{class_name}: Log-Log MSE vs Scale')
     ax1.grid(True, which="both", ls="-", alpha=0.2)
-    # Only show legend if we have data
     if training_results or in_dist_results or out_dist_results:
         ax1.legend()
     plt.tight_layout()
@@ -971,6 +966,8 @@ def test_all_function_classes(model, scale_factors=[2, 4, 8], input_resolution=6
                     'function': test_name,
                     'distribution': distribution,
                     'scale': scale_factor,
+                    'input_resolution': input_resolution,
+                    'hr_resolution': hr_resolution,
                     'lr_l1': lr_l1,
                     'lr_mse': lr_mse,
                     'lr_mae': lr_mae,
@@ -1111,6 +1108,8 @@ def test_eval_fem_analytical_classes(model, scale_factors=[2, 4, 8], input_resol
                     'function': f'{class_name.lower().replace(" ", "_")}_{idx}',
                     'distribution': 'in',  # treat as in-dist for plotting integration
                     'scale': scale_factor,
+                    'input_resolution': input_resolution,
+                    'hr_resolution': hr_resolution,
                     'lr_l1': lr_l1,
                     'lr_mse': lr_mse,
                     'lr_mae': lr_mae,
@@ -1138,43 +1137,64 @@ def test_eval_fem_analytical_classes(model, scale_factors=[2, 4, 8], input_resol
     return results
 
 
-def save_example_visualization(gt, lr, bicubic, model_pred, class_name, func_name, scale, metrics, save_path):
+def save_example_visualization(gt, lr, bicubic, model_pred, class_name, func_name, scale, metrics, save_path, fem=None):
     """Save example visualization"""
-    fig, axes = plt.subplots(1, 5, figsize=(20, 4))
+    # Determine layout based on whether FEM is provided
+    num_cols = 6 if fem is not None else 5
+    fig, axes = plt.subplots(1, num_cols, figsize=(4 * num_cols, 4))
     
     # Convert tensors to numpy
     gt_np = gt.squeeze().numpy()
     lr_np = lr.squeeze().numpy()
     bicubic_np = bicubic.squeeze().numpy()
     model_np = model_pred.squeeze().numpy()
+    fem_np = fem.squeeze().numpy() if fem is not None else None
     
     vmin, vmax = gt_np.min(), gt_np.max()
     
     # Ground truth
-    axes[0].imshow(gt_np, cmap='viridis', vmin=vmin, vmax=vmax)
+    im = axes[0].imshow(gt_np, cmap='viridis', vmin=vmin, vmax=vmax)
     axes[0].set_title(f'Ground Truth\n{gt_np.shape[0]}×{gt_np.shape[1]}')
     axes[0].axis('off')
+    plt.colorbar(im, ax=axes[0], fraction=0.046)
     
     # Low resolution
-    axes[1].imshow(lr_np, cmap='viridis', vmin=vmin, vmax=vmax)
+    im = axes[1].imshow(lr_np, cmap='viridis', vmin=vmin, vmax=vmax)
     axes[1].set_title(f'Low Resolution\n{lr_np.shape[0]}×{lr_np.shape[1]}')
     axes[1].axis('off')
+    plt.colorbar(im, ax=axes[1], fraction=0.046)
     
     # Bicubic
-    axes[2].imshow(bicubic_np, cmap='viridis', vmin=vmin, vmax=vmax)
+    im = axes[2].imshow(bicubic_np, cmap='viridis', vmin=vmin, vmax=vmax)
     axes[2].set_title(f'Bicubic {scale}×\nPSNR: {metrics["bicubic_psnr"]:.2f}')
     axes[2].axis('off')
+    plt.colorbar(im, ax=axes[2], fraction=0.046)
     
     # Model
-    axes[3].imshow(model_np, cmap='viridis', vmin=vmin, vmax=vmax)
+    im = axes[3].imshow(model_np, cmap='viridis', vmin=vmin, vmax=vmax)
     axes[3].set_title(f'EDSR + INR {scale}×\nPSNR: {metrics["model_psnr"]:.2f}')
     axes[3].axis('off')
+    plt.colorbar(im, ax=axes[3], fraction=0.046)
     
-    # Error map
+    next_idx = 4
+    if fem_np is not None:
+        # FEM solution at HR
+        im = axes[next_idx].imshow(fem_np, cmap='viridis', vmin=vmin, vmax=vmax)
+        fem_psnr = metrics.get('fem_psnr', None)
+        if fem_psnr is not None:
+            axes[next_idx].set_title(f'FEM Solution\nPSNR: {fem_psnr:.2f}')
+        else:
+            axes[next_idx].set_title('FEM Solution')
+        axes[next_idx].axis('off')
+        plt.colorbar(im, ax=axes[next_idx], fraction=0.046)
+        next_idx += 1
+    
+    # Error map for model
     error_map = np.abs(model_np - gt_np)
-    axes[4].imshow(error_map, cmap='hot', vmin=0, vmax=0.5)
-    axes[4].set_title(f'EDSR + INR Error\nMAE: {metrics["model_mae"]:.4f}')
-    axes[4].axis('off')
+    im = axes[next_idx].imshow(error_map, cmap='hot', vmin=0, vmax=0.5)
+    axes[next_idx].set_title(f'EDSR + INR Error\nMAE: {metrics["model_mae"]:.4f}')
+    axes[next_idx].axis('off')
+    plt.colorbar(im, ax=axes[next_idx], fraction=0.046)
     
     plt.suptitle(f'{class_name}: {func_name}', fontsize=14)
     plt.tight_layout()
@@ -1535,11 +1555,15 @@ def create_combined_loglog_mse_plots(all_results, output_dir):
                               markersize=8, color=color, alpha=0.5)
                     ax.loglog(scales, model_mse, f'{marker}-', label=f'EDSR + INR ({label})', 
                               markersize=8, color=color)
+                    
+                    # Calculate slope for model
                     if len(scales) > 1:
-                        slope, _ = np.polyfit(np.log(scales), np.log(model_mse), 1)
+                        log_scales = np.log(scales)
+                        log_mse = np.log(model_mse)
+                        slope, _ = np.polyfit(log_scales, log_mse, 1)
                         ax.text(scales[-1], model_mse[-1], f'slope={slope:.2f}', 
                                 fontsize=9, ha='left', va='bottom', color=color)
-            
+        
             ax.set_xlabel('Scale Factor')
             ax.set_ylabel('MSE')
             ax.set_title(f'{class_name}')
@@ -1983,12 +2007,891 @@ def create_overall_summary_plot_l1_out_dist(all_results, output_path):
     plt.close()
 
 
+def test_fem_paired_val_dataset(model, val_root, output_base_dir=None, max_samples=None):
+    """Evaluate on paired LR/HR validation samples stored as .npy under val_root.
+    Expects directory layout with subdirs `lr/` and `hr/` containing 1xHxW float32 arrays.
+    """
+    from datasets.fem_paired_npy import FEMPairedNpy
+    
+    dataset = FEMPairedNpy(val_root)
+    num_total = len(dataset)
+    num_eval = num_total if (max_samples is None or max_samples <= 0) else min(max_samples, num_total)
+    
+    if output_base_dir is None:
+        output_base_dir = 'results'
+    out_dir = os.path.join(output_base_dir, 'paired_val')
+    os.makedirs(out_dir, exist_ok=True)
+    vis_dir = os.path.join(out_dir, 'visualizations')
+    os.makedirs(vis_dir, exist_ok=True)
+    
+    print(f"\nTesting on paired validation dataset: {val_root}")
+    print(f"Total samples: {num_total} | Evaluating: {num_eval}")
+    
+    results = []
+    
+    for idx in range(num_eval):
+        lr_t, hr_t = dataset[idx]
+        # Shapes: (1, H, W)
+        h_lr = int(lr_t.shape[-2]); w_lr = int(lr_t.shape[-1])
+        h_hr = int(hr_t.shape[-2]); w_hr = int(hr_t.shape[-1])
+        
+        if h_lr == 0 or h_hr == 0 or w_lr == 0 or w_hr == 0:
+            continue
+        if h_hr % h_lr != 0 or w_hr % w_lr != 0 or (h_hr // h_lr) != (w_hr // w_lr):
+            # Skip non-integer or anisotropic scale cases
+            continue
+        scale_factor = int(h_hr // h_lr)
+        
+        # Model prediction at HR resolution
+        pred = test_model_on_function_gpu(model, lr_t, scale_factor, h_hr)
+        # Bicubic baseline upsampling
+        bicubic = bicubic_upsampling(lr_t, scale_factor)
+        
+        # Metrics
+        model_l1, model_mse, model_mae, model_psnr = calculate_metrics_extended(pred, hr_t)
+        bic_l1, bic_mse, bic_mae, bic_psnr = calculate_metrics_extended(bicubic, hr_t)
+        
+        sample_id = None
+        try:
+            sample_id = dataset.ids[idx]
+        except Exception:
+            sample_id = f"{idx:06d}"
+        
+        results.append({
+            'idx': idx,
+            'id': sample_id,
+            'scale': scale_factor,
+            'lr_shape': (h_lr, w_lr),
+            'hr_shape': (h_hr, w_hr),
+            'bicubic_l1': bic_l1,
+            'bicubic_mse': bic_mse,
+            'bicubic_mae': bic_mae,
+            'bicubic_psnr': bic_psnr,
+            'model_l1': model_l1,
+            'model_mse': model_mse,
+            'model_mae': model_mae,
+            'model_psnr': model_psnr,
+            'improvement_psnr': model_psnr - bic_psnr,
+        })
+        
+        # Save visualizations for first few samples
+        if idx < 12:
+            vis_path = os.path.join(vis_dir, f"sample_{sample_id}_s{scale_factor}x.png")
+            save_example_visualization(
+                gt=hr_t, lr=lr_t, bicubic=bicubic, model_pred=pred,
+                class_name='Paired Val', func_name=f'sample_{sample_id}',
+                scale=scale_factor,
+                metrics={'bicubic_psnr': bic_psnr, 'model_psnr': model_psnr, 'model_mae': model_mae},
+                save_path=vis_path
+            )
+    
+    # Write summary
+    txt_path = os.path.join(out_dir, 'results_summary.txt')
+    with open(txt_path, 'w') as f:
+        f.write(f"Validation results from {val_root}\n")
+        f.write(f"Evaluated {len(results)} / {num_total} samples\n\n")
+        # Per-scale aggregation
+        scales = sorted(list(set(r['scale'] for r in results)))
+        for s in scales:
+            r_s = [r for r in results if r['scale'] == s]
+            if not r_s:
+                continue
+            avg_bic_mse = float(np.mean([r['bicubic_mse'] for r in r_s]))
+            avg_mod_mse = float(np.mean([r['model_mse'] for r in r_s]))
+            avg_bic_psnr = float(np.mean([r['bicubic_psnr'] for r in r_s]))
+            avg_mod_psnr = float(np.mean([r['model_psnr'] for r in r_s]))
+            avg_imp = float(np.mean([r['improvement_psnr'] for r in r_s]))
+            f.write(f"Scale {s}x: MSE bicubic={avg_bic_mse:.6e}, model={avg_mod_mse:.6e}, PSNR bicubic={avg_bic_psnr:.3f} dB, model={avg_mod_psnr:.3f} dB, ΔPSNR={avg_imp:+.3f} dB\n")
+        f.write("\nFirst 10 samples:\n")
+        for r in results[:10]:
+            f.write(f"id={r['id']} s={r['scale']}x | PSNR bicubic={r['bicubic_psnr']:.2f} dB, model={r['model_psnr']:.2f} dB, Δ={r['improvement_psnr']:+.2f} dB\n")
+    
+    print(f"Saved paired validation summary to {txt_path}")
+    return results
+
+
+def create_loglog_mse_vs_resolution(results_class, class_name, output_dir):
+    """Create log-log plot of MSE vs output resolution (HR) for Bicubic vs EDSR + INR."""
+    fig, ax = plt.subplots(1, 1, figsize=(8, 6))
+    
+    # Use only in-distribution for clean class trends, if present
+    in_dist_results = [r for r in results_class if r.get('distribution', 'in') == 'in']
+    results = in_dist_results if in_dist_results else results_class
+    
+    # Aggregate by output resolution
+    # Prefer explicit hr_resolution in results; otherwise infer via input_resolution * scale
+    res_to_bic = {}
+    res_to_mod = {}
+    for r in results:
+        hr_res = r.get('hr_resolution', None)
+        if hr_res is None:
+            inp_res = r.get('input_resolution', None)
+            sc = r.get('scale', None)
+            if inp_res is not None and sc is not None:
+                hr_res = int(inp_res * sc)
+        if hr_res is None:
+            continue
+        res_to_bic.setdefault(hr_res, []).append(r.get('bicubic_mse', np.nan))
+        res_to_mod.setdefault(hr_res, []).append(r.get('model_mse', np.nan))
+    
+    if not res_to_bic:
+        plt.close()
+        return
+    
+    resolutions = sorted(res_to_bic.keys())
+    bic_mse = [float(np.nanmean(res_to_bic[res])) for res in resolutions]
+    mod_mse = [float(np.nanmean(res_to_mod[res])) for res in resolutions]
+    
+    ax.loglog(resolutions, bic_mse, 's--', label='Bicubic', markersize=8, color='tab:blue', alpha=0.7)
+    ax.loglog(resolutions, mod_mse, 'o-', label='EDSR + INR', markersize=8, color='tab:orange')
+    
+    if len(resolutions) > 1 and all(m > 0 for m in mod_mse):
+        slope, _ = np.polyfit(np.log(resolutions), np.log(mod_mse), 1)
+        ax.text(resolutions[-1], mod_mse[-1], f'slope={slope:.2f}', fontsize=9, ha='left', va='bottom')
+    
+    ax.set_xlabel('Output Resolution (pixels)')
+    ax.set_ylabel('MSE')
+    ax.set_title(f'{class_name}: Log-Log MSE vs Resolution')
+    ax.grid(True, which='both', ls='-', alpha=0.2)
+    ax.legend()
+    
+    os.makedirs(output_dir, exist_ok=True)
+    plt.tight_layout()
+    out_path = os.path.join(output_dir, f"{class_name.lower().replace(' ', '_')}_loglog_mse_vs_resolution.png")
+    plt.savefig(out_path, dpi=150, bbox_inches='tight')
+    plt.close()
+
+
+def create_loglog_mse_vs_resolution_paired(val_results, output_dir):
+    """Create log-log plot of MSE vs output resolution (HR) for Bicubic vs EDSR + INR on paired val data."""
+    if not val_results:
+        return
+    # Aggregate by HR resolution using hr_shape[0]
+    res_to_bic = {}
+    res_to_mod = {}
+    for r in val_results:
+        hr_shape = r.get('hr_shape', None)
+        if not hr_shape:
+            continue
+        hr_res = int(hr_shape[0])
+        res_to_bic.setdefault(hr_res, []).append(r.get('bicubic_mse', np.nan))
+        res_to_mod.setdefault(hr_res, []).append(r.get('model_mse', np.nan))
+    if not res_to_bic:
+        return
+    resolutions = sorted(res_to_bic.keys())
+    bic_mse = [float(np.nanmean(res_to_bic[res])) for res in resolutions]
+    mod_mse = [float(np.nanmean(res_to_mod[res])) for res in resolutions]
+    
+    fig, ax = plt.subplots(1, 1, figsize=(8, 6))
+    ax.loglog(resolutions, bic_mse, 's--', label='Bicubic', markersize=8, color='tab:blue', alpha=0.7)
+    ax.loglog(resolutions, mod_mse, 'o-', label='EDSR + INR', markersize=8, color='tab:orange')
+    if len(resolutions) > 1 and all(m > 0 for m in mod_mse):
+        slope, _ = np.polyfit(np.log(resolutions), np.log(mod_mse), 1)
+        ax.text(resolutions[-1], mod_mse[-1], f'slope={slope:.2f}', fontsize=9, ha='left', va='bottom')
+    ax.set_xlabel('Output Resolution (pixels)')
+    ax.set_ylabel('MSE')
+    ax.set_title('Paired Val: Log-Log MSE vs Resolution')
+    ax.grid(True, which='both', ls='-', alpha=0.2)
+    ax.legend()
+    os.makedirs(output_dir, exist_ok=True)
+    plt.tight_layout()
+    out_path = os.path.join(output_dir, 'paired_val_loglog_mse_vs_resolution.png')
+    plt.savefig(out_path, dpi=150, bbox_inches='tight')
+    plt.close()
+
+
+def test_generated_paired_examples(model, scales=[2, 4, 6, 8], hr_size=384, num_per_class=5, output_base_dir=None, seed=1234):
+    """Generate synthetic paired LR/HR examples using the same generator logic as the dataset,
+    test the model vs bicubic across classes and scales, and save visualizations and plots.
+    """
+    from generate_fem_sr_data import sample_params, eval_analytical
+    from eval_fem_analytical5 import AnalyticalPoissonSolver, solve_poisson_fem
+    
+    rng = np.random.default_rng(seed)
+    solver = AnalyticalPoissonSolver()
+    
+    pretty_map = {
+        'single_sine': 'Single Sine',
+        'sine_pairs': 'Sine Pairs',
+        'sine_superposition': 'Sine Superposition',
+        'sine_grf': 'Sine GRF',
+        'fourier_grf': 'Fourier GRF',
+    }
+    class_keys = list(pretty_map.keys())
+    
+    if output_base_dir is None:
+        output_base_dir = 'results'
+    out_dir = os.path.join(output_base_dir, 'generated_paired')
+    vis_dir = os.path.join(out_dir, 'visualizations')
+    class_dir = os.path.join(out_dir, 'class_analysis')
+    os.makedirs(vis_dir, exist_ok=True)
+    os.makedirs(class_dir, exist_ok=True)
+    
+    results = []
+    
+    print("\nGenerating synthetic paired examples and testing...")
+    for class_key in class_keys:
+        class_name = pretty_map[class_key]
+        print(f"  {class_name}...")
+        n_vis_saved = 0
+        for scale in scales:
+            if hr_size % scale != 0:
+                print(f"    Skipping scale {scale}x (hr_size {hr_size} not divisible)")
+                continue
+            lr_size = hr_size // scale
+            for ex in range(num_per_class):
+                # Sample parameters and generate HR analytical u and LR FEM u
+                params = sample_params(rng, class_key)
+                u_hr, f_hr = eval_analytical(class_key, params, hr_size, solver)
+                _, _f_lr = eval_analytical(class_key, params, lr_size, solver)
+                u_lr = solve_poisson_fem(_f_lr)
+                
+                # Normalize both to [-1,1] using HR min/max as in dataset generator
+                umin = u_hr.min(); umax = u_hr.max()
+                if umax - umin < 1e-12:
+                    u_hr_n = np.zeros_like(u_hr)
+                    u_lr_n = np.zeros_like(u_lr)
+                else:
+                    u_hr_n = 2.0 * (u_hr - umin) / (umax - umin) - 1.0
+                    u_lr_n = 2.0 * (u_lr - umin) / (umax - umin) - 1.0
+                
+                lr_t = torch.from_numpy(u_lr_n[None, ...].astype(np.float32))
+                hr_t = torch.from_numpy(u_hr_n[None, ...].astype(np.float32))
+                
+                # Model prediction and bicubic
+                model_pred = test_model_on_function_gpu(model, lr_t, scale, hr_size)
+                bicubic = bicubic_upsampling(lr_t, scale)
+                # Clamp predictions to [-1, 1] for consistent normalization
+                model_pred = torch.clamp(model_pred, -1.0, 1.0)
+                bicubic = torch.clamp(bicubic, -1.0, 1.0)
+                
+                # Metrics vs HR
+                model_l1, model_mse, model_mae, model_psnr = calculate_metrics_extended(model_pred, hr_t)
+                bic_l1, bic_mse, bic_mae, bic_psnr = calculate_metrics_extended(bicubic, hr_t)
+                
+                # LR upsampled metrics for plotting functions
+                lr_up = F.interpolate(lr_t.unsqueeze(0), size=(hr_size, hr_size), mode='bilinear', align_corners=False).squeeze(0)
+                lr_l1, lr_mse, lr_mae, lr_psnr = calculate_metrics_extended(lr_up, hr_t)
+                
+                results.append({
+                    'class': class_name,
+                    'function': f'{class_key}_{ex}',
+                    'distribution': 'in',
+                    'scale': int(scale),
+                    'input_resolution': int(lr_size),
+                    'hr_resolution': int(hr_size),
+                    'lr_l1': lr_l1,
+                    'lr_mse': lr_mse,
+                    'lr_mae': lr_mae,
+                    'lr_psnr': lr_psnr,
+                    'bicubic_l1': bic_l1,
+                    'bicubic_mse': bic_mse,
+                    'bicubic_mae': bic_mae,
+                    'bicubic_psnr': bic_psnr,
+                    'model_l1': model_l1,
+                    'model_mse': model_mse,
+                    'model_mae': model_mae,
+                    'model_psnr': model_psnr,
+                    'improvement_l1': (bic_l1 - model_l1) / bic_l1 * 100 if bic_l1 != 0 else 0.0,
+                    'improvement_psnr': model_psnr - bic_psnr,
+                })
+                
+                # Save a few visualizations per class
+                if n_vis_saved < 6:
+                    save_example_visualization(
+                        gt=hr_t, lr=lr_t, bicubic=bicubic, model_pred=model_pred,
+                        class_name=class_name, func_name=f'{class_key}_s{scale}_ex{ex}',
+                        scale=scale,
+                        metrics={'bicubic_psnr': bic_psnr, 'model_psnr': model_psnr, 'model_mae': model_mae},
+                        save_path=os.path.join(vis_dir, f'{class_key}_s{scale}_ex{ex}.png')
+                    )
+                    n_vis_saved += 1
+    
+    # Save simple summary
+    with open(os.path.join(out_dir, 'results_summary.txt'), 'w') as f:
+        f.write("Synthetic Paired Generation Results\n\n")
+        for cname in pretty_map.values():
+            f.write(f"{cname}:\n")
+            for s in sorted(set(r['scale'] for r in results if r['class'] == cname)):
+                rr = [r for r in results if r['class'] == cname and r['scale'] == s]
+                if not rr:
+                    continue
+                f.write(f"  Scale {s}x: MSE bicubic={np.mean([x['bicubic_mse'] for x in rr]):.6e}, model={np.mean([x['model_mse'] for x in rr]):.6e}, ΔPSNR={np.mean([x['improvement_psnr'] for x in rr]):+.3f} dB\n")
+            f.write("\n")
+    
+    # Per-class log-log MSE vs scale
+    for cname in pretty_map.values():
+        class_results = [r for r in results if r['class'] == cname]
+        if class_results:
+            create_loglog_mse_plot(class_results, cname, class_dir)
+    
+    print(f"Saved synthetic generation outputs to {out_dir}")
+    return results
+
+
+def test_random_analytical5_generated_examples(model, scales=[2, 4, 6, 8], hr_size=384, num_per_class=10, output_base_dir=None, seed=1234):
+    """Generate random samples per class using AnalyticalPoissonSolver methods (from eval_fem_analytical5.py),
+    create paired LR/HR via FEM on LR, evaluate the model vs bicubic across scales, and save per-class log-log MSE plots.
+    """
+    from eval_fem_analytical5 import AnalyticalPoissonSolver, solve_poisson_fem
+
+    rng = np.random.default_rng(seed)
+    solver = AnalyticalPoissonSolver()
+
+    class_keys = ['single_sine', 'sine_pairs', 'sine_superposition', 'sine_grf', 'fourier_grf']
+    pretty_map = {
+        'single_sine': 'Single Sine',
+        'sine_pairs': 'Sine Pairs',
+        'sine_superposition': 'Sine Superposition',
+        'sine_grf': 'Sine GRF',
+        'fourier_grf': 'Fourier GRF'
+    }
+
+    if output_base_dir is None:
+        output_base_dir = 'results'
+    out_dir = os.path.join(output_base_dir, 'analytical5_generated')
+    vis_dir = os.path.join(out_dir, 'visualizations')
+    class_dir = os.path.join(out_dir, 'class_analysis')
+    os.makedirs(vis_dir, exist_ok=True)
+    os.makedirs(class_dir, exist_ok=True)
+
+    def sample_params(class_key):
+        if class_key == 'single_sine':
+            return {'k': int(np.random.randint(1, 11))}
+        if class_key == 'sine_pairs':
+            k1 = int(np.random.randint(1, 9))
+            k2 = int(np.random.randint(1, 9))
+            if k2 == k1:
+                k2 = max(1, (k2 % 8) + 1)
+            return {'k1': k1, 'k2': k2}
+        if class_key == 'sine_superposition':
+            n = int(np.random.randint(3, 5))
+            weights = np.random.rand(n)
+            weights = (weights / (weights.sum() + 1e-12)).tolist()
+            kx_list = [int(np.random.randint(1, 9)) for _ in range(n)]
+            ky_list = [int(np.random.randint(1, 9)) for _ in range(n)]
+            return {'weights': weights, 'kx_list': kx_list, 'ky_list': ky_list}
+        if class_key == 'sine_grf':
+            n_modes = int(np.random.randint(30, 61))
+            corr = float(np.random.uniform(0.2, 0.4))
+            sd = int(np.random.randint(1, 10_000_000))
+            return {'n_modes': n_modes, 'correlation_length': corr, 'seed': sd}
+        if class_key == 'fourier_grf':
+            n_terms = int(np.random.randint(8, 16))
+            corr = float(np.random.uniform(0.15, 0.3))
+            sd = int(np.random.randint(1, 10_000_000))
+            return {'correlation_length': corr, 'n_terms': n_terms, 'seed': sd}
+        raise ValueError(f'Unknown class_key: {class_key}')
+
+    def eval_analytical(class_key, params, N):
+        X, Y = np.meshgrid(np.linspace(-1, 1, N), np.linspace(-1, 1, N), indexing='ij')
+        if class_key == 'single_sine':
+            return solver.single_sine(X, Y, params)
+        if class_key == 'sine_pairs':
+            return solver.sine_pairs(X, Y, params)
+        if class_key == 'sine_superposition':
+            return solver.sine_superposition(X, Y, params)
+        if class_key == 'sine_grf':
+            return solver.sine_grf(X, Y, params)
+        if class_key == 'fourier_grf':
+            return solver.fourier_grf(X, Y, params)
+        raise ValueError(f'Unknown class_key: {class_key}')
+
+    results = []
+    print("\nGenerating Analytical5-like paired samples and testing...")
+    for class_key in class_keys:
+        class_name = pretty_map[class_key]
+        print(f"  {class_name}...")
+        n_vis_saved = 0
+        for scale in scales:
+            if hr_size % scale != 0:
+                print(f"    Skipping scale {scale}x (hr_size {hr_size} not divisible)")
+                continue
+            lr_size = hr_size // scale
+            for ex in range(num_per_class):
+                params = sample_params(class_key)
+                u_hr, f_hr = eval_analytical(class_key, params, hr_size)
+                _, f_lr = eval_analytical(class_key, params, lr_size)
+                u_lr = solve_poisson_fem(f_lr)
+                u_fem_hr = solve_poisson_fem(f_hr)
+ 
+                umin = u_hr.min(); umax = u_hr.max()
+                if umax - umin < 1e-12:
+                    u_hr_n = np.zeros_like(u_hr)
+                    u_lr_n = np.zeros_like(u_lr)
+                    u_fem_hr_n = np.zeros_like(u_fem_hr)
+                else:
+                    u_hr_n = 2.0 * (u_hr - umin) / (umax - umin) - 1.0
+                    u_lr_n = 2.0 * (u_lr - umin) / (umax - umin) - 1.0
+                    u_fem_hr_n = 2.0 * (u_fem_hr - umin) / (umax - umin) - 1.0
+ 
+                lr_t = torch.from_numpy(u_lr_n[None, ...].astype(np.float32))
+                hr_t = torch.from_numpy(u_hr_n[None, ...].astype(np.float32))
+                fem_hr_t = torch.from_numpy(u_fem_hr_n[None, ...].astype(np.float32))
+ 
+                model_pred = test_model_on_function_gpu(model, lr_t, scale, hr_size)
+                bicubic = bicubic_upsampling(lr_t, scale)
+                # Clamp predictions to [-1, 1] for consistent normalization
+                model_pred = torch.clamp(model_pred, -1.0, 1.0)
+                bicubic = torch.clamp(bicubic, -1.0, 1.0)
+ 
+                model_l1, model_mse, model_mae, model_psnr = calculate_metrics_extended(model_pred, hr_t)
+                bic_l1, bic_mse, bic_mae, bic_psnr = calculate_metrics_extended(bicubic, hr_t)
+                fem_l1, fem_mse, fem_mae, fem_psnr = calculate_metrics_extended(fem_hr_t, hr_t)
+ 
+                lr_up = F.interpolate(lr_t.unsqueeze(0), size=(hr_size, hr_size), mode='bilinear', align_corners=False).squeeze(0)
+                lr_l1, lr_mse, lr_mae, lr_psnr = calculate_metrics_extended(lr_up, hr_t)
+ 
+                results.append({
+                    'class': class_name,
+                    'function': f'{class_key}_s{scale}_ex{ex}',
+                    'distribution': 'in',
+                    'scale': int(scale),
+                    'input_resolution': int(lr_size),
+                    'hr_resolution': int(hr_size),
+                    'lr_l1': lr_l1,
+                    'lr_mse': lr_mse,
+                    'lr_mae': lr_mae,
+                    'lr_psnr': lr_psnr,
+                    'bicubic_l1': bic_l1,
+                    'bicubic_mse': bic_mse,
+                    'bicubic_mae': bic_mae,
+                    'bicubic_psnr': bic_psnr,
+                    'fem_l1': fem_l1,
+                    'fem_mse': fem_mse,
+                    'fem_mae': fem_mae,
+                    'fem_psnr': fem_psnr,
+                    'model_l1': model_l1,
+                    'model_mse': model_mse,
+                    'model_mae': model_mae,
+                    'model_psnr': model_psnr,
+                    'improvement_l1': (bic_l1 - model_l1) / bic_l1 * 100 if bic_l1 != 0 else 0.0,
+                    'improvement_psnr': model_psnr - bic_psnr,
+                })
+
+                if n_vis_saved < 6:
+                    save_example_visualization(
+                        gt=hr_t, lr=lr_t, bicubic=bicubic, model_pred=model_pred,
+                        class_name=class_name, func_name=f'{class_key}_s{scale}_ex{ex}',
+                        scale=scale,
+                        metrics={'bicubic_psnr': bic_psnr, 'model_psnr': model_psnr, 'model_mae': model_mae, 'fem_psnr': fem_psnr, 'fem_mse': fem_mse},
+                        save_path=os.path.join(vis_dir, f'{class_key}_s{scale}_ex{ex}.png'),
+                        fem=fem_hr_t
+                    )
+                    n_vis_saved += 1
+
+    # Per-class log-log MSE vs scale
+    for cname in pretty_map.values():
+        class_results = [r for r in results if r['class'] == cname]
+        if class_results:
+            create_loglog_mse_plot(class_results, cname, class_dir)
+
+    print(f"Saved Analytical5-like generation outputs to {out_dir}")
+    return results
+
+
+def create_loglog_l1_vs_resolution(results_class, class_name, output_dir):
+    """Create log-log plot of L1 vs output resolution (HR) for Bilinear, Bicubic, FEM, and EDSR + INR."""
+    fig, ax = plt.subplots(1, 1, figsize=(8, 6))
+    # Aggregate by output resolution
+    res_to = {'bilinear': {}, 'bicubic': {}, 'fem': {}, 'model': {}}
+    for r in results_class:
+        hr_res = r.get('hr_resolution', None)
+        if hr_res is None:
+            inp_res = r.get('input_resolution', None)
+            sc = r.get('scale', None)
+            if inp_res is not None and sc is not None:
+                hr_res = int(inp_res * sc)
+        if hr_res is None:
+            continue
+        for key, field in [('bilinear', 'lr_l1'), ('bicubic', 'bicubic_l1'), ('fem', 'fem_l1'), ('model', 'model_l1')]:
+            val = r.get(field, np.nan)
+            res_to[key].setdefault(hr_res, []).append(val)
+    resolutions = sorted(set().union(*[set(d.keys()) for d in res_to.values()]))
+    if not resolutions:
+        plt.close(); return
+    series = {}
+    for key, d in res_to.items():
+        series[key] = [float(np.nanmean(d.get(res, [np.nan]))) for res in resolutions]
+    if any(np.isfinite(series['bilinear'])):
+        ax.loglog(resolutions, series['bilinear'], 'o:', label='Bilinear', markersize=8, alpha=0.4)
+    if any(np.isfinite(series['bicubic'])):
+        ax.loglog(resolutions, series['bicubic'], 's--', label='Bicubic', markersize=8, alpha=0.7)
+    if any(np.isfinite(series['fem'])):
+        ax.loglog(resolutions, series['fem'], 'd-.', label='FEM', markersize=8, alpha=0.7)
+    if any(np.isfinite(series['model'])):
+        ax.loglog(resolutions, series['model'], 'o-', label='EDSR + INR', markersize=8)
+    ax.set_xlabel('Output Resolution (pixels)')
+    ax.set_ylabel('L1 Loss')
+    ax.set_title(f'{class_name}: Log-Log L1 vs Resolution')
+    ax.grid(True, which='both', ls='-', alpha=0.2)
+    ax.legend()
+    os.makedirs(output_dir, exist_ok=True)
+    plt.tight_layout()
+    out_path = os.path.join(output_dir, f"{class_name.lower().replace(' ', '_')}_loglog_l1_vs_resolution.png")
+    plt.savefig(out_path, dpi=150, bbox_inches='tight')
+    plt.close()
+
+
+def save_multiscale_visualization(class_name, func_name, f_sources, solutions_analytical, solutions_fem, upscaled_model, upscaled_bicubic, mses, save_path):
+    """Create a per-sample multiscale visualization with colorbars.
+    f_sources: dict scale-> 2D numpy analytical source f at that scale
+    solutions_analytical: dict scale-> 2D numpy analytical u at that scale
+    solutions_fem: dict scale-> 2D numpy FEM u at that scale (same scale)
+    upscaled_model: dict scale-> 2D numpy model-upscaled from base (only scales>1)
+    upscaled_bicubic: dict scale-> 2D numpy bicubic-upscaled from base (only scales>1)
+    mses: dict with keys like ('model', scale), ('bicubic', scale), ('fem', scale) -> float
+    """
+    import math
+    scales = sorted(solutions_analytical.keys())
+    num_cols = len(scales)
+    rows = 5  # Source f, Analytical u, FEM u, Model upscaled, Bicubic upscaled
+    fig, axes = plt.subplots(rows, num_cols, figsize=(4 * num_cols, 4 * rows))
+    # Determine common vmin/vmax from analytical u at max scale for stability
+    vmax = max([solutions_analytical[s].max() for s in scales])
+    vmin = min([solutions_analytical[s].min() for s in scales])
+    for col, s in enumerate(scales):
+        # Row 0: source f
+        im = axes[0, col].imshow(f_sources[s], cmap='viridis')
+        axes[0, col].set_title(f's={s}x: source f')
+        axes[0, col].axis('off')
+        plt.colorbar(im, ax=axes[0, col], fraction=0.046)
+        # Row 1: analytical u
+        im = axes[1, col].imshow(solutions_analytical[s], cmap='viridis', vmin=vmin, vmax=vmax)
+        axes[1, col].set_title(f'Analytical u (N={solutions_analytical[s].shape[0]})')
+        axes[1, col].axis('off')
+        plt.colorbar(im, ax=axes[1, col], fraction=0.046)
+        # Row 2: FEM u
+        im = axes[2, col].imshow(solutions_fem[s], cmap='viridis', vmin=vmin, vmax=vmax)
+        fem_mse = mses.get(('fem', s), None)
+        title = f'FEM u';
+        if fem_mse is not None:
+            title += f'  MSE={fem_mse:.3e}'
+        axes[2, col].set_title(title)
+        axes[2, col].axis('off')
+        plt.colorbar(im, ax=axes[2, col], fraction=0.046)
+        # Row 3: model upscaled (s>1)
+        if s > 1 and s in upscaled_model:
+            im = axes[3, col].imshow(upscaled_model[s], cmap='viridis', vmin=vmin, vmax=vmax)
+            mse = mses.get(('model', s), None)
+            axes[3, col].set_title(f'EDSR + INR (x{s})  MSE={mse:.3e}' if mse is not None else f'EDSR + INR (x{s})')
+            axes[3, col].axis('off')
+            plt.colorbar(im, ax=axes[3, col], fraction=0.046)
+        else:
+            axes[3, col].axis('off')
+        # Row 4: bicubic upscaled (s>1)
+        if s > 1 and s in upscaled_bicubic:
+            im = axes[4, col].imshow(upscaled_bicubic[s], cmap='viridis', vmin=vmin, vmax=vmax)
+            mse = mses.get(('bicubic', s), None)
+            axes[4, col].set_title(f'Bicubic (x{s})  MSE={mse:.3e}' if mse is not None else f'Bicubic (x{s})')
+            axes[4, col].axis('off')
+            plt.colorbar(im, ax=axes[4, col], fraction=0.046)
+        else:
+            axes[4, col].axis('off')
+    plt.suptitle(f'{class_name}: {func_name}', fontsize=14)
+    plt.tight_layout()
+    os.makedirs(os.path.dirname(save_path), exist_ok=True)
+    plt.savefig(save_path, dpi=150, bbox_inches='tight')
+    plt.close()
+
+
+def evaluate_multiscale_fem_sr(model, base_lr=48, scales=[1,2,4,6,8], num_per_class=10, output_base_dir=None, seed=1234):
+    """Follow the plan: solve FEM at base and at each scale; upscale from base via model/bilinear/bicubic; compare to analytical at each scale; log results and plots."""
+    from eval_fem_analytical5 import AnalyticalPoissonSolver, solve_poisson_fem
+    rng = np.random.default_rng(seed)
+    solver = AnalyticalPoissonSolver()
+    class_keys = ['single_sine', 'sine_pairs', 'sine_superposition', 'sine_grf', 'fourier_grf']
+    pretty_map = {
+        'single_sine': 'Single Sine',
+        'sine_pairs': 'Sine Pairs',
+        'sine_superposition': 'Sine Superposition',
+        'sine_grf': 'Sine GRF',
+        'fourier_grf': 'Fourier GRF'
+    }
+    if output_base_dir is None:
+        output_base_dir = 'results'
+    out_dir = os.path.join(output_base_dir, 'fem_multiscale_plan')
+    vis_dir = os.path.join(out_dir, 'visualizations')
+    class_dir = os.path.join(out_dir, 'class_analysis')
+    os.makedirs(vis_dir, exist_ok=True)
+    os.makedirs(class_dir, exist_ok=True)
+
+    def sample_params(class_key):
+        if class_key == 'single_sine':
+            return {'k': int(np.random.randint(1, 11))}
+        if class_key == 'sine_pairs':
+            k1 = int(np.random.randint(1, 9)); k2 = int(np.random.randint(1, 9));
+            if k2 == k1: k2 = max(1, (k2 % 8) + 1)
+            return {'k1': k1, 'k2': k2}
+        if class_key == 'sine_superposition':
+            n = int(np.random.randint(3, 5))
+            weights = np.random.rand(n); weights = (weights / (weights.sum() + 1e-12)).tolist()
+            kx_list = [int(np.random.randint(1, 9)) for _ in range(n)]
+            ky_list = [int(np.random.randint(1, 9)) for _ in range(n)]
+            return {'weights': weights, 'kx_list': kx_list, 'ky_list': ky_list}
+        if class_key == 'sine_grf':
+            return {'n_modes': int(np.random.randint(30, 61)), 'correlation_length': float(np.random.uniform(0.2, 0.4)), 'seed': int(np.random.randint(1, 10_000_000))}
+        if class_key == 'fourier_grf':
+            return {'n_terms': int(np.random.randint(8, 16)), 'correlation_length': float(np.random.uniform(0.15, 0.3)), 'seed': int(np.random.randint(1, 10_000_000))}
+        raise ValueError('Unknown class_key')
+
+    all_results = []
+    for class_key in class_keys:
+        class_name = pretty_map[class_key]
+        for ex in range(num_per_class):
+            params = sample_params(class_key)
+            # Compute per-scale analytical u and f, and FEM u
+            f_sources = {}
+            analytical_u = {}
+            fem_u = {}
+            for s in scales:
+                N = base_lr * s
+                X, Y = np.meshgrid(np.linspace(-1, 1, N), np.linspace(-1, 1, N), indexing='ij')
+                if class_key == 'single_sine': u_s, f_s = solver.single_sine(X, Y, params)
+                elif class_key == 'sine_pairs': u_s, f_s = solver.sine_pairs(X, Y, params)
+                elif class_key == 'sine_superposition': u_s, f_s = solver.sine_superposition(X, Y, params)
+                elif class_key == 'sine_grf': u_s, f_s = solver.sine_grf(X, Y, params)
+                elif class_key == 'fourier_grf': u_s, f_s = solver.fourier_grf(X, Y, params)
+                else: raise ValueError('Unknown class_key')
+                umin, umax = u_s.min(), u_s.max()
+                if umax - umin < 1e-12:
+                    u_s_n = np.zeros_like(u_s)
+                else:
+                    u_s_n = 2.0 * (u_s - umin) / (umax - umin) - 1.0
+                u_fem_s = solve_poisson_fem(f_s)
+                if umax - umin < 1e-12:
+                    u_fem_s_n = np.zeros_like(u_fem_s)
+                    f_s_n = np.zeros_like(f_s)
+                else:
+                    u_fem_s_n = 2.0 * (u_fem_s - umin) / (umax - umin) - 1.0
+                    f_s_n = 2.0 * (f_s - f_s.min()) / (f_s.max() - f_s.min() + 1e-12) - 1.0
+                analytical_u[s] = u_s_n
+                fem_u[s] = u_fem_s_n
+                f_sources[s] = f_s_n
+            # Build LR tensor from base FEM (1x)
+            lr_base = torch.from_numpy(fem_u[1][None, ...].astype(np.float32))
+            # For each target scale, compute upscales and metrics vs analytical
+            upscaled_model = {}
+            upscaled_bic = {}
+            for s in scales:
+                N = base_lr * s
+                hr_t = torch.from_numpy(analytical_u[s][None, ...].astype(np.float32))
+                # Bilinear from base
+                bilinear = F.interpolate(lr_base.unsqueeze(0), size=(N, N), mode='bilinear', align_corners=False).squeeze(0)
+                bilinear = torch.clamp(bilinear, -1.0, 1.0)
+                # Bicubic from base
+                if s == 1:
+                    bicubic = lr_base.clone()
+                else:
+                    bicubic = bicubic_upsampling(lr_base, s)
+                bicubic = torch.clamp(bicubic, -1.0, 1.0)
+                # Model from base (s=1 use lr)
+                if s == 1:
+                    model_pred = lr_base.clone()
+                else:
+                    model_pred = test_model_on_function_gpu(model, lr_base, s, N)
+                    model_pred = torch.clamp(model_pred, -1.0, 1.0)
+                # FEM at this scale
+                fem_t = torch.from_numpy(fem_u[s][None, ...].astype(np.float32))
+                # Metrics
+                bil_l1, bil_mse, bil_mae, bil_psnr = calculate_metrics_extended(bilinear, hr_t)
+                bic_l1, bic_mse, bic_mae, bic_psnr = calculate_metrics_extended(bicubic, hr_t)
+                mod_l1, mod_mse, mod_mae, mod_psnr = calculate_metrics_extended(model_pred, hr_t)
+                fem_l1, fem_mse, fem_mae, fem_psnr = calculate_metrics_extended(fem_t, hr_t)
+                all_results.append({
+                    'class': class_name,
+                    'function': f'{class_key}_ex{ex}',
+                    'distribution': 'in',
+                    'scale': int(s),
+                    'input_resolution': int(base_lr),
+                    'hr_resolution': int(N),
+                    'lr_l1': bil_l1,
+                    'lr_mse': bil_mse,
+                    'lr_mae': bil_mae,
+                    'lr_psnr': bil_psnr,
+                    'bicubic_l1': bic_l1,
+                    'bicubic_mse': bic_mse,
+                    'bicubic_mae': bic_mae,
+                    'bicubic_psnr': bic_psnr,
+                    'fem_l1': fem_l1,
+                    'fem_mse': fem_mse,
+                    'fem_mae': fem_mae,
+                    'fem_psnr': fem_psnr,
+                    'model_l1': mod_l1,
+                    'model_mse': mod_mse,
+                    'model_mae': mod_mae,
+                    'model_psnr': mod_psnr,
+                })
+                if s > 1:
+                    upscaled_model[s] = model_pred.squeeze().cpu().numpy()
+                    upscaled_bic[s] = bicubic.squeeze().cpu().numpy()
+            # Save per-sample visualization
+            mses = {}
+            for r in all_results[-len(scales):]:
+                s = r['scale']
+                mses[('model', s)] = r['model_mse']
+                mses[('bicubic', s)] = r['bicubic_mse']
+                mses[('fem', s)] = r['fem_mse']
+            save_multiscale_visualization(
+                class_name, f'{class_key}_ex{ex}',
+                {s: f_sources[s] for s in scales},
+                {s: analytical_u[s] for s in scales},
+                {s: fem_u[s] for s in scales},
+                upscaled_model, upscaled_bic, mses,
+                os.path.join(vis_dir, f'{class_key}_ex{ex}.png')
+            )
+    # Per-class plots
+    for cname in pretty_map.values():
+        class_results = [r for r in all_results if r['class'] == cname]
+        if class_results:
+            create_loglog_mse_vs_scale(class_results, cname, os.path.join(class_dir, cname.lower().replace(' ', '_')))
+            # Per-class plots (MSE vs scale, with and without FEM; plus vs-resolution)
+            dest = os.path.join(class_dir, cname.lower().replace(' ', '_'))
+            create_loglog_mse_vs_scale(class_results, cname, dest)
+            create_loglog_mse_vs_scale_with_fem(class_results, cname, dest)
+            create_loglog_mse_vs_resolution(class_results, dest)
+            create_loglog_l1_vs_resolution(class_results, cname, dest)
+    # Combined plots across classes
+    create_combined_mse_vs_scale_plots(all_results, os.path.join(out_dir, 'combined_mse_vs_scale_with_fem.png'), include_fem=True)
+    create_combined_mse_vs_scale_plots(all_results, os.path.join(out_dir, 'combined_mse_vs_scale_without_fem.png'), include_fem=False)
+    # Simple summary file
+    with open(os.path.join(out_dir, 'results_summary.txt'), 'w') as f:
+        f.write('FEM Multiscale SR Plan Results\n')
+        for cname in pretty_map.values():
+            cr = [r for r in all_results if r['class'] == cname]
+            if not cr: continue
+            f.write(f'\n{cname}:\n')
+            for s in sorted(set([r['scale'] for r in cr])):
+                rr = [r for r in cr if r['scale'] == s]
+                f.write(f"  s={s}x N={base_lr*s}: MSE bilinear={np.mean([x['lr_mse'] for x in rr]):.3e}, bicubic={np.mean([x['bicubic_mse'] for x in rr]):.3e}, FEM={np.mean([x['fem_mse'] for x in rr]):.3e}, model={np.mean([x['model_mse'] for x in rr]):.3e}\n")
+    print(f"Saved FEM multiscale plan outputs to {out_dir}")
+    return all_results
+
+
+def create_loglog_mse_vs_scale(results_class, class_name, output_dir):
+    """Create log-log plot of MSE vs scale (2,4,6,8) for Bilinear (from base FEM), Bicubic, and EDSR + INR."""
+    fig, ax = plt.subplots(1, 1, figsize=(8, 6))
+    # Collect unique scales > 1
+    scales = sorted({int(r['scale']) for r in results_class if r.get('scale', 0) and int(r['scale']) > 1})
+    if not scales:
+        plt.close(); return
+    # Aggregate means per scale
+    bilinear = []
+    bicubic = []
+    model = []
+    for s in scales:
+        rs = [r for r in results_class if int(r.get('scale', 0)) == s]
+        if not rs:
+            continue
+        bilinear.append(float(np.mean([r.get('lr_mse', np.nan) for r in rs])))
+        bicubic.append(float(np.mean([r.get('bicubic_mse', np.nan) for r in rs])))
+        model.append(float(np.mean([r.get('model_mse', np.nan) for r in rs])))
+    # Plot
+    ax.loglog(scales, bilinear, 'o:', label='Bilinear (from 1x FEM)', markersize=8, alpha=0.4)
+    ax.loglog(scales, bicubic, 's--', label='Bicubic (from 1x FEM)', markersize=8, alpha=0.7)
+    ax.loglog(scales, model, 'o-', label='EDSR + INR (from 1x FEM)', markersize=8)
+    ax.set_xlabel('Scale Factor')
+    ax.set_ylabel('MSE')
+    ax.set_title(f'{class_name}: Log-Log MSE vs Scale')
+    ax.grid(True, which='both', ls='-', alpha=0.2)
+    ax.legend()
+    os.makedirs(output_dir, exist_ok=True)
+    plt.tight_layout()
+    out_path = os.path.join(output_dir, f"{class_name.lower().replace(' ', '_')}_loglog_mse_vs_scale.png")
+    plt.savefig(out_path, dpi=150, bbox_inches='tight')
+    plt.close()
+
+
+def create_loglog_mse_vs_scale_with_fem(results_class, class_name, output_dir):
+    """Create log-log plot of MSE vs scale (including 1,2,4,6,8) for Bilinear, Bicubic, EDSR + INR, and FEM."""
+    fig, ax = plt.subplots(1, 1, figsize=(8, 6))
+    scales = sorted({int(r['scale']) for r in results_class if r.get('scale', None) is not None})
+    if not scales:
+        plt.close(); return
+    bilinear = []
+    bicubic = []
+    model = []
+    fem = []
+    for s in scales:
+        rs = [r for r in results_class if int(r.get('scale', 0)) == s]
+        if not rs:
+            continue
+        bilinear.append(float(np.mean([r.get('lr_mse', np.nan) for r in rs])))
+        bicubic.append(float(np.mean([r.get('bicubic_mse', np.nan) for r in rs])))
+        model.append(float(np.mean([r.get('model_mse', np.nan) for r in rs])))
+        fem.append(float(np.mean([r.get('fem_mse', np.nan) for r in rs])))
+    ax.loglog(scales, bilinear, 'o:', label='Bilinear (from 1x FEM)', markersize=8, alpha=0.4)
+    ax.loglog(scales, bicubic, 's--', label='Bicubic (from 1x FEM)', markersize=8, alpha=0.7)
+    ax.loglog(scales, model, 'o-', label='EDSR + INR (from 1x FEM)', markersize=8)
+    ax.loglog(scales, fem, 'd-.', label='FEM (direct solve)', markersize=8)
+    ax.set_xlabel('Scale Factor')
+    ax.set_ylabel('MSE')
+    ax.set_title(f'{class_name}: Log-Log MSE vs Scale (with FEM)')
+    ax.grid(True, which='both', ls='-', alpha=0.2)
+    ax.legend()
+    os.makedirs(output_dir, exist_ok=True)
+    plt.tight_layout()
+    out_path = os.path.join(output_dir, f"{class_name.lower().replace(' ', '_')}_loglog_mse_vs_scale_with_fem.png")
+    plt.savefig(out_path, dpi=150, bbox_inches='tight')
+    plt.close()
+
+
+def create_combined_mse_vs_scale_plots(all_results, output_path, include_fem=True):
+    """Create a combined 5-panel figure (one per class) showing log-log MSE vs scale curves.
+    include_fem controls whether to include the FEM curve.
+    """
+    classes = ['Single Sine', 'Sine Pairs', 'Sine Superposition', 'Sine GRF', 'Fourier GRF']
+    import math
+    cols = 3
+    rows = 2
+    fig, axes = plt.subplots(rows, cols, figsize=(6 * cols, 5 * rows))
+    axes = axes.flatten()
+    for idx, class_name in enumerate(classes):
+        ax = axes[idx]
+        class_results = [r for r in all_results if r['class'] == class_name]
+        if not class_results:
+            ax.axis('off')
+            continue
+        scales = sorted({int(r['scale']) for r in class_results if r.get('scale', None) is not None})
+        bilinear = []
+        bicubic = []
+        model = []
+        fem = []
+        for s in scales:
+            rs = [r for r in class_results if int(r.get('scale', 0)) == s]
+            if not rs:
+                continue
+            bilinear.append(float(np.mean([r.get('lr_mse', np.nan) for r in rs])))
+            bicubic.append(float(np.mean([r.get('bicubic_mse', np.nan) for r in rs])))
+            model.append(float(np.mean([r.get('model_mse', np.nan) for r in rs])))
+            fem.append(float(np.mean([r.get('fem_mse', np.nan) for r in rs])))
+        ax.loglog(scales, bilinear, 'o:', label='Bilinear', markersize=7, alpha=0.4)
+        ax.loglog(scales, bicubic, 's--', label='Bicubic', markersize=7, alpha=0.7)
+        ax.loglog(scales, model, 'o-', label='EDSR + INR', markersize=7)
+        if include_fem:
+            ax.loglog(scales, fem, 'd-.', label='FEM', markersize=7)
+        ax.set_title(class_name)
+        ax.set_xlabel('Scale')
+        ax.set_ylabel('MSE')
+        ax.grid(True, which='both', ls='-', alpha=0.2)
+        ax.legend(fontsize=8)
+    # Hide any extra axes
+    for j in range(len(classes), len(axes)):
+        axes[j].axis('off')
+    title = 'Log-Log MSE vs Scale - With FEM' if include_fem else 'Log-Log MSE vs Scale - Without FEM'
+    plt.suptitle(title, fontsize=16)
+    plt.tight_layout()
+    plt.savefig(output_path, dpi=150, bbox_inches='tight')
+    plt.close()
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--model', required=True, help='Path to trained model')
     parser.add_argument('--output_dir', default=None, help='Output directory (default: results/{timestamp})')
     parser.add_argument('--scale_factors', nargs='+', type=int, default=[2, 4, 8], help='Scale factors to test')
     parser.add_argument('--eval_scale', type=int, default=None, help='Evaluation scale (e.g., 8). If not set, uses max(scale_factors).')
+
     args = parser.parse_args()
     
     # Create timestamped output directory
@@ -1998,12 +2901,6 @@ def main():
     else:
         base_output_dir = args.output_dir
     
-    # Create PDE analytical output directory
-    pde_dir = os.path.join(base_output_dir, "pde_analytical")
-    os.makedirs(pde_dir, exist_ok=True)
-    os.makedirs(os.path.join(pde_dir, 'visualizations'), exist_ok=True)
-    os.makedirs(os.path.join(pde_dir, 'class_analysis'), exist_ok=True)
-    
     # Load model
     print("Loading model...")
     model = load_model_gpu(args.model)
@@ -2012,75 +2909,12 @@ def main():
     np.random.seed(42)
     torch.manual_seed(42)
     
-    # Only test: Analytical FEM classes from eval_fem_analytical5.py
+    # FEM multiscale evaluation per plan (base 48, scales 1,2,4,6,8)
     print("\n" + "="*80)
-    print("TESTING ON ANALYTICAL PDE CLASSES (eval_fem_analytical5.py)")
+    print("FEM MULTISCALE SR EVALUATION (base 48, scales 1,2,4,6,8)")
     print("="*80)
-    evaluation_scale = args.eval_scale if args.eval_scale is not None else (max(args.scale_factors) if len(args.scale_factors) > 0 else 8)
-    pde_results = test_eval_fem_analytical_classes(model, scale_factors=args.scale_factors, output_base_dir=base_output_dir, eval_scale=evaluation_scale)
-    
-    all_results = pde_results
-    
-    # Create class-specific plots under PDE directory
-    classes = ['Single Sine', 'Sine Pairs', 'Sine Superposition', 'Sine GRF', 'Fourier GRF']
-    for class_name in classes:
-        class_results = [r for r in all_results if r['class'] == class_name]
-        if class_results:
-            create_class_comparison_plot(class_results, class_name, 
-                                         os.path.join(pde_dir, 'class_analysis'))
-            create_loglog_mse_plot(class_results, class_name,
-                                   os.path.join(pde_dir, 'class_analysis'))
-    
-    # Create combined log-log MSE plots
-    print("\nCreating combined log-log MSE plots...")
-    create_combined_loglog_mse_plots(all_results, pde_dir)
-    create_loglog_mse_by_distribution(all_results, pde_dir)
-    create_combined_loglog_mse_plots_for_dist(all_results, pde_dir)
-    
-    # Create overall summary plots
-    print("\nCreating overall summary plots...")
-    summary_path_mse = os.path.join(pde_dir, 'overall_summary_pde.png')
-    create_overall_summary_plot_mse(all_results, summary_path_mse)
-    
-    summary_path_l1 = os.path.join(pde_dir, 'overall_summary_pde_L1.png')
-    create_overall_summary_plot_l1(all_results, summary_path_l1)
-    
-    # Create out-of-distribution summary plots
-    summary_path_mse_out = os.path.join(pde_dir, 'overall_summary_out_dist.png')
-    create_overall_summary_plot_mse_out_dist(all_results, summary_path_mse_out)
-    
-    summary_path_l1_out = os.path.join(pde_dir, 'overall_summary_out_dist_L1.png')
-    create_overall_summary_plot_l1_out_dist(all_results, summary_path_l1_out)
-    
-    # Save detailed results
-    results_file = os.path.join(pde_dir, 'detailed_results_pde.txt')
-    with open(results_file, 'w') as f:
-        f.write("Detailed Analytical PDE Test Results\n")
-        f.write("=" * 80 + "\n\n")
-        
-        for class_name in classes:
-            f.write(f"\n{class_name}\n")
-            f.write("-" * 40 + "\n")
-            
-            class_results = [r for r in all_results if r['class'] == class_name]
-            
-            dist_results = [r for r in class_results if r['distribution'] == 'in']
-            if dist_results:
-                f.write(f"\nIN-DISTRIBUTION:\n")
-                for result in dist_results:
-                    f.write(f"\n  {result['function']} (Scale {result['scale']}x):\n")
-                    f.write(f"    Bicubic PSNR: {result['bicubic_psnr']:.2f} dB\n")
-                    f.write(f"    Model PSNR: {result['model_psnr']:.2f} dB\n")
-                    f.write(f"    Improvement: {result['improvement_psnr']:.2f} dB\n")
-                    f.write(f"    MSE: {result['model_mse']:.6f}\n")
-    
-    print(f"\nResults saved to {pde_dir}")
-    print(f"  Combined log-log MSE (PDE): combined_loglog_1_mse_pde_classes.png")
-    print(f"  MSE summary (PDE): {summary_path_mse}")
-    print(f"  L1 summary (PDE): {summary_path_l1}")
-    print(f"  MSE summary (out-dist): {summary_path_mse_out}")
-    print(f"  L1 summary (out-dist): {summary_path_l1_out}")
-    print("Analytical PDE generalization test completed!")
+    _ = evaluate_multiscale_fem_sr(model, base_lr=48, scales=[1,2,4,6,8], num_per_class=10, output_base_dir=base_output_dir, seed=1234)
+    return
 
 
 if __name__ == '__main__':

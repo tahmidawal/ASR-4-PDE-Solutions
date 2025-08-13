@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH --job-name=thera_adaptive
+#SBATCH --job-name=visualize_training_samples
 #SBATCH --account=bcqs-delta-gpu
 #SBATCH --partition=gpuA100x4
 #SBATCH --nodes=1
@@ -8,13 +8,13 @@
 #SBATCH --mem=32G
 #SBATCH --gpus-per-node=1
 #SBATCH --time=12:00:00
-#SBATCH --output=logs/train_thera_adaptive_%j.out
-#SBATCH --error=logs/train_thera_adaptive_%j.err
+#SBATCH --output=logs/visualize_training_samples_%j.out
+#SBATCH --error=logs/visualize_training_samples_%j.err
 
 # Create logs directory if it doesn't exist
 mkdir -p logs
 
-echo "Starting generalized Thera training with adaptive learning rate..."
+echo "Starting visualization of training samples..."
 echo ""
 echo "Training configuration:"
 echo "- Model: LIIF with Thera neural heat fields"
@@ -72,7 +72,7 @@ echo ""
 echo "Starting visualization..."
 python visualize_training_samples.py \
     --num-samples 100 \
-    --out-root /u/tawal/ASR4PDE_0811/data/visualizations \
-    --paired-root /u/tawal/ASR4PDE_0811/data/fem_sr_analytic_paired/train | cat
+    --out-root /u/tawal/ASR4PDE_0812/data/visualizations \
+    --paired-root /u/tawal/ASR4PDE_0812/data/fem_sr_analytic_paired/train | cat
 
 echo "Visualization completed!"

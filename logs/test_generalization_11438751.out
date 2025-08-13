@@ -1,7 +1,0 @@
-Starting generalization test...
-Testing current model on diverse mathematical functions
-Activating conda environment: liif_env
-Verifying environment...
-PyTorch CUDA available: True
-Generated 8 samples at: /u/tawal/ASR4PDE_0811/data_fem_sr_fem/debug
-Generalization test completed!

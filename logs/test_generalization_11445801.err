@@ -1,8 +1,0 @@
-/u/tawal/ASR4PDE_0811/test_generalization_npy.py:1076: RuntimeWarning: divide by zero encountered in divide
-  u_hr_np_norm = 2.0 * (u_hr_np - umin) / (umax - umax) - 1.0
-/u/tawal/ASR4PDE_0811/test_generalization_npy.py:1076: RuntimeWarning: invalid value encountered in divide
-  u_hr_np_norm = 2.0 * (u_hr_np - umin) / (umax - umax) - 1.0
-/u/tawal/ASR4PDE_0811/test_generalization_npy.py:1089: RuntimeWarning: divide by zero encountered in divide
-  u_lr_np_norm = 2.0 * (u_lr_np - umin) / (umax - umax) - 1.0
-/u/tawal/ASR4PDE_0811/test_generalization_npy.py:1089: RuntimeWarning: invalid value encountered in divide
-  u_lr_np_norm = 2.0 * (u_lr_np - umin) / (umax - umax) - 1.0
