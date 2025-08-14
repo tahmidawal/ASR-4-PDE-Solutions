@@ -87,13 +87,19 @@ def eval_analytical(class_name: str, params: Dict[str, Any], N: int,
 
 def generate_sample(out_root: str, sample_idx: int, class_name: str, params: Dict[str, Any],
                     hr_size: int, scale: int, solver: AnalyticalPoissonSolver,
-                    normalize_m11: bool = True) -> Dict[str, Any]:
+                    hr_by_fem: bool = False, normalize_m11: bool = True) -> Dict[str, Any]:
     """Generate one paired LR/HR sample and save as .npy (channels-first 1xHxW)."""
     assert hr_size % scale == 0, f"hr_size {hr_size} must be divisible by scale {scale}"
     lr_size = hr_size // scale
 
-    # HR analytical
-    u_hr, f_hr = eval_analytical(class_name, params, hr_size, solver)
+    # HR analytical source/solution on HR grid
+    u_hr_analytic, f_hr = eval_analytical(class_name, params, hr_size, solver)
+
+    # Optionally solve HR via FEM from the analytical source instead of using the analytical solution
+    if hr_by_fem:
+        u_hr = solve_poisson_fem(f_hr)
+    else:
+        u_hr = u_hr_analytic
 
     # LR FEM solve using the same source on LR grid
     _, _, _ = make_grid(lr_size)
@@ -128,12 +134,13 @@ def generate_sample(out_root: str, sample_idx: int, class_name: str, params: Dic
         'scale': int(scale),
         'hr_size': int(hr_size),
         'lr_size': int(lr_size),
+        'hr_method': 'fem' if hr_by_fem else 'analytic',
     }
     return meta
 
 
 def generate_split(out_root: str, num_samples: int, hr_size: int, scales: list[int], seed: int,
-                   normalize_m11: bool = True) -> None:
+                   hr_by_fem: bool = False, normalize_m11: bool = True) -> None:
     rng = np.random.default_rng(seed)
     solver = AnalyticalPoissonSolver()
 
@@ -145,9 +152,9 @@ def generate_split(out_root: str, num_samples: int, hr_size: int, scales: list[i
     for i, class_name in enumerate(class_cycle):
         params = sample_params(rng, class_name)
         scale = int(rng.choice(scales))
-        meta = generate_sample(out_root, i, class_name, params, hr_size, scale, solver, normalize_m11)
+        meta = generate_sample(out_root, i, class_name, params, hr_size, scale, solver, hr_by_fem, normalize_m11)
         metas.append(meta)
-        print(f"[{i+1}/{num_samples}] class={class_name}, scale={scale}, params={json.dumps(params)}")
+        print(f"[{i+1}/{num_samples}] class={class_name}, scale={scale}, hr_by_fem={hr_by_fem}, params={json.dumps(params)}")
 
     with open(os.path.join(out_root, 'meta.json'), 'w') as f:
         json.dump({'samples': metas}, f, indent=2)
@@ -156,7 +163,7 @@ def generate_split(out_root: str, num_samples: int, hr_size: int, scales: list[i
 def main():
     parser = argparse.ArgumentParser(description='Generate FEM-analytic SR dataset (paired LR/HR).')
     parser.add_argument('--out-root', type=str, required=False,
-                        default='/u/tawal/ASR4PDE_0811/data/fem_sr_analytic_paired',
+                        default='/u/tawal/ASR4PDE_0813/data/fem_sr_analytic_paired',
                         help='Output root with train/ and val/ subfolders.')
     parser.add_argument('--num-train', type=int, default=2500, help='Number of training samples to generate.')
     parser.add_argument('--num-val', type=int, default=500, help='Number of validation samples to generate.')
@@ -166,6 +173,7 @@ def main():
     parser.add_argument('--seed', type=int, default=1234, help='Random seed base for reproducibility.')
     parser.add_argument('--normalize-m11', action='store_true', help='Normalize HR and LR to [-1,1] per sample.')
     parser.add_argument('--fast-demo', action='store_true', help='Generate a small demo set (e.g., 200/50).')
+    parser.add_argument('--hr-by-fem', action='store_true', help='Solve HR with FEM from analytical source instead of using analytical HR solution.')
 
     args = parser.parse_args()
 
@@ -185,10 +193,10 @@ def main():
     os.makedirs(val_root, exist_ok=True)
 
     print(f"Generating train split: {args.num_train} samples → {train_root}")
-    generate_split(train_root, args.num_train, args.hr_size, args.scales, args.seed, args.normalize_m11)
+    generate_split(train_root, args.num_train, args.hr_size, args.scales, args.seed, args.hr_by_fem, args.normalize_m11)
 
     print(f"\nGenerating val split: {args.num_val} samples → {val_root}")
-    generate_split(val_root, args.num_val, args.hr_size, args.scales, args.seed + 1, args.normalize_m11)
+    generate_split(val_root, args.num_val, args.hr_size, args.scales, args.seed + 1, args.hr_by_fem, args.normalize_m11)
 
     print("\nDone.")
 

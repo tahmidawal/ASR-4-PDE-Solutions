@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/u/tawal/ASR4PDE_0813/test_generalization_npy.py", line 3020, in <module>
+    main()
+  File "/u/tawal/ASR4PDE_0813/test_generalization_npy.py", line 3015, in main
+    _ = evaluate_multiscale_fem_sr(model, base_lr=48, scales=[1,2,4,6,8], num_per_class=10, output_base_dir=base_output_dir, seed=1234)
+  File "/u/tawal/ASR4PDE_0813/test_generalization_npy.py", line 2777, in evaluate_multiscale_fem_sr
+    create_loglog_mse_vs_resolution(class_results, dest)
+TypeError: create_loglog_mse_vs_resolution() missing 1 required positional argument: 'output_dir'

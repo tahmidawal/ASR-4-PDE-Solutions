@@ -72,7 +72,7 @@ echo ""
 echo "Starting visualization..."
 python visualize_training_samples.py \
     --num-samples 100 \
-    --out-root /u/tawal/ASR4PDE_0812/data/visualizations \
-    --paired-root /u/tawal/ASR4PDE_0812/data/fem_sr_analytic_paired/train | cat
+    --out-root /u/tawal/ASR4PDE_0813/data/visualizations \
+    --paired-root /u/tawal/ASR4PDE_0813/data/fem_sr_analytic_paired/train | cat
 
 echo "Visualization completed!"

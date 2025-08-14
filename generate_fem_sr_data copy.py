@@ -28,19 +28,17 @@ DEFAULT_SCALES = [2, 3, 4, 6, 8]
 def sample_params(rng: np.random.Generator, class_name: str) -> Dict[str, Any]:
     """Sample parameters with higher-frequency bias and more randomness."""
     if class_name == 'single_sine':
-        # Higher frequency range
-        return {'k': int(rng.integers(8, 21))}  # 8..20
+        return {'k': int(rng.integers(8, 21))}
 
     if class_name == 'sine_pairs':
-        k1 = int(rng.integers(6, 21))  # 6..20
+        k1 = int(rng.integers(6, 21))
         k2 = int(rng.integers(6, 21))
         if k2 == k1:
             k2 = max(1, (k2 % 20) + 1)
         return {'k1': k1, 'k2': k2}
 
     if class_name == 'sine_superposition':
-        # More components, higher k range, random weights
-        n_comp = int(rng.integers(3, 7))  # 3..6
+        n_comp = int(rng.integers(3, 7))
         weights = rng.random(n_comp)
         weights = (weights / (weights.sum() + 1e-12)).tolist()
         kx_list = [int(rng.integers(6, 21)) for _ in range(n_comp)]
@@ -52,17 +50,15 @@ def sample_params(rng: np.random.Generator, class_name: str) -> Dict[str, Any]:
         }
 
     if class_name == 'sine_grf':
-        # Smaller correlation length -> more high-frequency content; random seed
         cl = float(rng.uniform(0.05, 0.25))
         seed = int(rng.integers(0, 10_000_000))
         return {
-            'n_modes': int(rng.integers(40, 81)),  # recorded only
+            'n_modes': int(rng.integers(40, 81)),
             'correlation_length': cl,
             'seed': seed,
         }
 
     if class_name == 'fourier_grf':
-        # More terms and smaller correlation length -> richer high-freq content
         cl = float(rng.uniform(0.10, 0.25))
         n_terms = int(rng.integers(15, 31))
         seed = int(rng.integers(0, 10_000_000))
@@ -90,7 +86,8 @@ def eval_analytical(class_name: str, params: Dict[str, Any], N: int,
 
 
 def generate_sample(out_root: str, sample_idx: int, class_name: str, params: Dict[str, Any],
-                    hr_size: int, scale: int, solver: AnalyticalPoissonSolver) -> Dict[str, Any]:
+                    hr_size: int, scale: int, solver: AnalyticalPoissonSolver,
+                    normalize_m11: bool = True) -> Dict[str, Any]:
     """Generate one paired LR/HR sample and save as .npy (channels-first 1xHxW)."""
     assert hr_size % scale == 0, f"hr_size {hr_size} must be divisible by scale {scale}"
     lr_size = hr_size // scale
@@ -103,6 +100,16 @@ def generate_sample(out_root: str, sample_idx: int, class_name: str, params: Dic
     u_dummy, f_lr = eval_analytical(class_name, params, lr_size, solver)
     _ = u_dummy  # not used
     u_lr = solve_poisson_fem(f_lr)
+
+    if normalize_m11:
+        # Use HR min/max to normalize both HR and LR consistently to [-1,1]
+        umin = u_hr.min(); umax = u_hr.max()
+        if umax - umin < 1e-12:
+            u_hr = np.zeros_like(u_hr)
+            u_lr = np.zeros_like(u_lr)
+        else:
+            u_hr = 2.0 * (u_hr - umin) / (umax - umin) - 1.0
+            u_lr = 2.0 * (u_lr - umin) / (umax - umin) - 1.0
 
     # Save as 1xHxW float32
     os.makedirs(os.path.join(out_root, 'lr'), exist_ok=True)
@@ -125,48 +132,65 @@ def generate_sample(out_root: str, sample_idx: int, class_name: str, params: Dic
     return meta
 
 
+def generate_split(out_root: str, num_samples: int, hr_size: int, scales: list[int], seed: int,
+                   normalize_m11: bool = True) -> None:
+    rng = np.random.default_rng(seed)
+    solver = AnalyticalPoissonSolver()
+
+    # Balance classes
+    class_cycle = (CLASS_NAMES * ((num_samples + len(CLASS_NAMES) - 1) // len(CLASS_NAMES)))[:num_samples]
+    rng.shuffle(class_cycle)
+
+    metas = []
+    for i, class_name in enumerate(class_cycle):
+        params = sample_params(rng, class_name)
+        scale = int(rng.choice(scales))
+        meta = generate_sample(out_root, i, class_name, params, hr_size, scale, solver, normalize_m11)
+        metas.append(meta)
+        print(f"[{i+1}/{num_samples}] class={class_name}, scale={scale}, params={json.dumps(params)}")
+
+    with open(os.path.join(out_root, 'meta.json'), 'w') as f:
+        json.dump({'samples': metas}, f, indent=2)
+
+
 def main():
     parser = argparse.ArgumentParser(description='Generate FEM-analytic SR dataset (paired LR/HR).')
-    parser.add_argument('--out', type=str, required=False,
-                        default='/u/tawal/ASR4PDE_0811/data/fem_sr_analytic/train',
-                        help='Output directory root for the split (will create lr/ and hr/).')
-    parser.add_argument('--num-samples', type=int, default=20, help='Number of samples to generate.')
+    parser.add_argument('--out-root', type=str, required=False,
+                        default='/u/tawal/ASR4PDE_0811/data/fem_sr_analytic_paired',
+                        help='Output root with train/ and val/ subfolders.')
+    parser.add_argument('--num-train', type=int, default=2500, help='Number of training samples to generate.')
+    parser.add_argument('--num-val', type=int, default=500, help='Number of validation samples to generate.')
     parser.add_argument('--hr-size', type=int, default=384, help='HR grid size (must match training HR).')
     parser.add_argument('--scales', type=int, nargs='+', default=DEFAULT_SCALES,
                         help='Integer scales dividing HR (e.g., 2 3 4 6 8).')
-    parser.add_argument('--seed', type=int, default=1234, help='Random seed for reproducibility.')
+    parser.add_argument('--seed', type=int, default=1234, help='Random seed base for reproducibility.')
+    parser.add_argument('--normalize-m11', action='store_true', help='Normalize HR and LR to [-1,1] per sample.')
+    parser.add_argument('--fast-demo', action='store_true', help='Generate a small demo set (e.g., 200/50).')
 
     args = parser.parse_args()
 
-    rng = np.random.default_rng(args.seed)
+    if args.fast_demo:
+        args.num_train = min(args.num_train, 200)
+        args.num_val = min(args.num_val, 50)
 
     # Validate scales
     for s in args.scales:
         if args.hr_size % s != 0:
             raise ValueError(f"HR size {args.hr_size} must be divisible by scale {s}")
 
-    os.makedirs(args.out, exist_ok=True)
+    # Create splits
+    train_root = os.path.join(args.out_root, 'train')
+    val_root = os.path.join(args.out_root, 'val')
+    os.makedirs(train_root, exist_ok=True)
+    os.makedirs(val_root, exist_ok=True)
 
-    solver = AnalyticalPoissonSolver()
+    print(f"Generating train split: {args.num_train} samples → {train_root}")
+    generate_split(train_root, args.num_train, args.hr_size, args.scales, args.seed, args.normalize_m11)
 
-    # Balance classes (as close as possible) across num-samples
-    class_cycle = (CLASS_NAMES * ((args.num_samples + len(CLASS_NAMES) - 1) // len(CLASS_NAMES)))[:args.num_samples]
-    rng.shuffle(class_cycle)
+    print(f"\nGenerating val split: {args.num_val} samples → {val_root}")
+    generate_split(val_root, args.num_val, args.hr_size, args.scales, args.seed + 1, args.normalize_m11)
 
-    metas = []
-    for i, class_name in enumerate(class_cycle):
-        params = sample_params(rng, class_name)
-        scale = int(rng.choice(args.scales))
-        meta = generate_sample(args.out, i, class_name, params, args.hr_size, scale, solver)
-        metas.append(meta)
-        print(f"[{i+1}/{args.num_samples}] class={class_name}, scale={scale}, params={json.dumps(params)}")
-
-    # Save metadata
-    meta_path = os.path.join(args.out, 'meta.json')
-    with open(meta_path, 'w') as f:
-        json.dump({'samples': metas}, f, indent=2)
-
-    print(f"\nDone. Saved {len(metas)} samples to {args.out} (lr/ and hr/).")
+    print("\nDone.")
 
 
 if __name__ == '__main__':

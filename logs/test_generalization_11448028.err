@@ -1,4 +1,0 @@
-usage: test_generalization_npy.py [-h] --model MODEL [--output_dir OUTPUT_DIR]
-                                  [--scale_factors SCALE_FACTORS [SCALE_FACTORS ...]]
-                                  [--eval_scale EVAL_SCALE]
-test_generalization_npy.py: error: unrecognized arguments: --val_root /u/tawal/ASR4PDE_0811/data/fem_sr_analytic_paired/val --val_limit 100

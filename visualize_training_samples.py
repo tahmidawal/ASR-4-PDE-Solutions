@@ -8,6 +8,21 @@ import matplotlib.pyplot as plt
 from tqdm import tqdm
 
 import datasets
+from eval_fem_analytical5 import AnalyticalPoissonSolver, make_grid
+
+
+def eval_analytical_grid(class_name: str, params: dict, N: int, solver: AnalyticalPoissonSolver) -> np.ndarray:
+    """Compute analytical HR solution grid (N x N) for given class and params."""
+    X, Y, _ = make_grid(N)
+    func_map = {
+        'single_sine': solver.single_sine,
+        'sine_pairs': solver.sine_pairs,
+        'sine_superposition': solver.sine_superposition,
+        'sine_grf': solver.sine_grf,
+        'fourier_grf': solver.fourier_grf,
+    }
+    u_hr, _ = func_map[class_name](X, Y, params)
+    return u_hr
 
 
 def make_generalized_math_dataset(inp_size=48, scale_max=8, sample_q=2304, augment=True):
@@ -97,7 +112,7 @@ def _bilinear_sample_at_coords(lr_img: np.ndarray, coord: np.ndarray) -> np.ndar
     return wa * Ia + wb * Ib + wc * Ic + wd * Id
 
 
-def visualize_sample(sample, save_path, title_prefix):
+def visualize_sample(sample, save_path, title_prefix, hr_metrics_text: str | None = None):
     """
     Visualize in the same coordinate frame the model uses:
     - LR shown with imshow extent=[-1,1,1,-1] (y-down), origin='upper'
@@ -150,6 +165,7 @@ def visualize_sample(sample, save_path, title_prefix):
         loss_text = f"LR→Analytical\n(error) {e}"
 
     # Compute HR->HR (self) losses explicitly for display
+    if hr_metrics_text is None:
     try:
         diff_hr = gt_np - gt_np
         hr_mse = float(np.mean(diff_hr * diff_hr))
@@ -157,6 +173,8 @@ def visualize_sample(sample, save_path, title_prefix):
         hr_loss_text = f"HR→Analytical\nL1={hr_l1:.4e}\nMSE={hr_mse:.4e}"
     except Exception as e:
         hr_loss_text = f"HR→Analytical\n(error) {e}"
+    else:
+        hr_loss_text = hr_metrics_text
 
     fig, axes = plt.subplots(1, 2, figsize=(12, 4))
 
@@ -234,6 +252,18 @@ def main():
 
     # Paired NPY pipeline
     paired_dataset = make_paired_npy_dataset(args.paired_root)
+    # Access base dataset to retrieve ids and HR grids
+    base_ds = getattr(paired_dataset, 'dataset', None)
+    base_ids = getattr(base_ds, 'ids', None)
+    # Load metadata for analytical reconstruction
+    meta_path = os.path.join(args.paired_root, 'meta.json')
+    meta = None
+    if os.path.isfile(meta_path):
+        import json
+        with open(meta_path, 'r') as f:
+            meta = json.load(f)
+    solver = AnalyticalPoissonSolver()
+
     idxs = np.random.choice(len(paired_dataset), min(num_vis, len(paired_dataset)), replace=False)
 
     for i, idx in enumerate(tqdm(idxs, desc='Visualizing paired-npy', unit='img')):
@@ -241,8 +271,38 @@ def main():
         for k in sample.keys():
             if torch.is_tensor(sample[k]):
                 sample[k] = sample[k].cpu()
+
+        # Compute HR(FEM) → Analytical metrics if metadata is available
+        hr_metrics_text = None
+        try:
+            if base_ds is not None and base_ids is not None and meta is not None:
+                sid_str = base_ids[idx]
+                sid = int(sid_str)
+                # Load HR grid (normalized) from base dataset
+                _, hr_t = base_ds[idx]
+                hr_grid = hr_t.squeeze(0).cpu().numpy()  # (H, W), normalized to [-1,1]
+                H = int(hr_grid.shape[0])
+                # Analytical HR grid
+                sample_meta = meta['samples'][sid]
+                class_name = sample_meta['class']
+                params = sample_meta['params']
+                u_hr_analytic = eval_analytical_grid(class_name, params, H, solver)
+                u_hr_analytic = u_hr_analytic.astype(np.float32)
+                # Normalize analytical grid to [-1,1] (best effort since original min/max unavailable)
+                umin = float(u_hr_analytic.min()); umax = float(u_hr_analytic.max())
+                if umax - umin > 1e-12:
+                    u_hr_analytic_norm = 2.0 * (u_hr_analytic - umin) / (umax - umin) - 1.0
+                else:
+                    u_hr_analytic_norm = np.zeros_like(u_hr_analytic, dtype=np.float32)
+                diff_hr = hr_grid - u_hr_analytic_norm
+                hr_mse = float(np.mean(diff_hr * diff_hr))
+                hr_l1 = float(np.mean(np.abs(diff_hr)))
+                hr_metrics_text = f"HR(FEM)→Analytical\nL1={hr_l1:.4e}\nMSE={hr_mse:.4e}"
+        except Exception as e:
+            hr_metrics_text = f"HR(FEM)→Analytical\n(error) {e}"
+
         save_path = os.path.join(args.out_root, 'paired_npy', f'sample_{i:03d}.png')
-        visualize_sample(sample, save_path, title_prefix='PairedNPY')
+        visualize_sample(sample, save_path, title_prefix='PairedNPY', hr_metrics_text=hr_metrics_text)
 
     print(f"Saved visualizations to {args.out_root}/generalized and {args.out_root}/paired_npy")
 

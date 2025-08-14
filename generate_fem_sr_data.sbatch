@@ -1,7 +1,7 @@
 #!/bin/bash
 #SBATCH --job-name=thera_adaptive
 #SBATCH --account=bcqs-delta-gpu
-#SBATCH --partition=gpuA40x4
+#SBATCH --partition=gpuA100x4
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
 #SBATCH --cpus-per-task=16
@@ -68,9 +68,10 @@ python -c "import torch; print(f'CUDA device: {torch.cuda.get_device_name(0) if 
 export CUDA_VISIBLE_DEVICES=0
 # Run data generation script
 echo ""
-echo "Starting FEM SR data generation..."
+echo "Starting FEM SR data generation (HR via FEM)..."
 python generate_fem_sr_data.py \
-  --out-root /u/tawal/ASR4PDE_0811/data/fem_sr_analytic_paired \
-  --num-train 2500 --num-val 500 --normalize-m11
+  --out-root /u/tawal/ASR4PDE_0813/data/fem_sr_analytic_paired \
+  --num-train 2500 --num-val 500 --normalize-m11 \
+  --hr-by-fem
 
 echo "Data generation completed!"

@@ -2,7 +2,7 @@ train_dataset:
   dataset:
     name: fem-paired-npy
     args:
-      root: /u/tawal/ASR4PDE_0811/data/fem_sr_analytic_paired/train
+      root: /u/tawal/ASR4PDE_0813/data/fem_sr_analytic_paired/train
   wrapper:
     name: sr-implicit-paired
     args:
@@ -14,7 +14,7 @@ val_dataset:
   dataset:
     name: fem-paired-npy
     args:
-      root: /u/tawal/ASR4PDE_0811/data/fem_sr_analytic_paired/val
+      root: /u/tawal/ASR4PDE_0813/data/fem_sr_analytic_paired/val
   wrapper:
     name: sr-implicit-paired
     args:
@@ -56,7 +56,7 @@ reduce_lr_on_plateau:
   mode: min
   factor: 0.5
   patience: 40
-  threshold: 0.0001
+  threshold: 5.0e-06
   min_lr: 1.0e-07
   cooldown: 5
   verbose: true

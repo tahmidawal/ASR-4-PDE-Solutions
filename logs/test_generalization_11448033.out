@@ -1,6 +1,0 @@
-Starting generalization test...
-Testing current model on diverse mathematical functions
-Activating conda environment: liif_env
-Verifying environment...
-PyTorch CUDA available: True
-Generalization test completed!

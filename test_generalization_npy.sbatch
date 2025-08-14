@@ -45,7 +45,7 @@ export CUDA_VISIBLE_DEVICES=0
 
 # Run generalization test (output will be in results/{timestamp}/)
 python test_generalization_npy.py \
-    --model /u/tawal/ASR4PDE_0811/save/edsr_inr_fem_paired_option_B_2500/epoch-best.pth \
+    --model /u/tawal/ASR4PDE_0813/save/edsr_inr_fem_paired_option_B_2500/epoch-best.pth \
     --scale_factors 2 4 6 8 \
     --output_dir results/slurm_${SLURM_JOB_ID}
 

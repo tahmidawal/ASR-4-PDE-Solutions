@@ -2098,10 +2098,12 @@ def test_fem_paired_val_dataset(model, val_root, output_base_dir=None, max_sampl
                 continue
             avg_bic_mse = float(np.mean([r['bicubic_mse'] for r in r_s]))
             avg_mod_mse = float(np.mean([r['model_mse'] for r in r_s]))
+            avg_bic_l1 = float(np.mean([r['bicubic_l1'] for r in r_s]))
+            avg_mod_l1 = float(np.mean([r['model_l1'] for r in r_s]))
             avg_bic_psnr = float(np.mean([r['bicubic_psnr'] for r in r_s]))
             avg_mod_psnr = float(np.mean([r['model_psnr'] for r in r_s]))
             avg_imp = float(np.mean([r['improvement_psnr'] for r in r_s]))
-            f.write(f"Scale {s}x: MSE bicubic={avg_bic_mse:.6e}, model={avg_mod_mse:.6e}, PSNR bicubic={avg_bic_psnr:.3f} dB, model={avg_mod_psnr:.3f} dB, ΔPSNR={avg_imp:+.3f} dB\n")
+            f.write(f"Scale {s}x: MSE bicubic={avg_bic_mse:.6e}, model={avg_mod_mse:.6e}; L1 bicubic={avg_bic_l1:.6f}, model={avg_mod_l1:.6f}; PSNR bicubic={avg_bic_psnr:.3f} dB, model={avg_mod_psnr:.3f} dB, ΔPSNR={avg_imp:+.3f} dB\n")
         f.write("\nFirst 10 samples:\n")
         for r in results[:10]:
             f.write(f"id={r['id']} s={r['scale']}x | PSNR bicubic={r['bicubic_psnr']:.2f} dB, model={r['model_psnr']:.2f} dB, Δ={r['improvement_psnr']:+.2f} dB\n")
@@ -2316,7 +2318,7 @@ def test_generated_paired_examples(model, scales=[2, 4, 6, 8], hr_size=384, num_
                 rr = [r for r in results if r['class'] == cname and r['scale'] == s]
                 if not rr:
                     continue
-                f.write(f"  Scale {s}x: MSE bicubic={np.mean([x['bicubic_mse'] for x in rr]):.6e}, model={np.mean([x['model_mse'] for x in rr]):.6e}, ΔPSNR={np.mean([x['improvement_psnr'] for x in rr]):+.3f} dB\n")
+                f.write(f"  Scale {s}x: MSE bicubic={np.mean([x['bicubic_mse'] for x in rr]):.6e}, model={np.mean([x['model_mse'] for x in rr]):.6e}; L1 bicubic={np.mean([x['bicubic_l1'] for x in rr]):.6f}, model={np.mean([x['model_l1'] for x in rr]):.6f}; ΔPSNR={np.mean([x['improvement_psnr'] for x in rr]):+.3f} dB\n")
             f.write("\n")
     
     # Per-class log-log MSE vs scale
@@ -2324,6 +2326,7 @@ def test_generated_paired_examples(model, scales=[2, 4, 6, 8], hr_size=384, num_
         class_results = [r for r in results if r['class'] == cname]
         if class_results:
             create_loglog_mse_plot(class_results, cname, class_dir)
+            create_loglog_l1_plot(class_results, cname, class_dir)
     
     print(f"Saved synthetic generation outputs to {out_dir}")
     return results
@@ -2485,6 +2488,7 @@ def test_random_analytical5_generated_examples(model, scales=[2, 4, 6, 8], hr_si
         class_results = [r for r in results if r['class'] == cname]
         if class_results:
             create_loglog_mse_plot(class_results, cname, class_dir)
+            create_loglog_l1_plot(class_results, cname, class_dir)
 
     print(f"Saved Analytical5-like generation outputs to {out_dir}")
     return results
@@ -2533,7 +2537,7 @@ def create_loglog_l1_vs_resolution(results_class, class_name, output_dir):
     plt.close()
 
 
-def save_multiscale_visualization(class_name, func_name, f_sources, solutions_analytical, solutions_fem, upscaled_model, upscaled_bicubic, mses, save_path):
+def save_multiscale_visualization(class_name, func_name, f_sources, solutions_analytical, solutions_fem, upscaled_model, upscaled_bicubic, mses, save_path, l1s=None):
     """Create a per-sample multiscale visualization with colorbars.
     f_sources: dict scale-> 2D numpy analytical source f at that scale
     solutions_analytical: dict scale-> 2D numpy analytical u at that scale
@@ -2564,9 +2568,12 @@ def save_multiscale_visualization(class_name, func_name, f_sources, solutions_an
         # Row 2: FEM u
         im = axes[2, col].imshow(solutions_fem[s], cmap='viridis', vmin=vmin, vmax=vmax)
         fem_mse = mses.get(('fem', s), None)
-        title = f'FEM u';
+        fem_l1 = None if l1s is None else l1s.get(('fem', s), None)
+        title = f'FEM u'
         if fem_mse is not None:
             title += f'  MSE={fem_mse:.3e}'
+        if fem_l1 is not None:
+            title += f'  L1={fem_l1:.3e}'
         axes[2, col].set_title(title)
         axes[2, col].axis('off')
         plt.colorbar(im, ax=axes[2, col], fraction=0.046)
@@ -2574,7 +2581,13 @@ def save_multiscale_visualization(class_name, func_name, f_sources, solutions_an
         if s > 1 and s in upscaled_model:
             im = axes[3, col].imshow(upscaled_model[s], cmap='viridis', vmin=vmin, vmax=vmax)
             mse = mses.get(('model', s), None)
-            axes[3, col].set_title(f'EDSR + INR (x{s})  MSE={mse:.3e}' if mse is not None else f'EDSR + INR (x{s})')
+            l1 = None if l1s is None else l1s.get(('model', s), None)
+            title = f'EDSR + INR (x{s})'
+            if mse is not None:
+                title += f'  MSE={mse:.3e}'
+            if l1 is not None:
+                title += f'  L1={l1:.3e}'
+            axes[3, col].set_title(title)
             axes[3, col].axis('off')
             plt.colorbar(im, ax=axes[3, col], fraction=0.046)
         else:
@@ -2583,7 +2596,13 @@ def save_multiscale_visualization(class_name, func_name, f_sources, solutions_an
         if s > 1 and s in upscaled_bicubic:
             im = axes[4, col].imshow(upscaled_bicubic[s], cmap='viridis', vmin=vmin, vmax=vmax)
             mse = mses.get(('bicubic', s), None)
-            axes[4, col].set_title(f'Bicubic (x{s})  MSE={mse:.3e}' if mse is not None else f'Bicubic (x{s})')
+            l1 = None if l1s is None else l1s.get(('bicubic', s), None)
+            title = f'Bicubic (x{s})'
+            if mse is not None:
+                title += f'  MSE={mse:.3e}'
+            if l1 is not None:
+                title += f'  L1={l1:.3e}'
+            axes[4, col].set_title(title)
             axes[4, col].axis('off')
             plt.colorbar(im, ax=axes[4, col], fraction=0.046)
         else:
@@ -2727,18 +2746,23 @@ def evaluate_multiscale_fem_sr(model, base_lr=48, scales=[1,2,4,6,8], num_per_cl
                     upscaled_bic[s] = bicubic.squeeze().cpu().numpy()
             # Save per-sample visualization
             mses = {}
+            l1s = {}
             for r in all_results[-len(scales):]:
                 s = r['scale']
                 mses[('model', s)] = r['model_mse']
                 mses[('bicubic', s)] = r['bicubic_mse']
                 mses[('fem', s)] = r['fem_mse']
+                l1s[('model', s)] = r['model_l1']
+                l1s[('bicubic', s)] = r['bicubic_l1']
+                l1s[('fem', s)] = r['fem_l1']
             save_multiscale_visualization(
                 class_name, f'{class_key}_ex{ex}',
                 {s: f_sources[s] for s in scales},
                 {s: analytical_u[s] for s in scales},
                 {s: fem_u[s] for s in scales},
                 upscaled_model, upscaled_bic, mses,
-                os.path.join(vis_dir, f'{class_key}_ex{ex}.png')
+                os.path.join(vis_dir, f'{class_key}_ex{ex}.png'),
+                l1s=l1s
             )
     # Per-class plots
     for cname in pretty_map.values():
@@ -2748,6 +2772,7 @@ def evaluate_multiscale_fem_sr(model, base_lr=48, scales=[1,2,4,6,8], num_per_cl
             # Per-class plots (MSE vs scale, with and without FEM; plus vs-resolution)
             dest = os.path.join(class_dir, cname.lower().replace(' ', '_'))
             create_loglog_mse_vs_scale(class_results, cname, dest)
+            create_loglog_l1_vs_scale(class_results, cname, dest)
             create_loglog_mse_vs_scale_with_fem(class_results, cname, dest)
             create_loglog_mse_vs_resolution(class_results, dest)
             create_loglog_l1_vs_resolution(class_results, cname, dest)
@@ -2763,7 +2788,7 @@ def evaluate_multiscale_fem_sr(model, base_lr=48, scales=[1,2,4,6,8], num_per_cl
             f.write(f'\n{cname}:\n')
             for s in sorted(set([r['scale'] for r in cr])):
                 rr = [r for r in cr if r['scale'] == s]
-                f.write(f"  s={s}x N={base_lr*s}: MSE bilinear={np.mean([x['lr_mse'] for x in rr]):.3e}, bicubic={np.mean([x['bicubic_mse'] for x in rr]):.3e}, FEM={np.mean([x['fem_mse'] for x in rr]):.3e}, model={np.mean([x['model_mse'] for x in rr]):.3e}\n")
+                f.write(f"  s={s}x N={base_lr*s}: MSE bilinear={np.mean([x['lr_mse'] for x in rr]):.3e}, bicubic={np.mean([x['bicubic_mse'] for x in rr]):.3e}, FEM={np.mean([x['fem_mse'] for x in rr]):.3e}, model={np.mean([x['model_mse'] for x in rr]):.3e}; L1 bilinear={np.mean([x['lr_l1'] for x in rr]):.3e}, bicubic={np.mean([x['bicubic_l1'] for x in rr]):.3e}, FEM={np.mean([x['fem_l1'] for x in rr]):.3e}, model={np.mean([x['model_l1'] for x in rr]):.3e}\n")
     print(f"Saved FEM multiscale plan outputs to {out_dir}")
     return all_results
 
@@ -2882,6 +2907,80 @@ def create_combined_mse_vs_scale_plots(all_results, output_path, include_fem=Tru
     plt.suptitle(title, fontsize=16)
     plt.tight_layout()
     plt.savefig(output_path, dpi=150, bbox_inches='tight')
+    plt.close()
+
+
+def create_loglog_l1_plot(results_class, class_name, output_dir):
+    """Create log-log plot of L1 vs scale factor for Bilinear, Bicubic, and EDSR + INR."""
+    fig, ax = plt.subplots(1, 1, figsize=(8, 6))
+
+    # Organize data
+    scales = sorted(list(set(r['scale'] for r in results_class)))
+
+    in_dist_results = [r for r in results_class if r.get('distribution', 'in') == 'in']
+    results = in_dist_results if in_dist_results else results_class
+
+    lr_l1 = []
+    bicubic_l1 = []
+    model_l1 = []
+    for s in scales:
+        scale_results = [r for r in results if r.get('scale') == s]
+        if scale_results:
+            lr_l1.append(np.mean([r.get('lr_l1', np.nan) for r in scale_results]))
+            bicubic_l1.append(np.mean([r.get('bicubic_l1', np.nan) for r in scale_results]))
+            model_l1.append(np.mean([r.get('model_l1', np.nan) for r in scale_results]))
+
+    if lr_l1 and len(lr_l1) == len(scales):
+        ax.loglog(scales, lr_l1, 'o:', label='Bilinear', markersize=8, color='gray', alpha=0.4)
+    if bicubic_l1 and len(bicubic_l1) == len(scales):
+        ax.loglog(scales, bicubic_l1, 's--', label='Bicubic', markersize=8, color='tab:blue', alpha=0.7)
+    if model_l1 and len(model_l1) == len(scales):
+        ax.loglog(scales, model_l1, 'o-', label='EDSR + INR', markersize=8, color='tab:orange')
+
+    ax.set_xlabel('Scale Factor')
+    ax.set_ylabel('L1 Loss')
+    ax.set_title(f'{class_name}: L1 vs Scale (Log-Log)')
+    ax.grid(True, which="both", alpha=0.3)
+    ax.legend()
+
+    os.makedirs(output_dir, exist_ok=True)
+    plt.tight_layout()
+    out_path = os.path.join(output_dir, f"{class_name.lower().replace(' ', '_')}_loglog_l1.png")
+    plt.savefig(out_path, dpi=150, bbox_inches='tight')
+    plt.close()
+
+
+def create_loglog_l1_vs_scale(results_class, class_name, output_dir):
+    """Create log-log plot of L1 vs scale (2,4,6,8) for Bilinear (from base FEM), Bicubic, and EDSR + INR."""
+    fig, ax = plt.subplots(1, 1, figsize=(8, 6))
+    scales = sorted({int(r['scale']) for r in results_class if r.get('scale', 0) and int(r['scale']) > 1})
+    if not scales:
+        plt.close(); return
+
+    bilinear = []
+    bicubic = []
+    model = []
+    for s in scales:
+        rs = [r for r in results_class if int(r.get('scale', 0)) == s]
+        if not rs:
+            continue
+        bilinear.append(float(np.mean([r.get('lr_l1', np.nan) for r in rs])))
+        bicubic.append(float(np.mean([r.get('bicubic_l1', np.nan) for r in rs])))
+        model.append(float(np.mean([r.get('model_l1', np.nan) for r in rs])))
+
+    ax.loglog(scales, bilinear, 'o:', label='Bilinear (from 1x FEM)', markersize=8, alpha=0.4)
+    ax.loglog(scales, bicubic, 's--', label='Bicubic (from 1x FEM)', markersize=8, alpha=0.7)
+    ax.loglog(scales, model, 'o-', label='EDSR + INR (from 1x FEM)', markersize=8)
+    ax.set_xlabel('Scale Factor')
+    ax.set_ylabel('L1 Loss')
+    ax.set_title(f'{class_name}: Log-Log L1 vs Scale')
+    ax.grid(True, which='both', ls='-', alpha=0.2)
+    ax.legend()
+
+    os.makedirs(output_dir, exist_ok=True)
+    plt.tight_layout()
+    out_path = os.path.join(output_dir, f"{class_name.lower().replace(' ', '_')}_loglog_l1_vs_scale.png")
+    plt.savefig(out_path, dpi=150, bbox_inches='tight')
     plt.close()
 
 

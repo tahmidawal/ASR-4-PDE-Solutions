@@ -249,7 +249,7 @@ def plot_metrics(metrics_history, save_path):
     ax.text(0.1, 0.9, summary_text, transform=ax.transAxes, fontsize=10, 
             verticalalignment='top', fontfamily='monospace')
     
-    plt.suptitle('Training Progress - Generalized Thera Model', fontsize=16)
+    plt.suptitle('Training Progress - EDSR + INR', fontsize=16)
     plt.tight_layout()
     plt.savefig(os.path.join(save_path, 'training_metrics.png'), dpi=150, bbox_inches='tight')
     plt.close()
