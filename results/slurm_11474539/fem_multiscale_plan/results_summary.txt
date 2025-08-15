@@ -1,0 +1,36 @@
+FEM Multiscale SR Plan Results
+
+Single Sine:
+  s=1x N=48: MSE bilinear=8.837e-05, bicubic=8.837e-05, FEM=9.290e-05, model=9.290e-05; L1 bilinear=6.466e-03, bicubic=6.466e-03, FEM=6.608e-03, model=6.608e-03
+  s=2x N=96: MSE bilinear=2.201e-03, bicubic=2.610e-03, FEM=5.567e-06, model=7.300e-05; L1 bilinear=3.570e-02, bicubic=3.898e-02, FEM=1.635e-03, model=6.180e-03
+  s=4x N=192: MSE bilinear=4.646e-03, bicubic=5.237e-03, FEM=3.400e-07, model=6.074e-05; L1 bilinear=5.265e-02, bicubic=5.571e-02, FEM=4.073e-04, model=4.947e-03
+  s=6x N=288: MSE bilinear=5.697e-03, bicubic=6.346e-03, FEM=6.690e-08, model=5.278e-05; L1 bilinear=5.848e-02, bicubic=6.145e-02, FEM=1.809e-04, model=4.360e-03
+  s=8x N=384: MSE bilinear=6.246e-03, bicubic=6.943e-03, FEM=2.111e-08, model=5.036e-05; L1 bilinear=6.132e-02, bicubic=6.435e-02, FEM=1.017e-04, model=4.214e-03
+
+Sine Pairs:
+  s=1x N=48: MSE bilinear=5.767e-05, bicubic=5.767e-05, FEM=5.974e-05, model=5.974e-05; L1 bilinear=5.609e-03, bicubic=5.609e-03, FEM=5.696e-03, model=5.696e-03
+  s=2x N=96: MSE bilinear=1.315e-03, bicubic=1.597e-03, FEM=3.595e-06, model=5.576e-05; L1 bilinear=2.726e-02, bicubic=3.026e-02, FEM=1.414e-03, model=4.984e-03
+  s=4x N=192: MSE bilinear=2.900e-03, bicubic=3.223e-03, FEM=2.212e-07, model=7.420e-05; L1 bilinear=4.099e-02, bicubic=4.322e-02, FEM=3.527e-04, model=5.296e-03
+  s=6x N=288: MSE bilinear=3.567e-03, bicubic=3.915e-03, FEM=4.350e-08, model=6.835e-05; L1 bilinear=4.559e-02, bicubic=4.770e-02, FEM=1.567e-04, model=4.740e-03
+  s=8x N=384: MSE bilinear=3.925e-03, bicubic=4.288e-03, FEM=1.374e-08, model=6.570e-05; L1 bilinear=4.787e-02, bicubic=4.995e-02, FEM=8.813e-05, model=4.471e-03
+
+Sine Superposition:
+  s=1x N=48: MSE bilinear=2.368e-05, bicubic=2.368e-05, FEM=2.397e-05, model=2.397e-05; L1 bilinear=3.280e-03, bicubic=3.280e-03, FEM=3.295e-03, model=3.295e-03
+  s=2x N=96: MSE bilinear=6.056e-04, bicubic=7.941e-04, FEM=1.416e-06, model=4.316e-05; L1 bilinear=1.780e-02, bicubic=2.043e-02, FEM=8.139e-04, model=4.341e-03
+  s=4x N=192: MSE bilinear=1.329e-03, bicubic=1.546e-03, FEM=8.673e-08, model=3.510e-05; L1 bilinear=2.657e-02, bicubic=2.868e-02, FEM=2.027e-04, model=3.828e-03
+  s=6x N=288: MSE bilinear=1.635e-03, bicubic=1.866e-03, FEM=1.705e-08, model=3.528e-05; L1 bilinear=2.953e-02, bicubic=3.155e-02, FEM=9.004e-05, model=3.824e-03
+  s=8x N=384: MSE bilinear=1.798e-03, bicubic=2.038e-03, FEM=5.380e-09, model=3.655e-05; L1 bilinear=3.100e-02, bicubic=3.299e-02, FEM=5.063e-05, model=3.910e-03
+
+Sine GRF:
+  s=1x N=48: MSE bilinear=3.799e-06, bicubic=3.799e-06, FEM=3.823e-06, model=3.823e-06; L1 bilinear=1.457e-03, bicubic=1.457e-03, FEM=1.462e-03, model=1.462e-03
+  s=2x N=96: MSE bilinear=2.551e-04, bicubic=2.903e-04, FEM=2.271e-07, model=5.341e-06; L1 bilinear=1.166e-02, bicubic=1.245e-02, FEM=3.614e-04, model=1.825e-03
+  s=4x N=192: MSE bilinear=5.735e-04, bicubic=6.093e-04, FEM=1.394e-08, model=4.915e-06; L1 bilinear=1.764e-02, bicubic=1.816e-02, FEM=9.010e-05, model=1.763e-03
+  s=6x N=288: MSE bilinear=7.045e-04, bicubic=7.427e-04, FEM=2.741e-09, model=4.485e-06; L1 bilinear=1.958e-02, bicubic=2.007e-02, FEM=4.002e-05, model=1.704e-03
+  s=8x N=384: MSE bilinear=7.753e-04, bicubic=8.149e-04, FEM=8.653e-10, model=4.360e-06; L1 bilinear=2.056e-02, bicubic=2.104e-02, FEM=2.251e-05, model=1.677e-03
+
+Fourier GRF:
+  s=1x N=48: MSE bilinear=1.423e-06, bicubic=1.423e-06, FEM=1.433e-06, model=1.433e-06; L1 bilinear=8.953e-04, bicubic=8.953e-04, FEM=8.984e-04, model=8.984e-04
+  s=2x N=96: MSE bilinear=1.917e-04, bicubic=2.149e-04, FEM=8.658e-08, model=4.073e-06; L1 bilinear=1.005e-02, bicubic=1.065e-02, FEM=2.237e-04, model=1.553e-03
+  s=4x N=192: MSE bilinear=4.232e-04, bicubic=4.462e-04, FEM=5.338e-09, model=2.908e-06; L1 bilinear=1.508e-02, bicubic=1.547e-02, FEM=5.587e-05, model=1.335e-03
+  s=6x N=288: MSE bilinear=5.214e-04, bicubic=5.459e-04, FEM=1.050e-09, model=2.453e-06; L1 bilinear=1.677e-02, bicubic=1.713e-02, FEM=2.483e-05, model=1.228e-03
+  s=8x N=384: MSE bilinear=5.739e-04, bicubic=5.992e-04, FEM=3.317e-10, model=2.322e-06; L1 bilinear=1.761e-02, bicubic=1.796e-02, FEM=1.396e-05, model=1.187e-03

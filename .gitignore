@@ -43,7 +43,7 @@ data/
 # *.csv
 # *.json
 # *.hdf5
-*.npy
+# *.npy
 # *.npz
 
 # # Log files

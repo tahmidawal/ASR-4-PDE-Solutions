@@ -446,11 +446,14 @@ def calculate_metrics_extended(pred, gt):
     mse = F.mse_loss(pred, gt).item()
     mae = torch.mean(torch.abs(pred - gt)).item()
     
-    # Calculate PSNR
+    # Calculate PSNR with dynamic peak based on GT range
     if mse == 0:
         psnr = float('inf')
     else:
-        psnr = 20 * np.log10(1.0 / np.sqrt(mse))
+        gt_min = gt.min().item()
+        gt_max = gt.max().item()
+        peak = 2.0 if (gt_min < -0.5 or gt_max > 1.0) else 1.0
+        psnr = 20 * np.log10(peak / np.sqrt(mse))
     
     return l1_loss, mse, mae, psnr
 
@@ -2582,7 +2585,7 @@ def save_multiscale_visualization(class_name, func_name, f_sources, solutions_an
             im = axes[3, col].imshow(upscaled_model[s], cmap='viridis', vmin=vmin, vmax=vmax)
             mse = mses.get(('model', s), None)
             l1 = None if l1s is None else l1s.get(('model', s), None)
-            title = f'EDSR + INR (x{s})'
+            title = f'EDSNR({s})'
             if mse is not None:
                 title += f'  MSE={mse:.3e}'
             if l1 is not None:
@@ -2774,7 +2777,7 @@ def evaluate_multiscale_fem_sr(model, base_lr=48, scales=[1,2,4,6,8], num_per_cl
             create_loglog_mse_vs_scale(class_results, cname, dest)
             create_loglog_l1_vs_scale(class_results, cname, dest)
             create_loglog_mse_vs_scale_with_fem(class_results, cname, dest)
-            create_loglog_mse_vs_resolution(class_results, dest)
+            create_loglog_mse_vs_resolution(class_results, cname, dest)
             create_loglog_l1_vs_resolution(class_results, cname, dest)
     # Combined plots across classes
     create_combined_mse_vs_scale_plots(all_results, os.path.join(out_dir, 'combined_mse_vs_scale_with_fem.png'), include_fem=True)

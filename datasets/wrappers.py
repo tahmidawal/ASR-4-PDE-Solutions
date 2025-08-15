@@ -81,7 +81,8 @@ class SRImplicitPaired(Dataset):
             'inp': crop_lr,
             'coord': hr_coord,
             'cell': cell,
-            'gt': hr_rgb
+            'gt': hr_rgb,
+            'scale': torch.tensor(s, dtype=torch.float32)
         }
 
 

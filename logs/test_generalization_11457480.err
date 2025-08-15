@@ -1,8 +1,0 @@
-Traceback (most recent call last):
-  File "/u/tawal/ASR4PDE_0813/test_generalization_npy.py", line 2923, in <module>
-    else:
-  File "/u/tawal/ASR4PDE_0813/test_generalization_npy.py", line 2918, in main
-    
-  File "/u/tawal/ASR4PDE_0813/test_generalization_npy.py", line 2754, in evaluate_multiscale_fem_sr
-    l1s[('bicubic', s)] = r['bicubic_l1']
-TypeError: create_loglog_mse_vs_resolution() missing 1 required positional argument: 'output_dir'

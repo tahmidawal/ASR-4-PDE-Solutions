@@ -1,0 +1,12 @@
+Starting generalization test...
+Testing current model on diverse mathematical functions
+Activating conda environment: liif_env
+Verifying environment...
+PyTorch CUDA available: True
+Loading model...
+
+================================================================================
+FEM MULTISCALE SR EVALUATION (base 48, scales 1,2,4,6,8)
+================================================================================
+Saved FEM multiscale plan outputs to results/slurm_11474539/fem_multiscale_plan
+Generalization test completed!

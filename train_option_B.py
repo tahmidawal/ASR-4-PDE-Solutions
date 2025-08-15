@@ -145,13 +145,15 @@ def eval_with_loss(loader, model, data_norm=None, eval_type=None, eval_bsize=Non
             
             # Denormalize for PSNR calculation
             pred = pred * gt_div + gt_sub
-            pred.clamp_(0, 1)
-            
-            # Calculate PSNR
-            # PSNR = -10 * log10(MSE) where MSE = mean((pred - gt)^2)
-            diff = pred - batch['gt']
-            mse = diff.pow(2).mean()
-            psnr = -10 * torch.log10(mse)
+
+            # Determine dynamic range peak based on gt range
+            gt_min = batch['gt'].amin()
+            gt_max = batch['gt'].amax()
+            peak = torch.tensor(2.0, device=pred.device) if (gt_min < -0.5 or gt_max > 1.0) else torch.tensor(1.0, device=pred.device)
+
+            # Calculate PSNR: 20*log10(peak) - 10*log10(MSE)
+            mse = torch.mean((pred - batch['gt']) ** 2)
+            psnr = 20 * torch.log10(peak) - 10 * torch.log10(mse)
             val_psnr.add(psnr.item(), inp.shape[0])
 
     return val_psnr.item(), val_loss.item()

@@ -1,0 +1,1149 @@
+Starting generalized Thera training with adaptive learning rate...
+
+Training configuration:
+- Model: LIIF with Thera neural heat fields
+- Adaptive learning rate based on validation loss
+- ReduceLROnPlateau scheduler (factor=0.5, patience=20)
+- Early stopping (patience: 100 epochs)
+
+Dataset composition:
+- 20% Single sine functions (k=1-8)
+- 20% Non-diagonal sine pairs
+- 20% Sine superpositions (2-4 components)
+- 20% Step functions created from sine superpositions
+- 20% GRFs created from sine superpositions
+
+Training parameters:
+- Scale range: 1x to 8x
+- Input size: 48x48
+- Training samples: 2500 unique patterns
+- Validation samples: 500 unique patterns
+- Batch size: 16
+- Initial learning rate: 1e-4
+- Min learning rate: 1e-7
+
+Activating conda environment: liif_env
+Verifying environment...
+PyTorch version: 1.12.1+cu116
+CUDA available: True
+CUDA device: NVIDIA A100-SXM4-40GB
+
+Starting training...
+config loaded.
+train dataset: size=2500
+  inp: shape=(1, 48, 48)
+  coord: shape=(2304, 2)
+  cell: shape=(2304, 2)
+  gt: shape=(2304, 1)
+  scale: shape=()
+val dataset: size=500
+  inp: shape=(1, 48, 48)
+  coord: shape=(2304, 2)
+  cell: shape=(2304, 2)
+  gt: shape=(2304, 1)
+  scale: shape=()
+model: #params=1.5M
+epoch 1/2500, train: loss=0.0576, val: loss=0.0431, psnr=29.6579, (best), 13.3s 13.3s/9.2h
+epoch 2/2500, train: loss=0.0338, val: loss=0.0364, psnr=30.6354, (best), 8.9s 23.5s/8.2h
+epoch 3/2500, train: loss=0.0311, val: loss=0.0344, psnr=31.2711, (best), 9.0s 33.6s/7.8h
+epoch 4/2500, train: loss=0.0290, val: loss=0.0282, psnr=32.4861, (best), 9.0s 43.7s/7.6h
+epoch 5/2500, train: loss=0.0278, val: loss=0.0264, psnr=33.2750, (best), 9.0s 53.8s/7.5h
+epoch 6/2500, train: loss=0.0253, val: loss=0.0250, psnr=33.7236, (best), 9.0s 1.1m/7.4h
+epoch 7/2500, train: loss=0.0229, val: loss=0.0224, psnr=34.9610, (best), 8.9s 1.2m/7.4h
+epoch 8/2500, train: loss=0.0220, val: loss=0.0212, psnr=35.6508, (best), 8.9s 1.4m/7.3h
+epoch 9/2500, train: loss=0.0198, val: loss=0.0206, psnr=35.6025, 8.9s 1.6m/7.3h
+epoch 10/2500, train: loss=0.0192, val: loss=0.0192, psnr=36.4192, (best), 9.0s 1.7m/7.2h
+epoch 11/2500, train: loss=0.0186, val: loss=0.0182, psnr=36.8102, (best), 8.9s 1.9m/7.2h
+epoch 12/2500, train: loss=0.0176, val: loss=0.0183, psnr=36.6993, 8.9s 2.1m/7.2h
+epoch 13/2500, train: loss=0.0180, val: loss=0.0204, psnr=36.2295, 8.9s 2.2m/7.2h
+epoch 14/2500, train: loss=0.0174, val: loss=0.0178, psnr=37.3732, (best), 9.0s 2.4m/7.2h
+epoch 15/2500, train: loss=0.0170, val: loss=0.0164, psnr=37.8965, (best), 9.0s 2.6m/7.2h
+epoch 16/2500, train: loss=0.0163, val: loss=0.0173, psnr=37.6907, 9.2s 2.7m/7.2h
+epoch 17/2500, train: loss=0.0165, val: loss=0.0158, psnr=38.0125, (best), 9.0s 2.9m/7.2h
+epoch 18/2500, train: loss=0.0157, val: loss=0.0165, psnr=37.9544, 8.9s 3.1m/7.1h
+epoch 19/2500, train: loss=0.0150, val: loss=0.0154, psnr=38.4614, (best), 9.0s 3.3m/7.1h
+epoch 20/2500, train: loss=0.0151, val: loss=0.0150, psnr=38.7710, (best), 8.9s 3.4m/7.1h
+epoch 21/2500, train: loss=0.0156, val: loss=0.0160, psnr=38.4952, 8.9s 3.6m/7.1h
+epoch 22/2500, train: loss=0.0150, val: loss=0.0153, psnr=38.8367, (best), 9.0s 3.8m/7.1h
+epoch 23/2500, train: loss=0.0146, val: loss=0.0152, psnr=39.1215, (best), 8.9s 3.9m/7.1h
+epoch 24/2500, train: loss=0.0148, val: loss=0.0144, psnr=39.0254, 8.9s 4.1m/7.1h
+epoch 25/2500, train: loss=0.0142, val: loss=0.0147, psnr=39.3028, (best), 9.0s 4.3m/7.1h
+epoch 26/2500, train: loss=0.0140, val: loss=0.0137, psnr=39.6670, (best), 9.0s 4.4m/7.1h
+epoch 27/2500, train: loss=0.0139, val: loss=0.0153, psnr=38.6047, 8.9s 4.6m/7.1h
+epoch 28/2500, train: loss=0.0141, val: loss=0.0140, psnr=39.5346, 8.9s 4.8m/7.1h
+epoch 29/2500, train: loss=0.0140, val: loss=0.0136, psnr=39.9226, (best), 9.0s 4.9m/7.1h
+epoch 30/2500, train: loss=0.0140, val: loss=0.0136, psnr=39.8271, 8.9s 5.1m/7.1h
+epoch 31/2500, train: loss=0.0147, val: loss=0.0142, psnr=39.6124, 8.9s 5.3m/7.1h
+epoch 32/2500, train: loss=0.0133, val: loss=0.0140, psnr=39.4436, 9.0s 5.4m/7.1h
+epoch 33/2500, train: loss=0.0137, val: loss=0.0134, psnr=40.0226, (best), 9.0s 5.6m/7.1h
+epoch 34/2500, train: loss=0.0134, val: loss=0.0157, psnr=38.6897, 8.9s 5.8m/7.1h
+epoch 35/2500, train: loss=0.0134, val: loss=0.0146, psnr=39.6347, 8.9s 5.9m/7.1h
+epoch 36/2500, train: loss=0.0133, val: loss=0.0141, psnr=39.4970, 8.9s 6.1m/7.1h
+epoch 37/2500, train: loss=0.0133, val: loss=0.0126, psnr=40.4380, (best), 9.0s 6.3m/7.1h
+epoch 38/2500, train: loss=0.0130, val: loss=0.0128, psnr=40.2216, 8.9s 6.5m/7.1h
+epoch 39/2500, train: loss=0.0130, val: loss=0.0145, psnr=39.7343, 8.9s 6.6m/7.1h
+epoch 40/2500, train: loss=0.0128, val: loss=0.0137, psnr=39.9117, 8.9s 6.8m/7.1h
+epoch 41/2500, train: loss=0.0131, val: loss=0.0127, psnr=40.1431, 8.9s 7.0m/7.1h
+epoch 42/2500, train: loss=0.0134, val: loss=0.0138, psnr=39.8694, 8.9s 7.1m/7.1h
+epoch 43/2500, train: loss=0.0131, val: loss=0.0133, psnr=39.9549, 8.9s 7.3m/7.1h
+epoch 44/2500, train: loss=0.0135, val: loss=0.0131, psnr=40.3389, 8.9s 7.5m/7.1h
+epoch 45/2500, train: loss=0.0128, val: loss=0.0137, psnr=40.0522, 8.9s 7.6m/7.1h
+epoch 46/2500, train: loss=0.0126, val: loss=0.0142, psnr=39.6415, 8.9s 7.8m/7.1h
+epoch 47/2500, train: loss=0.0129, val: loss=0.0125, psnr=40.5389, (best), 9.0s 8.0m/7.1h
+epoch 48/2500, train: loss=0.0127, val: loss=0.0140, psnr=39.7905, 9.0s 8.1m/7.1h
+epoch 49/2500, train: loss=0.0134, val: loss=0.0127, psnr=40.3714, 8.9s 8.3m/7.1h
+epoch 50/2500, train: loss=0.0129, val: loss=0.0129, psnr=40.2757, 8.9s 8.5m/7.1h
+epoch 51/2500, train: loss=0.0130, val: loss=0.0127, psnr=40.5375, 8.9s 8.6m/7.1h
+epoch 52/2500, train: loss=0.0125, val: loss=0.0118, psnr=41.0757, (best), 9.0s 8.8m/7.1h
+epoch 53/2500, train: loss=0.0133, val: loss=0.0151, psnr=39.5058, 8.9s 9.0m/7.1h
+epoch 54/2500, train: loss=0.0127, val: loss=0.0127, psnr=40.1658, 8.9s 9.1m/7.1h
+epoch 55/2500, train: loss=0.0124, val: loss=0.0120, psnr=40.5797, 9.0s 9.3m/7.1h
+epoch 56/2500, train: loss=0.0126, val: loss=0.0129, psnr=40.4564, 8.9s 9.5m/7.1h
+epoch 57/2500, train: loss=0.0124, val: loss=0.0124, psnr=40.5656, 8.9s 9.6m/7.1h
+epoch 58/2500, train: loss=0.0123, val: loss=0.0121, psnr=40.7029, 8.9s 9.8m/7.0h
+epoch 59/2500, train: loss=0.0126, val: loss=0.0118, psnr=40.7477, 8.9s 10.0m/7.0h
+epoch 60/2500, train: loss=0.0126, val: loss=0.0121, psnr=40.5479, 8.9s 10.1m/7.0h
+epoch 61/2500, train: loss=0.0123, val: loss=0.0122, psnr=40.6011, 8.9s 10.3m/7.0h
+epoch 62/2500, train: loss=0.0124, val: loss=0.0125, psnr=40.2680, 8.9s 10.5m/7.0h
+epoch 63/2500, train: loss=0.0125, val: loss=0.0120, psnr=40.7954, 9.0s 10.7m/7.0h
+epoch 64/2500, train: loss=0.0121, val: loss=0.0138, psnr=40.0674, 8.9s 10.8m/7.0h
+epoch 65/2500, train: loss=0.0123, val: loss=0.0125, psnr=40.7737, 8.9s 11.0m/7.0h
+epoch 66/2500, train: loss=0.0123, val: loss=0.0125, psnr=40.6015, 8.9s 11.2m/7.0h
+epoch 67/2500, train: loss=0.0122, val: loss=0.0126, psnr=40.6129, 8.9s 11.3m/7.0h
+epoch 68/2500, train: loss=0.0123, val: loss=0.0124, psnr=40.6923, 8.9s 11.5m/7.0h
+epoch 69/2500, train: loss=0.0123, val: loss=0.0117, psnr=41.1395, (best), 9.2s 11.7m/7.0h
+epoch 70/2500, train: loss=0.0122, val: loss=0.0124, psnr=40.5973, 8.9s 11.8m/7.0h
+epoch 71/2500, train: loss=0.0122, val: loss=0.0118, psnr=40.9266, 9.0s 12.0m/7.0h
+epoch 72/2500, train: loss=0.0121, val: loss=0.0119, psnr=40.9873, 8.9s 12.2m/7.0h
+epoch 73/2500, train: loss=0.0125, val: loss=0.0121, psnr=41.1650, (best), 9.0s 12.3m/7.0h
+epoch 74/2500, train: loss=0.0122, val: loss=0.0121, psnr=41.0003, 8.9s 12.5m/7.0h
+epoch 75/2500, train: loss=0.0123, val: loss=0.0118, psnr=40.9816, 9.2s 12.7m/7.0h
+epoch 76/2500, train: loss=0.0119, val: loss=0.0119, psnr=40.8792, 8.9s 12.8m/7.0h
+epoch 77/2500, train: loss=0.0120, val: loss=0.0123, psnr=40.8239, 9.0s 13.0m/7.0h
+epoch 78/2500, train: loss=0.0123, val: loss=0.0139, psnr=39.9818, 9.0s 13.2m/7.0h
+epoch 79/2500, train: loss=0.0118, val: loss=0.0121, psnr=40.8523, 9.0s 13.4m/7.0h
+epoch 80/2500, train: loss=0.0119, val: loss=0.0123, psnr=40.8519, 8.9s 13.5m/7.0h
+epoch 81/2500, train: loss=0.0121, val: loss=0.0120, psnr=40.7813, 8.9s 13.7m/7.0h
+epoch 82/2500, train: loss=0.0121, val: loss=0.0133, psnr=40.3826, 8.9s 13.9m/7.0h
+epoch 83/2500, train: loss=0.0122, val: loss=0.0132, psnr=40.2546, 9.0s 14.0m/7.0h
+epoch 84/2500, train: loss=0.0122, val: loss=0.0118, psnr=41.0723, 8.9s 14.2m/7.0h
+epoch 85/2500, train: loss=0.0120, val: loss=0.0119, psnr=41.0333, 8.9s 14.4m/7.0h
+epoch 86/2500, train: loss=0.0120, val: loss=0.0115, psnr=40.8608, 8.9s 14.5m/7.0h
+epoch 87/2500, train: loss=0.0124, val: loss=0.0115, psnr=41.1267, 8.9s 14.7m/7.0h
+epoch 88/2500, train: loss=0.0117, val: loss=0.0129, psnr=40.5483, 8.9s 14.9m/7.0h
+epoch 89/2500, train: loss=0.0120, val: loss=0.0129, psnr=40.5776, 8.9s 15.0m/7.0h
+epoch 90/2500, train: loss=0.0120, val: loss=0.0126, psnr=40.5509, 8.9s 15.2m/7.0h
+epoch 91/2500, train: loss=0.0120, val: loss=0.0118, psnr=41.1161, 9.2s 15.4m/7.0h
+epoch 92/2500, train: loss=0.0118, val: loss=0.0120, psnr=40.8686, 8.9s 15.5m/7.0h
+epoch 93/2500, train: loss=0.0125, val: loss=0.0122, psnr=40.8093, 8.9s 15.7m/7.0h
+epoch 94/2500, train: loss=0.0119, val: loss=0.0126, psnr=40.4598, 8.9s 15.9m/7.0h
+epoch 95/2500, train: loss=0.0117, val: loss=0.0110, psnr=41.3068, (best), 9.0s 16.0m/7.0h
+epoch 96/2500, train: loss=0.0120, val: loss=0.0118, psnr=41.0188, 8.9s 16.2m/7.0h
+epoch 97/2500, train: loss=0.0120, val: loss=0.0134, psnr=40.4370, 8.9s 16.4m/7.0h
+epoch 98/2500, train: loss=0.0119, val: loss=0.0110, psnr=41.5050, (best), 9.0s 16.6m/7.0h
+epoch 99/2500, train: loss=0.0119, val: loss=0.0119, psnr=40.7737, 8.9s 16.7m/7.0h
+epoch 100/2500, train: loss=0.0122, val: loss=0.0116, psnr=41.0691, 8.9s 16.9m/7.0h
+epoch 101/2500, train: loss=0.0118, val: loss=0.0131, psnr=40.3372, 9.0s 17.1m/7.0h
+epoch 102/2500, train: loss=0.0123, val: loss=0.0131, psnr=40.2047, 8.9s 17.2m/7.0h
+epoch 103/2500, train: loss=0.0118, val: loss=0.0120, psnr=41.0345, 9.0s 17.4m/7.0h
+epoch 104/2500, train: loss=0.0117, val: loss=0.0120, psnr=40.9195, 8.9s 17.6m/7.0h
+epoch 105/2500, train: loss=0.0118, val: loss=0.0119, psnr=40.7765, 8.9s 17.7m/7.0h
+epoch 106/2500, train: loss=0.0120, val: loss=0.0128, psnr=40.7214, 9.0s 17.9m/7.0h
+epoch 107/2500, train: loss=0.0119, val: loss=0.0114, psnr=41.1817, 8.9s 18.1m/7.0h
+epoch 108/2500, train: loss=0.0117, val: loss=0.0132, psnr=40.5356, 8.9s 18.2m/7.0h
+epoch 109/2500, train: loss=0.0122, val: loss=0.0120, psnr=40.9519, 8.9s 18.4m/7.0h
+epoch 110/2500, train: loss=0.0117, val: loss=0.0123, psnr=41.0531, 8.9s 18.6m/7.0h
+epoch 111/2500, train: loss=0.0117, val: loss=0.0123, psnr=40.7833, 9.0s 18.7m/7.0h
+epoch 112/2500, train: loss=0.0116, val: loss=0.0121, psnr=40.7366, 9.0s 18.9m/7.0h
+epoch 113/2500, train: loss=0.0120, val: loss=0.0123, psnr=40.6607, 8.9s 19.1m/7.0h
+epoch 114/2500, train: loss=0.0116, val: loss=0.0112, psnr=41.0811, 8.9s 19.3m/7.0h
+epoch 115/2500, train: loss=0.0115, val: loss=0.0115, psnr=41.0884, 9.0s 19.4m/7.0h
+epoch 116/2500, train: loss=0.0116, val: loss=0.0118, psnr=41.0178, 9.0s 19.6m/7.0h
+epoch 117/2500, train: loss=0.0115, val: loss=0.0113, psnr=41.1937, 9.0s 19.8m/7.0h
+epoch 118/2500, train: loss=0.0118, val: loss=0.0114, psnr=41.0382, 8.9s 19.9m/7.0h
+epoch 119/2500, train: loss=0.0117, val: loss=0.0114, psnr=41.1099, 9.0s 20.1m/7.0h
+epoch 120/2500, train: loss=0.0117, val: loss=0.0136, psnr=40.2414, 8.9s 20.3m/7.0h
+epoch 121/2500, train: loss=0.0116, val: loss=0.0112, psnr=41.1843, 8.9s 20.4m/7.0h
+epoch 122/2500, train: loss=0.0117, val: loss=0.0113, psnr=41.2092, 9.0s 20.6m/7.0h
+epoch 123/2500, train: loss=0.0115, val: loss=0.0118, psnr=41.0061, 8.9s 20.8m/7.0h
+epoch 124/2500, train: loss=0.0114, val: loss=0.0108, psnr=41.6921, (best), 9.0s 20.9m/7.0h
+epoch 125/2500, train: loss=0.0119, val: loss=0.0118, psnr=41.1489, 8.9s 21.1m/7.0h
+epoch 126/2500, train: loss=0.0115, val: loss=0.0111, psnr=41.3903, 9.0s 21.3m/7.0h
+epoch 127/2500, train: loss=0.0116, val: loss=0.0116, psnr=41.1189, 8.9s 21.5m/7.0h
+epoch 128/2500, train: loss=0.0117, val: loss=0.0120, psnr=41.0694, 8.9s 21.6m/7.0h
+epoch 129/2500, train: loss=0.0115, val: loss=0.0114, psnr=41.1914, 8.9s 21.8m/7.0h
+epoch 130/2500, train: loss=0.0116, val: loss=0.0112, psnr=41.5421, 8.9s 22.0m/7.0h
+epoch 131/2500, train: loss=0.0114, val: loss=0.0116, psnr=41.0261, 8.9s 22.1m/7.0h
+epoch 132/2500, train: loss=0.0116, val: loss=0.0117, psnr=40.9719, 8.9s 22.3m/7.0h
+epoch 133/2500, train: loss=0.0118, val: loss=0.0117, psnr=41.1590, 9.0s 22.5m/7.0h
+epoch 134/2500, train: loss=0.0116, val: loss=0.0113, psnr=41.5815, 9.0s 22.6m/7.0h
+epoch 135/2500, train: loss=0.0115, val: loss=0.0110, psnr=41.5012, 8.9s 22.8m/7.0h
+epoch 136/2500, train: loss=0.0115, val: loss=0.0113, psnr=41.5834, 8.9s 23.0m/7.0h
+epoch 137/2500, train: loss=0.0114, val: loss=0.0117, psnr=41.1646, 8.9s 23.1m/7.0h
+epoch 138/2500, train: loss=0.0116, val: loss=0.0121, psnr=40.8530, 9.0s 23.3m/7.0h
+epoch 139/2500, train: loss=0.0115, val: loss=0.0110, psnr=41.3980, 9.0s 23.5m/7.0h
+epoch 140/2500, train: loss=0.0114, val: loss=0.0107, psnr=41.7641, (best), 9.0s 23.7m/7.0h
+epoch 141/2500, train: loss=0.0115, val: loss=0.0114, psnr=41.0194, 8.9s 23.8m/7.0h
+epoch 142/2500, train: loss=0.0116, val: loss=0.0111, psnr=41.3986, 8.9s 24.0m/7.0h
+epoch 143/2500, train: loss=0.0116, val: loss=0.0110, psnr=41.3306, 8.9s 24.2m/7.0h
+epoch 144/2500, train: loss=0.0111, val: loss=0.0107, psnr=41.7177, 9.0s 24.3m/7.0h
+epoch 145/2500, train: loss=0.0114, val: loss=0.0115, psnr=41.0589, 9.0s 24.5m/7.0h
+epoch 146/2500, train: loss=0.0114, val: loss=0.0113, psnr=41.3639, 8.9s 24.7m/7.0h
+epoch 147/2500, train: loss=0.0114, val: loss=0.0117, psnr=41.1098, 8.9s 24.8m/7.0h
+epoch 148/2500, train: loss=0.0117, val: loss=0.0118, psnr=40.9683, 9.0s 25.0m/7.0h
+epoch 149/2500, train: loss=0.0112, val: loss=0.0115, psnr=41.0637, 8.9s 25.2m/7.0h
+epoch 150/2500, train: loss=0.0111, val: loss=0.0111, psnr=41.6941, 8.9s 25.3m/7.0h
+epoch 151/2500, train: loss=0.0112, val: loss=0.0114, psnr=41.5667, 8.9s 25.5m/7.0h
+epoch 152/2500, train: loss=0.0114, val: loss=0.0124, psnr=40.8341, 8.9s 25.7m/7.0h
+epoch 153/2500, train: loss=0.0119, val: loss=0.0121, psnr=40.9876, 8.9s 25.9m/7.0h
+epoch 154/2500, train: loss=0.0114, val: loss=0.0111, psnr=41.2480, 8.9s 26.0m/7.0h
+epoch 155/2500, train: loss=0.0115, val: loss=0.0106, psnr=41.6633, 8.9s 26.2m/7.0h
+epoch 156/2500, train: loss=0.0116, val: loss=0.0113, psnr=41.2994, 8.9s 26.4m/7.0h
+epoch 157/2500, train: loss=0.0116, val: loss=0.0117, psnr=41.1995, 8.9s 26.5m/7.0h
+epoch 158/2500, train: loss=0.0113, val: loss=0.0108, psnr=41.6216, 8.9s 26.7m/7.0h
+epoch 159/2500, train: loss=0.0112, val: loss=0.0123, psnr=40.9201, 8.9s 26.9m/7.0h
+epoch 160/2500, train: loss=0.0113, val: loss=0.0119, psnr=40.9641, 8.9s 27.0m/7.0h
+epoch 161/2500, train: loss=0.0112, val: loss=0.0112, psnr=41.4678, 8.9s 27.2m/7.0h
+epoch 162/2500, train: loss=0.0112, val: loss=0.0118, psnr=41.0381, 8.9s 27.4m/7.0h
+epoch 163/2500, train: loss=0.0111, val: loss=0.0122, psnr=40.8268, 8.9s 27.6m/7.0h
+epoch 164/2500, train: loss=0.0112, val: loss=0.0112, psnr=41.3291, 8.9s 27.7m/7.0h
+epoch 165/2500, train: loss=0.0112, val: loss=0.0110, psnr=41.3978, 8.9s 27.9m/7.0h
+epoch 166/2500, train: loss=0.0119, val: loss=0.0109, psnr=41.5227, 9.0s 28.1m/7.0h
+epoch 167/2500, train: loss=0.0110, val: loss=0.0120, psnr=41.0366, 8.9s 28.2m/7.0h
+epoch 168/2500, train: loss=0.0109, val: loss=0.0110, psnr=41.2873, 8.9s 28.4m/7.0h
+epoch 169/2500, train: loss=0.0111, val: loss=0.0109, psnr=41.5438, 8.9s 28.6m/7.0h
+epoch 170/2500, train: loss=0.0110, val: loss=0.0114, psnr=41.2042, 8.9s 28.7m/7.0h
+epoch 171/2500, train: loss=0.0114, val: loss=0.0105, psnr=41.7489, 8.9s 28.9m/7.0h
+epoch 172/2500, train: loss=0.0111, val: loss=0.0113, psnr=41.3836, 8.9s 29.1m/7.0h
+epoch 173/2500, train: loss=0.0111, val: loss=0.0119, psnr=41.0632, 8.9s 29.2m/7.0h
+epoch 174/2500, train: loss=0.0111, val: loss=0.0114, psnr=41.1761, 9.0s 29.4m/7.0h
+epoch 175/2500, train: loss=0.0113, val: loss=0.0107, psnr=41.7280, 8.9s 29.6m/7.0h
+epoch 176/2500, train: loss=0.0112, val: loss=0.0104, psnr=41.6906, 8.9s 29.8m/7.0h
+epoch 177/2500, train: loss=0.0113, val: loss=0.0119, psnr=40.6572, 8.9s 29.9m/7.0h
+epoch 178/2500, train: loss=0.0112, val: loss=0.0111, psnr=41.4278, 8.9s 30.1m/7.0h
+epoch 179/2500, train: loss=0.0112, val: loss=0.0111, psnr=41.2842, 9.0s 30.3m/7.0h
+epoch 180/2500, train: loss=0.0111, val: loss=0.0121, psnr=40.8220, 8.9s 30.4m/7.0h
+epoch 181/2500, train: loss=0.0110, val: loss=0.0111, psnr=41.3059, 8.9s 30.6m/7.0h
+epoch 182/2500, train: loss=0.0110, val: loss=0.0114, psnr=41.5660, 8.9s 30.8m/7.0h
+epoch 183/2500, train: loss=0.0110, val: loss=0.0115, psnr=41.2377, 8.9s 30.9m/7.0h
+epoch 184/2500, train: loss=0.0109, val: loss=0.0105, psnr=41.7585, 8.9s 31.1m/7.0h
+epoch 185/2500, train: loss=0.0110, val: loss=0.0110, psnr=41.3884, 8.9s 31.3m/7.0h
+epoch 186/2500, train: loss=0.0109, val: loss=0.0106, psnr=41.7891, (best), 9.0s 31.4m/7.0h
+epoch 187/2500, train: loss=0.0111, val: loss=0.0117, psnr=41.1054, 8.9s 31.6m/7.0h
+epoch 188/2500, train: loss=0.0109, val: loss=0.0106, psnr=41.8975, (best), 9.0s 31.8m/7.0h
+epoch 189/2500, train: loss=0.0109, val: loss=0.0111, psnr=41.5760, 8.9s 32.0m/7.0h
+epoch 190/2500, train: loss=0.0109, val: loss=0.0118, psnr=41.1569, 9.0s 32.1m/7.0h
+epoch 191/2500, train: loss=0.0107, val: loss=0.0107, psnr=41.3835, 8.9s 32.3m/7.0h
+epoch 192/2500, train: loss=0.0108, val: loss=0.0108, psnr=41.5043, 9.0s 32.5m/7.0h
+epoch 193/2500, train: loss=0.0110, val: loss=0.0113, psnr=41.6217, 8.9s 32.6m/7.0h
+epoch 194/2500, train: loss=0.0110, val: loss=0.0117, psnr=41.1704, 8.9s 32.8m/7.0h
+epoch 195/2500, train: loss=0.0109, val: loss=0.0107, psnr=41.6783, 8.9s 33.0m/7.0h
+epoch 196/2500, train: loss=0.0110, val: loss=0.0106, psnr=41.4194, 9.0s 33.1m/7.0h
+epoch 197/2500, train: loss=0.0107, val: loss=0.0106, psnr=41.6183, 8.9s 33.3m/7.0h
+epoch 198/2500, train: loss=0.0109, val: loss=0.0110, psnr=41.3985, 8.9s 33.5m/7.0h
+epoch 199/2500, train: loss=0.0108, val: loss=0.0101, psnr=42.2508, (best), 9.0s 33.7m/7.0h
+epoch 200/2500, train: loss=0.0106, val: loss=0.0116, psnr=41.1655, 8.9s 33.8m/7.0h
+epoch 201/2500, train: loss=0.0106, val: loss=0.0109, psnr=41.7296, 9.0s 34.0m/7.0h
+epoch 202/2500, train: loss=0.0105, val: loss=0.0106, psnr=41.5183, 8.9s 34.2m/7.0h
+epoch 203/2500, train: loss=0.0105, val: loss=0.0105, psnr=41.6255, 8.9s 34.3m/7.0h
+epoch 204/2500, train: loss=0.0105, val: loss=0.0113, psnr=41.4562, 8.9s 34.5m/7.0h
+epoch 205/2500, train: loss=0.0108, val: loss=0.0102, psnr=42.0290, 8.9s 34.7m/7.0h
+epoch 206/2500, train: loss=0.0104, val: loss=0.0106, psnr=41.8009, 8.9s 34.8m/7.0h
+epoch 207/2500, train: loss=0.0107, val: loss=0.0109, psnr=41.3857, 8.9s 35.0m/7.0h
+epoch 208/2500, train: loss=0.0107, val: loss=0.0111, psnr=41.3636, 8.9s 35.2m/7.0h
+epoch 209/2500, train: loss=0.0107, val: loss=0.0108, psnr=41.5889, 8.9s 35.3m/7.0h
+epoch 210/2500, train: loss=0.0103, val: loss=0.0103, psnr=41.9287, 8.9s 35.5m/7.0h
+epoch 211/2500, train: loss=0.0105, val: loss=0.0108, psnr=41.5770, 9.0s 35.7m/7.0h
+epoch 212/2500, train: loss=0.0106, val: loss=0.0105, psnr=42.0847, 9.0s 35.9m/7.0h
+epoch 213/2500, train: loss=0.0105, val: loss=0.0102, psnr=42.0065, 8.9s 36.0m/7.0h
+epoch 214/2500, train: loss=0.0106, val: loss=0.0105, psnr=42.0237, 9.2s 36.2m/7.0h
+epoch 215/2500, train: loss=0.0105, val: loss=0.0105, psnr=41.8294, 8.9s 36.4m/7.0h
+epoch 216/2500, train: loss=0.0110, val: loss=0.0107, psnr=41.8282, 9.0s 36.5m/7.0h
+epoch 217/2500, train: loss=0.0105, val: loss=0.0101, psnr=42.2239, 8.9s 36.7m/7.0h
+epoch 218/2500, train: loss=0.0108, val: loss=0.0105, psnr=41.5589, 8.9s 36.9m/7.0h
+epoch 219/2500, train: loss=0.0108, val: loss=0.0110, psnr=41.4597, 9.1s 37.0m/7.0h
+epoch 220/2500, train: loss=0.0105, val: loss=0.0112, psnr=41.5361, 8.9s 37.2m/7.0h
+epoch 221/2500, train: loss=0.0104, val: loss=0.0102, psnr=42.0183, 8.9s 37.4m/7.0h
+epoch 222/2500, train: loss=0.0106, val: loss=0.0103, psnr=41.9721, 8.9s 37.5m/7.0h
+epoch 223/2500, train: loss=0.0105, val: loss=0.0105, psnr=41.7905, 8.9s 37.7m/7.0h
+epoch 224/2500, train: loss=0.0104, val: loss=0.0100, psnr=42.0778, 8.9s 37.9m/7.0h
+epoch 225/2500, train: loss=0.0102, val: loss=0.0104, psnr=41.9547, 9.0s 38.0m/7.0h
+epoch 226/2500, train: loss=0.0102, val: loss=0.0106, psnr=41.8396, 8.9s 38.2m/7.0h
+epoch 227/2500, train: loss=0.0105, val: loss=0.0101, psnr=42.0154, 8.9s 38.4m/7.0h
+epoch 228/2500, train: loss=0.0104, val: loss=0.0104, psnr=41.6922, 8.9s 38.6m/7.0h
+epoch 229/2500, train: loss=0.0105, val: loss=0.0103, psnr=42.1454, 9.0s 38.7m/7.0h
+epoch 230/2500, train: loss=0.0103, val: loss=0.0107, psnr=41.9373, 8.9s 38.9m/7.0h
+epoch 231/2500, train: loss=0.0103, val: loss=0.0106, psnr=41.7411, 9.0s 39.1m/7.0h
+epoch 232/2500, train: loss=0.0103, val: loss=0.0103, psnr=41.9071, 8.9s 39.2m/7.0h
+epoch 233/2500, train: loss=0.0101, val: loss=0.0095, psnr=42.5450, (best), 9.0s 39.4m/7.0h
+epoch 234/2500, train: loss=0.0103, val: loss=0.0102, psnr=42.0158, 8.9s 39.6m/7.0h
+epoch 235/2500, train: loss=0.0102, val: loss=0.0105, psnr=41.4530, 8.9s 39.7m/7.0h
+epoch 236/2500, train: loss=0.0103, val: loss=0.0102, psnr=41.7509, 8.9s 39.9m/7.0h
+epoch 237/2500, train: loss=0.0102, val: loss=0.0105, psnr=42.0102, 8.9s 40.1m/7.0h
+epoch 238/2500, train: loss=0.0101, val: loss=0.0099, psnr=41.9049, 8.9s 40.2m/7.0h
+epoch 239/2500, train: loss=0.0101, val: loss=0.0101, psnr=42.2342, 9.0s 40.4m/7.0h
+epoch 240/2500, train: loss=0.0100, val: loss=0.0101, psnr=42.0685, 8.9s 40.6m/7.0h
+epoch 241/2500, train: loss=0.0100, val: loss=0.0098, psnr=42.1988, 8.9s 40.7m/7.0h
+epoch 242/2500, train: loss=0.0098, val: loss=0.0098, psnr=42.1445, 8.9s 40.9m/7.0h
+epoch 243/2500, train: loss=0.0098, val: loss=0.0101, psnr=41.7111, 8.9s 41.1m/7.0h
+epoch 244/2500, train: loss=0.0100, val: loss=0.0108, psnr=41.8466, 9.0s 41.3m/7.0h
+epoch 245/2500, train: loss=0.0098, val: loss=0.0102, psnr=42.1274, 8.9s 41.4m/7.0h
+epoch 246/2500, train: loss=0.0099, val: loss=0.0093, psnr=42.5434, 8.9s 41.6m/7.0h
+epoch 247/2500, train: loss=0.0098, val: loss=0.0102, psnr=41.8367, 8.9s 41.8m/7.0h
+epoch 248/2500, train: loss=0.0097, val: loss=0.0096, psnr=42.5647, (best), 9.0s 41.9m/7.0h
+epoch 249/2500, train: loss=0.0095, val: loss=0.0102, psnr=42.4025, 9.0s 42.1m/7.0h
+epoch 250/2500, train: loss=0.0098, val: loss=0.0101, psnr=41.9839, 8.9s 42.3m/7.0h
+epoch 251/2500, train: loss=0.0097, val: loss=0.0097, psnr=42.6177, (best), 9.0s 42.4m/7.0h
+epoch 252/2500, train: loss=0.0099, val: loss=0.0093, psnr=42.8098, (best), 9.0s 42.6m/7.0h
+epoch 253/2500, train: loss=0.0096, val: loss=0.0096, psnr=42.4916, 8.9s 42.8m/7.0h
+epoch 254/2500, train: loss=0.0097, val: loss=0.0096, psnr=42.3410, 9.2s 43.0m/7.0h
+epoch 255/2500, train: loss=0.0099, val: loss=0.0100, psnr=42.1993, 8.9s 43.1m/7.0h
+epoch 256/2500, train: loss=0.0098, val: loss=0.0094, psnr=42.6882, 8.9s 43.3m/7.0h
+epoch 257/2500, train: loss=0.0096, val: loss=0.0110, psnr=41.7356, 8.9s 43.5m/7.0h
+epoch 258/2500, train: loss=0.0097, val: loss=0.0096, psnr=42.6958, 8.9s 43.6m/7.0h
+epoch 259/2500, train: loss=0.0098, val: loss=0.0093, psnr=42.7399, 8.9s 43.8m/7.0h
+epoch 260/2500, train: loss=0.0094, val: loss=0.0100, psnr=42.3085, 8.9s 44.0m/7.0h
+epoch 261/2500, train: loss=0.0097, val: loss=0.0093, psnr=42.6772, 8.9s 44.1m/7.0h
+epoch 262/2500, train: loss=0.0096, val: loss=0.0096, psnr=42.3825, 8.9s 44.3m/7.0h
+epoch 263/2500, train: loss=0.0096, val: loss=0.0095, psnr=42.3093, 8.9s 44.5m/7.0h
+epoch 264/2500, train: loss=0.0097, val: loss=0.0106, psnr=41.9947, 8.9s 44.6m/7.0h
+epoch 265/2500, train: loss=0.0094, val: loss=0.0092, psnr=42.6204, 8.9s 44.8m/7.0h
+epoch 266/2500, train: loss=0.0093, val: loss=0.0101, psnr=42.2848, 8.9s 45.0m/7.0h
+epoch 267/2500, train: loss=0.0099, val: loss=0.0098, psnr=42.2459, 8.9s 45.1m/7.0h
+epoch 268/2500, train: loss=0.0094, val: loss=0.0097, psnr=42.5785, 8.9s 45.3m/7.0h
+epoch 269/2500, train: loss=0.0094, val: loss=0.0092, psnr=42.8794, (best), 9.0s 45.5m/7.0h
+epoch 270/2500, train: loss=0.0096, val: loss=0.0102, psnr=42.3109, 9.0s 45.7m/7.0h
+epoch 271/2500, train: loss=0.0093, val: loss=0.0097, psnr=42.5196, 8.9s 45.8m/7.0h
+epoch 272/2500, train: loss=0.0093, val: loss=0.0091, psnr=42.9338, (best), 9.0s 46.0m/7.0h
+epoch 273/2500, train: loss=0.0094, val: loss=0.0097, psnr=42.7725, 8.9s 46.2m/7.0h
+epoch 274/2500, train: loss=0.0094, val: loss=0.0089, psnr=43.0078, (best), 9.1s 46.3m/7.0h
+epoch 275/2500, train: loss=0.0090, val: loss=0.0104, psnr=42.0864, 9.0s 46.5m/7.0h
+epoch 276/2500, train: loss=0.0091, val: loss=0.0095, psnr=42.3457, 9.0s 46.7m/7.0h
+epoch 277/2500, train: loss=0.0090, val: loss=0.0094, psnr=42.8106, 9.0s 46.8m/7.0h
+epoch 278/2500, train: loss=0.0090, val: loss=0.0090, psnr=42.8278, 8.9s 47.0m/7.0h
+epoch 279/2500, train: loss=0.0092, val: loss=0.0090, psnr=43.0471, (best), 8.9s 47.2m/7.0h
+epoch 280/2500, train: loss=0.0088, val: loss=0.0097, psnr=42.5279, 8.9s 47.4m/7.0h
+epoch 281/2500, train: loss=0.0091, val: loss=0.0093, psnr=42.5363, 8.9s 47.5m/7.0h
+epoch 282/2500, train: loss=0.0090, val: loss=0.0091, psnr=42.8355, 8.9s 47.7m/7.0h
+epoch 283/2500, train: loss=0.0091, val: loss=0.0095, psnr=42.1714, 8.9s 47.9m/7.0h
+epoch 284/2500, train: loss=0.0090, val: loss=0.0093, psnr=42.6433, 9.0s 48.0m/7.0h
+epoch 285/2500, train: loss=0.0089, val: loss=0.0095, psnr=42.7826, 8.9s 48.2m/7.0h
+epoch 286/2500, train: loss=0.0089, val: loss=0.0092, psnr=43.0517, (best), 9.0s 48.4m/7.0h
+epoch 287/2500, train: loss=0.0090, val: loss=0.0092, psnr=42.9553, 8.9s 48.5m/7.0h
+epoch 288/2500, train: loss=0.0090, val: loss=0.0090, psnr=43.0809, (best), 9.0s 48.7m/7.0h
+epoch 289/2500, train: loss=0.0088, val: loss=0.0089, psnr=43.3058, (best), 9.0s 48.9m/7.0h
+epoch 290/2500, train: loss=0.0089, val: loss=0.0089, psnr=42.8392, 8.9s 49.0m/7.0h
+epoch 291/2500, train: loss=0.0087, val: loss=0.0088, psnr=43.2309, 9.0s 49.2m/7.0h
+epoch 292/2500, train: loss=0.0086, val: loss=0.0091, psnr=43.1467, 8.9s 49.4m/7.0h
+epoch 293/2500, train: loss=0.0088, val: loss=0.0086, psnr=43.4668, (best), 9.0s 49.6m/7.0h
+epoch 294/2500, train: loss=0.0086, val: loss=0.0089, psnr=43.1369, 8.9s 49.7m/7.0h
+epoch 295/2500, train: loss=0.0089, val: loss=0.0088, psnr=43.2548, 8.9s 49.9m/7.0h
+epoch 296/2500, train: loss=0.0087, val: loss=0.0085, psnr=43.4281, 9.0s 50.1m/7.0h
+epoch 297/2500, train: loss=0.0091, val: loss=0.0084, psnr=43.3852, 8.9s 50.2m/7.0h
+epoch 298/2500, train: loss=0.0086, val: loss=0.0087, psnr=43.5129, (best), 9.0s 50.4m/7.0h
+epoch 299/2500, train: loss=0.0088, val: loss=0.0102, psnr=41.9469, 8.9s 50.6m/7.0h
+epoch 300/2500, train: loss=0.0085, val: loss=0.0083, psnr=43.5536, (best), 9.0s 50.7m/7.0h
+epoch 301/2500, train: loss=0.0083, val: loss=0.0087, psnr=43.3981, 8.9s 50.9m/7.0h
+epoch 302/2500, train: loss=0.0086, val: loss=0.0085, psnr=43.6736, (best), 8.9s 51.1m/7.0h
+epoch 303/2500, train: loss=0.0086, val: loss=0.0085, psnr=43.4101, 9.0s 51.2m/7.0h
+epoch 304/2500, train: loss=0.0084, val: loss=0.0084, psnr=43.4189, 8.9s 51.4m/7.0h
+epoch 305/2500, train: loss=0.0085, val: loss=0.0084, psnr=43.6018, 9.0s 51.6m/7.0h
+epoch 306/2500, train: loss=0.0085, val: loss=0.0086, psnr=43.2326, 9.0s 51.8m/7.0h
+epoch 307/2500, train: loss=0.0083, val: loss=0.0089, psnr=43.1740, 8.9s 51.9m/7.0h
+epoch 308/2500, train: loss=0.0085, val: loss=0.0089, psnr=43.3759, 9.0s 52.1m/7.0h
+epoch 309/2500, train: loss=0.0086, val: loss=0.0091, psnr=43.2400, 9.1s 52.3m/7.0h
+epoch 310/2500, train: loss=0.0082, val: loss=0.0082, psnr=43.6706, 8.9s 52.4m/7.0h
+epoch 311/2500, train: loss=0.0083, val: loss=0.0085, psnr=43.4286, 8.9s 52.6m/7.0h
+epoch 312/2500, train: loss=0.0084, val: loss=0.0082, psnr=43.9132, (best), 9.0s 52.8m/7.0h
+epoch 313/2500, train: loss=0.0083, val: loss=0.0081, psnr=43.8558, 8.9s 52.9m/7.0h
+epoch 314/2500, train: loss=0.0084, val: loss=0.0084, psnr=43.5503, 8.9s 53.1m/7.0h
+epoch 315/2500, train: loss=0.0085, val: loss=0.0080, psnr=44.1699, (best), 9.0s 53.3m/7.0h
+epoch 316/2500, train: loss=0.0083, val: loss=0.0086, psnr=43.4009, 9.0s 53.5m/7.0h
+epoch 317/2500, train: loss=0.0083, val: loss=0.0086, psnr=43.4904, 8.9s 53.6m/7.0h
+epoch 318/2500, train: loss=0.0082, val: loss=0.0084, psnr=43.7361, 9.0s 53.8m/7.0h
+epoch 319/2500, train: loss=0.0081, val: loss=0.0085, psnr=43.2463, 9.0s 54.0m/7.0h
+epoch 320/2500, train: loss=0.0080, val: loss=0.0085, psnr=43.5450, 8.9s 54.1m/7.0h
+epoch 321/2500, train: loss=0.0082, val: loss=0.0088, psnr=43.1696, 8.9s 54.3m/7.0h
+epoch 322/2500, train: loss=0.0081, val: loss=0.0086, psnr=43.5337, 9.0s 54.5m/7.0h
+epoch 323/2500, train: loss=0.0081, val: loss=0.0081, psnr=44.0033, 8.9s 54.6m/7.0h
+epoch 324/2500, train: loss=0.0080, val: loss=0.0087, psnr=43.4920, 9.0s 54.8m/7.0h
+epoch 325/2500, train: loss=0.0078, val: loss=0.0090, psnr=43.2870, 8.9s 55.0m/7.0h
+epoch 326/2500, train: loss=0.0081, val: loss=0.0084, psnr=43.6340, 8.9s 55.2m/7.0h
+epoch 327/2500, train: loss=0.0083, val: loss=0.0083, psnr=43.6448, 9.0s 55.3m/7.0h
+epoch 328/2500, train: loss=0.0080, val: loss=0.0080, psnr=44.4075, (best), 8.9s 55.5m/7.0h
+epoch 329/2500, train: loss=0.0080, val: loss=0.0087, psnr=43.5696, 8.9s 55.7m/7.0h
+epoch 330/2500, train: loss=0.0079, val: loss=0.0086, psnr=43.2279, 8.9s 55.8m/7.0h
+epoch 331/2500, train: loss=0.0080, val: loss=0.0078, psnr=43.9428, 8.9s 56.0m/7.0h
+epoch 332/2500, train: loss=0.0078, val: loss=0.0081, psnr=43.7670, 8.9s 56.2m/7.0h
+epoch 333/2500, train: loss=0.0079, val: loss=0.0083, psnr=43.6694, 8.9s 56.3m/7.0h
+epoch 334/2500, train: loss=0.0080, val: loss=0.0080, psnr=43.8145, 8.9s 56.5m/7.0h
+epoch 335/2500, train: loss=0.0079, val: loss=0.0085, psnr=43.6258, 8.9s 56.7m/7.0h
+epoch 336/2500, train: loss=0.0077, val: loss=0.0079, psnr=44.0028, 8.9s 56.8m/7.0h
+epoch 337/2500, train: loss=0.0079, val: loss=0.0083, psnr=43.8551, 8.9s 57.0m/7.0h
+epoch 338/2500, train: loss=0.0079, val: loss=0.0087, psnr=43.5090, 8.9s 57.2m/7.0h
+epoch 339/2500, train: loss=0.0077, val: loss=0.0082, psnr=43.8381, 9.0s 57.4m/7.1h
+epoch 340/2500, train: loss=0.0079, val: loss=0.0083, psnr=43.6574, 8.9s 57.5m/7.1h
+epoch 341/2500, train: loss=0.0076, val: loss=0.0084, psnr=43.8900, 8.9s 57.7m/7.1h
+epoch 342/2500, train: loss=0.0078, val: loss=0.0080, psnr=43.8635, 8.9s 57.9m/7.1h
+epoch 343/2500, train: loss=0.0078, val: loss=0.0078, psnr=44.1994, 8.9s 58.0m/7.1h
+epoch 344/2500, train: loss=0.0077, val: loss=0.0081, psnr=43.7083, 8.9s 58.2m/7.1h
+epoch 345/2500, train: loss=0.0076, val: loss=0.0080, psnr=44.4482, (best), 8.9s 58.4m/7.1h
+epoch 346/2500, train: loss=0.0079, val: loss=0.0078, psnr=44.1909, 8.9s 58.5m/7.1h
+epoch 347/2500, train: loss=0.0077, val: loss=0.0080, psnr=44.3222, 8.9s 58.7m/7.1h
+epoch 348/2500, train: loss=0.0078, val: loss=0.0076, psnr=44.2787, 8.9s 58.9m/7.1h
+epoch 349/2500, train: loss=0.0075, val: loss=0.0075, psnr=44.1015, 8.9s 59.1m/7.1h
+epoch 350/2500, train: loss=0.0075, val: loss=0.0086, psnr=43.4086, 8.9s 59.2m/7.1h
+epoch 351/2500, train: loss=0.0075, val: loss=0.0084, psnr=43.9697, 8.9s 59.4m/7.1h
+epoch 352/2500, train: loss=0.0078, val: loss=0.0080, psnr=43.7948, 9.0s 59.6m/7.1h
+epoch 353/2500, train: loss=0.0075, val: loss=0.0082, psnr=43.7977, 9.0s 59.7m/7.1h
+epoch 354/2500, train: loss=0.0076, val: loss=0.0078, psnr=44.0556, 8.9s 59.9m/7.1h
+epoch 355/2500, train: loss=0.0075, val: loss=0.0077, psnr=44.3060, 8.9s 1.0h/7.1h
+epoch 356/2500, train: loss=0.0075, val: loss=0.0076, psnr=44.3237, 8.9s 1.0h/7.1h
+epoch 357/2500, train: loss=0.0076, val: loss=0.0076, psnr=44.4927, (best), 8.9s 1.0h/7.1h
+epoch 358/2500, train: loss=0.0075, val: loss=0.0074, psnr=44.6792, (best), 8.9s 1.0h/7.1h
+epoch 359/2500, train: loss=0.0076, val: loss=0.0087, psnr=43.6516, 9.0s 1.0h/7.1h
+epoch 360/2500, train: loss=0.0075, val: loss=0.0076, psnr=44.3993, 8.9s 1.0h/7.1h
+epoch 361/2500, train: loss=0.0075, val: loss=0.0077, psnr=44.6244, 9.0s 1.0h/7.1h
+epoch 362/2500, train: loss=0.0074, val: loss=0.0078, psnr=44.0557, 8.9s 1.0h/7.1h
+epoch 363/2500, train: loss=0.0075, val: loss=0.0085, psnr=44.0238, 8.9s 1.0h/7.1h
+epoch 364/2500, train: loss=0.0074, val: loss=0.0077, psnr=43.9623, 8.9s 1.0h/7.1h
+epoch 365/2500, train: loss=0.0072, val: loss=0.0080, psnr=44.0122, 8.9s 1.0h/7.1h
+epoch 366/2500, train: loss=0.0072, val: loss=0.0076, psnr=44.4384, 8.9s 1.0h/7.1h
+epoch 367/2500, train: loss=0.0073, val: loss=0.0086, psnr=43.5145, 8.9s 1.0h/7.1h
+epoch 368/2500, train: loss=0.0075, val: loss=0.0073, psnr=44.9320, (best), 9.0s 1.0h/7.1h
+epoch 369/2500, train: loss=0.0074, val: loss=0.0075, psnr=44.4055, 8.9s 1.0h/7.1h
+epoch 370/2500, train: loss=0.0074, val: loss=0.0078, psnr=44.1244, 8.9s 1.0h/7.1h
+epoch 371/2500, train: loss=0.0076, val: loss=0.0081, psnr=43.8049, 8.9s 1.0h/7.1h
+epoch 372/2500, train: loss=0.0071, val: loss=0.0076, psnr=44.5031, 9.0s 1.0h/7.1h
+epoch 373/2500, train: loss=0.0073, val: loss=0.0075, psnr=44.4315, 8.9s 1.1h/7.1h
+epoch 374/2500, train: loss=0.0075, val: loss=0.0074, psnr=44.4831, 9.0s 1.1h/7.1h
+epoch 375/2500, train: loss=0.0073, val: loss=0.0075, psnr=44.6598, 9.0s 1.1h/7.1h
+epoch 376/2500, train: loss=0.0077, val: loss=0.0072, psnr=44.7050, 9.0s 1.1h/7.1h
+epoch 377/2500, train: loss=0.0074, val: loss=0.0078, psnr=44.2874, 8.9s 1.1h/7.1h
+epoch 378/2500, train: loss=0.0072, val: loss=0.0080, psnr=44.3935, 8.9s 1.1h/7.1h
+epoch 379/2500, train: loss=0.0074, val: loss=0.0080, psnr=43.9216, 9.0s 1.1h/7.1h
+epoch 380/2500, train: loss=0.0073, val: loss=0.0075, psnr=44.3885, 8.9s 1.1h/7.1h
+epoch 381/2500, train: loss=0.0073, val: loss=0.0075, psnr=44.6687, 8.9s 1.1h/7.1h
+epoch 382/2500, train: loss=0.0072, val: loss=0.0076, psnr=44.1088, 9.0s 1.1h/7.1h
+epoch 383/2500, train: loss=0.0071, val: loss=0.0082, psnr=44.1103, 9.0s 1.1h/7.1h
+epoch 384/2500, train: loss=0.0071, val: loss=0.0075, psnr=44.6255, 9.0s 1.1h/7.1h
+epoch 385/2500, train: loss=0.0070, val: loss=0.0073, psnr=44.7369, 9.0s 1.1h/7.1h
+epoch 386/2500, train: loss=0.0070, val: loss=0.0068, psnr=45.1861, (best), 8.9s 1.1h/7.1h
+epoch 387/2500, train: loss=0.0071, val: loss=0.0072, psnr=45.0119, 9.0s 1.1h/7.1h
+epoch 388/2500, train: loss=0.0074, val: loss=0.0081, psnr=43.9532, 9.0s 1.1h/7.1h
+epoch 389/2500, train: loss=0.0070, val: loss=0.0080, psnr=44.1074, 9.0s 1.1h/7.1h
+epoch 390/2500, train: loss=0.0072, val: loss=0.0074, psnr=45.0565, 8.9s 1.1h/7.1h
+epoch 391/2500, train: loss=0.0069, val: loss=0.0075, psnr=44.5239, 9.0s 1.1h/7.1h
+epoch 392/2500, train: loss=0.0071, val: loss=0.0076, psnr=44.0472, 8.9s 1.1h/7.1h
+epoch 393/2500, train: loss=0.0071, val: loss=0.0072, psnr=44.6529, 8.9s 1.1h/7.1h
+epoch 394/2500, train: loss=0.0071, val: loss=0.0071, psnr=44.7852, 8.9s 1.1h/7.1h
+epoch 395/2500, train: loss=0.0071, val: loss=0.0072, psnr=44.6879, 8.9s 1.1h/7.1h
+epoch 396/2500, train: loss=0.0070, val: loss=0.0074, psnr=44.6679, 9.0s 1.1h/7.1h
+epoch 397/2500, train: loss=0.0071, val: loss=0.0073, psnr=44.9257, 8.9s 1.1h/7.1h
+epoch 398/2500, train: loss=0.0070, val: loss=0.0072, psnr=44.7301, 8.9s 1.1h/7.1h
+epoch 399/2500, train: loss=0.0071, val: loss=0.0083, psnr=43.8206, 8.9s 1.1h/7.1h
+epoch 400/2500, train: loss=0.0069, val: loss=0.0080, psnr=44.1154, 8.9s 1.1h/7.1h
+epoch 401/2500, train: loss=0.0072, val: loss=0.0076, psnr=44.6264, 8.9s 1.1h/7.1h
+epoch 402/2500, train: loss=0.0069, val: loss=0.0073, psnr=44.6610, 8.9s 1.1h/7.1h
+epoch 403/2500, train: loss=0.0069, val: loss=0.0074, psnr=44.6597, 8.9s 1.1h/7.1h
+epoch 404/2500, train: loss=0.0069, val: loss=0.0074, psnr=44.6508, 8.9s 1.1h/7.1h
+epoch 405/2500, train: loss=0.0070, val: loss=0.0072, psnr=44.9430, 8.9s 1.1h/7.1h
+epoch 406/2500, train: loss=0.0069, val: loss=0.0068, psnr=45.1855, 8.9s 1.1h/7.0h
+epoch 407/2500, train: loss=0.0069, val: loss=0.0073, psnr=44.6692, 9.0s 1.1h/7.1h
+epoch 408/2500, train: loss=0.0068, val: loss=0.0074, psnr=44.6648, 9.0s 1.2h/7.1h
+epoch 409/2500, train: loss=0.0069, val: loss=0.0068, psnr=45.1210, 9.0s 1.2h/7.1h
+epoch 410/2500, train: loss=0.0071, val: loss=0.0074, psnr=44.7869, 8.9s 1.2h/7.1h
+epoch 411/2500, train: loss=0.0069, val: loss=0.0074, psnr=44.5528, 9.0s 1.2h/7.1h
+epoch 412/2500, train: loss=0.0070, val: loss=0.0073, psnr=44.6491, 8.9s 1.2h/7.1h
+epoch 413/2500, train: loss=0.0069, val: loss=0.0075, psnr=44.4311, 8.9s 1.2h/7.0h
+epoch 414/2500, train: loss=0.0069, val: loss=0.0073, psnr=44.8455, 9.0s 1.2h/7.0h
+epoch 415/2500, train: loss=0.0069, val: loss=0.0070, psnr=45.0070, 9.0s 1.2h/7.0h
+epoch 416/2500, train: loss=0.0070, val: loss=0.0069, psnr=44.9480, 8.9s 1.2h/7.0h
+epoch 417/2500, train: loss=0.0068, val: loss=0.0069, psnr=44.9747, 8.9s 1.2h/7.0h
+epoch 418/2500, train: loss=0.0067, val: loss=0.0072, psnr=45.1551, 8.9s 1.2h/7.0h
+epoch 419/2500, train: loss=0.0069, val: loss=0.0067, psnr=45.5028, (best), 9.0s 1.2h/7.0h
+epoch 420/2500, train: loss=0.0068, val: loss=0.0071, psnr=44.6514, 9.0s 1.2h/7.0h
+epoch 421/2500, train: loss=0.0070, val: loss=0.0079, psnr=44.0853, 9.0s 1.2h/7.0h
+epoch 422/2500, train: loss=0.0068, val: loss=0.0071, psnr=44.9482, 8.9s 1.2h/7.0h
+epoch 423/2500, train: loss=0.0067, val: loss=0.0085, psnr=43.9827, 8.9s 1.2h/7.0h
+epoch 424/2500, train: loss=0.0069, val: loss=0.0069, psnr=44.9966, 8.9s 1.2h/7.0h
+epoch 425/2500, train: loss=0.0066, val: loss=0.0071, psnr=44.4726, 8.9s 1.2h/7.0h
+epoch 426/2500, train: loss=0.0067, val: loss=0.0074, psnr=44.5592, 8.9s 1.2h/7.0h
+epoch 427/2500, train: loss=0.0070, val: loss=0.0074, psnr=44.4598, 8.9s 1.2h/7.0h
+epoch 428/2500, train: loss=0.0067, val: loss=0.0069, psnr=44.9235, 8.9s 1.2h/7.0h
+epoch 429/2500, train: loss=0.0069, val: loss=0.0075, psnr=44.5260, 8.9s 1.2h/7.0h
+epoch 430/2500, train: loss=0.0068, val: loss=0.0071, psnr=44.8511, 8.9s 1.2h/7.0h
+epoch 431/2500, train: loss=0.0066, val: loss=0.0066, psnr=45.3352, 8.9s 1.2h/7.0h
+epoch 432/2500, train: loss=0.0067, val: loss=0.0073, psnr=44.8321, 8.9s 1.2h/7.0h
+epoch 433/2500, train: loss=0.0066, val: loss=0.0068, psnr=45.5638, (best), 9.0s 1.2h/7.0h
+epoch 434/2500, train: loss=0.0066, val: loss=0.0070, psnr=44.9354, 9.0s 1.2h/7.0h
+epoch 435/2500, train: loss=0.0068, val: loss=0.0068, psnr=45.4171, 8.9s 1.2h/7.0h
+epoch 436/2500, train: loss=0.0068, val: loss=0.0067, psnr=45.3526, 8.9s 1.2h/7.0h
+epoch 437/2500, train: loss=0.0068, val: loss=0.0070, psnr=45.0131, 8.9s 1.2h/7.0h
+epoch 438/2500, train: loss=0.0068, val: loss=0.0069, psnr=44.9511, 8.9s 1.2h/7.0h
+epoch 439/2500, train: loss=0.0066, val: loss=0.0070, psnr=44.8089, 8.9s 1.2h/7.0h
+epoch 440/2500, train: loss=0.0067, val: loss=0.0076, psnr=44.0837, 8.9s 1.2h/7.0h
+epoch 441/2500, train: loss=0.0072, val: loss=0.0074, psnr=44.5326, 9.0s 1.2h/7.0h
+epoch 442/2500, train: loss=0.0065, val: loss=0.0072, psnr=44.7729, 8.9s 1.2h/7.0h
+epoch 443/2500, train: loss=0.0066, val: loss=0.0073, psnr=44.6118, 8.9s 1.2h/7.0h
+epoch 444/2500, train: loss=0.0068, val: loss=0.0071, psnr=44.8274, 8.9s 1.3h/7.0h
+epoch 445/2500, train: loss=0.0067, val: loss=0.0068, psnr=45.1863, 9.0s 1.3h/7.0h
+epoch 446/2500, train: loss=0.0066, val: loss=0.0073, psnr=44.7944, 8.9s 1.3h/7.0h
+epoch 447/2500, train: loss=0.0066, val: loss=0.0067, psnr=45.6235, (best), 9.0s 1.3h/7.0h
+epoch 448/2500, train: loss=0.0068, val: loss=0.0071, psnr=44.9659, 8.9s 1.3h/7.0h
+epoch 449/2500, train: loss=0.0067, val: loss=0.0067, psnr=45.5639, 9.0s 1.3h/7.0h
+epoch 450/2500, train: loss=0.0064, val: loss=0.0069, psnr=44.9454, 8.9s 1.3h/7.0h
+epoch 451/2500, train: loss=0.0066, val: loss=0.0077, psnr=44.2713, 8.9s 1.3h/7.0h
+epoch 452/2500, train: loss=0.0066, val: loss=0.0067, psnr=45.2511, 9.2s 1.3h/7.0h
+epoch 453/2500, train: loss=0.0067, val: loss=0.0071, psnr=44.7532, 8.9s 1.3h/7.0h
+epoch 454/2500, train: loss=0.0067, val: loss=0.0071, psnr=45.2441, 8.9s 1.3h/7.0h
+epoch 455/2500, train: loss=0.0066, val: loss=0.0065, psnr=45.2654, 8.9s 1.3h/7.0h
+epoch 456/2500, train: loss=0.0064, val: loss=0.0070, psnr=45.2963, 8.9s 1.3h/7.0h
+epoch 457/2500, train: loss=0.0067, val: loss=0.0075, psnr=44.4674, 8.9s 1.3h/7.0h
+epoch 458/2500, train: loss=0.0067, val: loss=0.0071, psnr=45.1982, 8.9s 1.3h/7.0h
+epoch 459/2500, train: loss=0.0067, val: loss=0.0070, psnr=44.8749, 9.0s 1.3h/7.0h
+epoch 460/2500, train: loss=0.0066, val: loss=0.0066, psnr=45.6390, (best), 9.0s 1.3h/7.0h
+epoch 461/2500, train: loss=0.0065, val: loss=0.0067, psnr=45.5245, 9.0s 1.3h/7.0h
+epoch 462/2500, train: loss=0.0064, val: loss=0.0065, psnr=45.5250, 8.9s 1.3h/7.0h
+epoch 463/2500, train: loss=0.0064, val: loss=0.0068, psnr=45.2053, 9.0s 1.3h/7.0h
+epoch 464/2500, train: loss=0.0066, val: loss=0.0072, psnr=44.4101, 8.9s 1.3h/7.0h
+epoch 465/2500, train: loss=0.0066, val: loss=0.0069, psnr=44.6720, 8.9s 1.3h/7.0h
+epoch 466/2500, train: loss=0.0066, val: loss=0.0068, psnr=45.3406, 9.0s 1.3h/7.0h
+epoch 467/2500, train: loss=0.0065, val: loss=0.0071, psnr=44.7153, 8.9s 1.3h/7.0h
+epoch 468/2500, train: loss=0.0066, val: loss=0.0073, psnr=44.7900, 8.9s 1.3h/7.0h
+epoch 469/2500, train: loss=0.0067, val: loss=0.0066, psnr=45.3499, 9.0s 1.3h/7.0h
+epoch 470/2500, train: loss=0.0064, val: loss=0.0068, psnr=45.1247, 8.9s 1.3h/7.0h
+epoch 471/2500, train: loss=0.0063, val: loss=0.0073, psnr=45.0889, 9.0s 1.3h/7.0h
+epoch 472/2500, train: loss=0.0064, val: loss=0.0072, psnr=44.6328, 8.9s 1.3h/7.0h
+epoch 473/2500, train: loss=0.0065, val: loss=0.0068, psnr=45.0597, 8.9s 1.3h/7.0h
+epoch 474/2500, train: loss=0.0066, val: loss=0.0068, psnr=45.3362, 9.0s 1.3h/7.0h
+epoch 475/2500, train: loss=0.0064, val: loss=0.0065, psnr=45.8051, (best), 9.0s 1.3h/7.0h
+epoch 476/2500, train: loss=0.0065, val: loss=0.0077, psnr=44.5988, 8.9s 1.3h/7.0h
+epoch 477/2500, train: loss=0.0069, val: loss=0.0071, psnr=44.8599, 9.0s 1.3h/7.0h
+epoch 478/2500, train: loss=0.0065, val: loss=0.0067, psnr=45.6319, 8.9s 1.3h/7.0h
+epoch 479/2500, train: loss=0.0066, val: loss=0.0073, psnr=44.8771, 9.0s 1.3h/7.0h
+epoch 480/2500, train: loss=0.0066, val: loss=0.0068, psnr=44.9615, 8.8s 1.4h/7.0h
+epoch 481/2500, train: loss=0.0064, val: loss=0.0063, psnr=46.0958, (best), 9.0s 1.4h/7.0h
+epoch 482/2500, train: loss=0.0065, val: loss=0.0070, psnr=45.0126, 8.9s 1.4h/7.0h
+epoch 483/2500, train: loss=0.0065, val: loss=0.0069, psnr=45.0964, 8.9s 1.4h/7.0h
+epoch 484/2500, train: loss=0.0066, val: loss=0.0069, psnr=45.0996, 9.0s 1.4h/7.0h
+epoch 485/2500, train: loss=0.0064, val: loss=0.0066, psnr=45.5334, 8.9s 1.4h/7.0h
+epoch 486/2500, train: loss=0.0062, val: loss=0.0070, psnr=45.1614, 8.9s 1.4h/7.0h
+epoch 487/2500, train: loss=0.0062, val: loss=0.0074, psnr=44.8515, 9.0s 1.4h/7.0h
+epoch 488/2500, train: loss=0.0066, val: loss=0.0064, psnr=45.5090, 8.9s 1.4h/7.0h
+epoch 489/2500, train: loss=0.0064, val: loss=0.0065, psnr=45.5253, 8.9s 1.4h/7.0h
+epoch 490/2500, train: loss=0.0065, val: loss=0.0069, psnr=45.0252, 9.0s 1.4h/7.0h
+epoch 491/2500, train: loss=0.0062, val: loss=0.0065, psnr=45.5307, 9.0s 1.4h/7.0h
+epoch 492/2500, train: loss=0.0064, val: loss=0.0068, psnr=45.3582, 8.9s 1.4h/7.0h
+epoch 493/2500, train: loss=0.0065, val: loss=0.0067, psnr=45.4998, 8.9s 1.4h/7.0h
+epoch 494/2500, train: loss=0.0065, val: loss=0.0067, psnr=45.0127, 9.0s 1.4h/7.0h
+epoch 495/2500, train: loss=0.0063, val: loss=0.0072, psnr=45.2149, 8.9s 1.4h/7.0h
+epoch 496/2500, train: loss=0.0064, val: loss=0.0067, psnr=45.7248, 8.9s 1.4h/7.0h
+epoch 497/2500, train: loss=0.0064, val: loss=0.0065, psnr=45.5645, 8.9s 1.4h/7.0h
+epoch 498/2500, train: loss=0.0065, val: loss=0.0071, psnr=44.5211, 8.9s 1.4h/7.0h
+epoch 499/2500, train: loss=0.0064, val: loss=0.0069, psnr=44.9105, 9.0s 1.4h/7.0h
+epoch 500/2500, train: loss=0.0063, val: loss=0.0069, psnr=44.9727, 8.9s 1.4h/7.0h
+epoch 501/2500, train: loss=0.0065, val: loss=0.0070, psnr=45.1252, 8.9s 1.4h/7.0h
+epoch 502/2500, train: loss=0.0065, val: loss=0.0070, psnr=45.0164, 8.9s 1.4h/7.0h
+epoch 503/2500, train: loss=0.0061, val: loss=0.0066, psnr=45.6169, 8.9s 1.4h/7.0h
+epoch 504/2500, train: loss=0.0066, val: loss=0.0064, psnr=45.8311, 8.9s 1.4h/7.0h
+epoch 505/2500, train: loss=0.0063, val: loss=0.0065, psnr=45.3630, 9.0s 1.4h/7.0h
+epoch 506/2500, train: loss=0.0062, val: loss=0.0064, psnr=45.7383, 8.9s 1.4h/7.0h
+epoch 507/2500, train: loss=0.0062, val: loss=0.0067, psnr=45.2789, 9.0s 1.4h/7.0h
+epoch 508/2500, train: loss=0.0065, val: loss=0.0072, psnr=45.0996, 8.9s 1.4h/7.0h
+epoch 509/2500, train: loss=0.0064, val: loss=0.0066, psnr=45.3501, 8.9s 1.4h/7.0h
+epoch 510/2500, train: loss=0.0062, val: loss=0.0067, psnr=45.5392, 8.9s 1.4h/7.0h
+epoch 511/2500, train: loss=0.0063, val: loss=0.0070, psnr=44.9262, 9.0s 1.4h/7.0h
+epoch 512/2500, train: loss=0.0062, val: loss=0.0065, psnr=45.1762, 8.9s 1.4h/7.0h
+epoch 513/2500, train: loss=0.0063, val: loss=0.0064, psnr=45.7192, 8.9s 1.4h/7.0h
+epoch 514/2500, train: loss=0.0062, val: loss=0.0064, psnr=45.2865, 8.9s 1.4h/7.0h
+epoch 515/2500, train: loss=0.0063, val: loss=0.0069, psnr=45.2332, 9.0s 1.5h/7.0h
+epoch 516/2500, train: loss=0.0062, val: loss=0.0070, psnr=44.7399, 8.9s 1.5h/7.0h
+epoch 517/2500, train: loss=0.0063, val: loss=0.0071, psnr=44.9980, 9.0s 1.5h/7.0h
+epoch 518/2500, train: loss=0.0064, val: loss=0.0065, psnr=45.2867, 8.9s 1.5h/7.0h
+epoch 519/2500, train: loss=0.0063, val: loss=0.0065, psnr=45.4244, 8.9s 1.5h/7.0h
+epoch 520/2500, train: loss=0.0062, val: loss=0.0071, psnr=45.1435, 9.0s 1.5h/7.0h
+epoch 521/2500, train: loss=0.0061, val: loss=0.0064, psnr=45.2541, 9.0s 1.5h/7.0h
+Epoch 00522: reducing learning rate of group 0 to 5.0000e-05.
+Learning rate reduced from 1.00e-04 to 5.00e-05
+epoch 522/2500, train: loss=0.0063, val: loss=0.0066, psnr=45.4030, 9.0s 1.5h/7.0h
+epoch 523/2500, train: loss=0.0056, val: loss=0.0060, psnr=45.6870, 8.9s 1.5h/7.0h
+epoch 524/2500, train: loss=0.0057, val: loss=0.0060, psnr=45.8483, 8.9s 1.5h/7.0h
+epoch 525/2500, train: loss=0.0056, val: loss=0.0058, psnr=46.3759, (best), 9.0s 1.5h/7.0h
+epoch 526/2500, train: loss=0.0056, val: loss=0.0062, psnr=45.5325, 8.9s 1.5h/7.0h
+epoch 527/2500, train: loss=0.0056, val: loss=0.0061, psnr=45.8017, 8.9s 1.5h/7.0h
+epoch 528/2500, train: loss=0.0055, val: loss=0.0058, psnr=46.3887, (best), 8.9s 1.5h/7.0h
+epoch 529/2500, train: loss=0.0058, val: loss=0.0060, psnr=45.8244, 8.9s 1.5h/7.0h
+epoch 530/2500, train: loss=0.0056, val: loss=0.0057, psnr=46.5124, (best), 9.0s 1.5h/7.0h
+epoch 531/2500, train: loss=0.0056, val: loss=0.0060, psnr=45.7391, 8.9s 1.5h/7.0h
+epoch 532/2500, train: loss=0.0056, val: loss=0.0059, psnr=46.0972, 9.0s 1.5h/7.0h
+epoch 533/2500, train: loss=0.0057, val: loss=0.0057, psnr=46.7757, (best), 9.0s 1.5h/7.0h
+epoch 534/2500, train: loss=0.0055, val: loss=0.0057, psnr=46.2823, 9.0s 1.5h/7.0h
+epoch 535/2500, train: loss=0.0056, val: loss=0.0059, psnr=46.2104, 8.9s 1.5h/7.0h
+epoch 536/2500, train: loss=0.0056, val: loss=0.0057, psnr=46.2683, 8.9s 1.5h/7.0h
+epoch 537/2500, train: loss=0.0057, val: loss=0.0063, psnr=45.6002, 8.9s 1.5h/7.0h
+epoch 538/2500, train: loss=0.0056, val: loss=0.0059, psnr=46.1741, 8.9s 1.5h/7.0h
+epoch 539/2500, train: loss=0.0056, val: loss=0.0059, psnr=46.3727, 9.0s 1.5h/7.0h
+epoch 540/2500, train: loss=0.0054, val: loss=0.0060, psnr=45.7360, 8.9s 1.5h/7.0h
+epoch 541/2500, train: loss=0.0057, val: loss=0.0057, psnr=46.7039, 8.9s 1.5h/7.0h
+epoch 542/2500, train: loss=0.0054, val: loss=0.0059, psnr=45.6925, 8.9s 1.5h/7.0h
+epoch 543/2500, train: loss=0.0056, val: loss=0.0058, psnr=46.2848, 8.9s 1.5h/7.0h
+epoch 544/2500, train: loss=0.0055, val: loss=0.0059, psnr=46.3974, 8.9s 1.5h/7.0h
+epoch 545/2500, train: loss=0.0056, val: loss=0.0060, psnr=45.8254, 8.9s 1.5h/7.0h
+epoch 546/2500, train: loss=0.0055, val: loss=0.0059, psnr=46.1964, 9.1s 1.5h/7.0h
+epoch 547/2500, train: loss=0.0055, val: loss=0.0063, psnr=46.1266, 8.9s 1.5h/7.0h
+epoch 548/2500, train: loss=0.0056, val: loss=0.0059, psnr=46.1003, 8.8s 1.5h/7.0h
+epoch 549/2500, train: loss=0.0055, val: loss=0.0059, psnr=46.1259, 8.9s 1.5h/7.0h
+epoch 550/2500, train: loss=0.0056, val: loss=0.0063, psnr=45.6618, 8.9s 1.5h/7.0h
+epoch 551/2500, train: loss=0.0056, val: loss=0.0059, psnr=45.8062, 8.9s 1.6h/7.0h
+epoch 552/2500, train: loss=0.0056, val: loss=0.0060, psnr=46.2213, 8.9s 1.6h/7.0h
+epoch 553/2500, train: loss=0.0056, val: loss=0.0063, psnr=46.2855, 8.9s 1.6h/7.0h
+epoch 554/2500, train: loss=0.0055, val: loss=0.0060, psnr=45.7998, 8.9s 1.6h/7.0h
+epoch 555/2500, train: loss=0.0055, val: loss=0.0056, psnr=46.4523, 8.9s 1.6h/7.0h
+epoch 556/2500, train: loss=0.0055, val: loss=0.0059, psnr=46.1322, 8.9s 1.6h/7.0h
+epoch 557/2500, train: loss=0.0056, val: loss=0.0057, psnr=46.2871, 8.9s 1.6h/7.0h
+epoch 558/2500, train: loss=0.0056, val: loss=0.0054, psnr=46.6218, 8.9s 1.6h/7.0h
+epoch 559/2500, train: loss=0.0054, val: loss=0.0056, psnr=46.6851, 9.0s 1.6h/7.0h
+epoch 560/2500, train: loss=0.0055, val: loss=0.0058, psnr=45.9538, 9.0s 1.6h/7.0h
+epoch 561/2500, train: loss=0.0055, val: loss=0.0057, psnr=46.5292, 9.0s 1.6h/7.0h
+epoch 562/2500, train: loss=0.0054, val: loss=0.0061, psnr=45.5756, 9.0s 1.6h/7.0h
+epoch 563/2500, train: loss=0.0056, val: loss=0.0060, psnr=45.8434, 8.9s 1.6h/7.0h
+epoch 564/2500, train: loss=0.0054, val: loss=0.0061, psnr=45.5567, 8.9s 1.6h/7.0h
+epoch 565/2500, train: loss=0.0055, val: loss=0.0059, psnr=46.1144, 8.9s 1.6h/7.0h
+epoch 566/2500, train: loss=0.0054, val: loss=0.0058, psnr=46.2817, 8.9s 1.6h/7.0h
+epoch 567/2500, train: loss=0.0055, val: loss=0.0059, psnr=46.0226, 9.0s 1.6h/7.0h
+epoch 568/2500, train: loss=0.0055, val: loss=0.0056, psnr=46.3289, 8.9s 1.6h/7.0h
+epoch 569/2500, train: loss=0.0055, val: loss=0.0059, psnr=45.8744, 8.9s 1.6h/7.0h
+epoch 570/2500, train: loss=0.0055, val: loss=0.0059, psnr=46.1966, 8.9s 1.6h/7.0h
+epoch 571/2500, train: loss=0.0054, val: loss=0.0056, psnr=46.2438, 9.0s 1.6h/7.0h
+epoch 572/2500, train: loss=0.0055, val: loss=0.0061, psnr=45.9165, 8.9s 1.6h/7.0h
+epoch 573/2500, train: loss=0.0054, val: loss=0.0056, psnr=46.5978, 8.9s 1.6h/7.0h
+epoch 574/2500, train: loss=0.0053, val: loss=0.0057, psnr=46.3284, 8.9s 1.6h/7.0h
+epoch 575/2500, train: loss=0.0055, val: loss=0.0058, psnr=46.2459, 8.9s 1.6h/7.0h
+epoch 576/2500, train: loss=0.0055, val: loss=0.0059, psnr=46.3381, 9.0s 1.6h/7.0h
+epoch 577/2500, train: loss=0.0055, val: loss=0.0058, psnr=46.2113, 8.9s 1.6h/7.0h
+epoch 578/2500, train: loss=0.0054, val: loss=0.0057, psnr=46.4511, 9.0s 1.6h/7.0h
+epoch 579/2500, train: loss=0.0055, val: loss=0.0060, psnr=45.6993, 8.9s 1.6h/7.0h
+epoch 580/2500, train: loss=0.0054, val: loss=0.0061, psnr=45.9377, 8.9s 1.6h/7.0h
+epoch 581/2500, train: loss=0.0053, val: loss=0.0061, psnr=46.0173, 8.9s 1.6h/7.0h
+epoch 582/2500, train: loss=0.0053, val: loss=0.0058, psnr=46.2673, 8.9s 1.6h/7.0h
+epoch 583/2500, train: loss=0.0053, val: loss=0.0060, psnr=45.8710, 9.0s 1.6h/7.0h
+epoch 584/2500, train: loss=0.0054, val: loss=0.0057, psnr=45.9625, 8.9s 1.6h/7.0h
+epoch 585/2500, train: loss=0.0055, val: loss=0.0053, psnr=46.7359, 9.0s 1.6h/7.0h
+epoch 586/2500, train: loss=0.0054, val: loss=0.0058, psnr=46.0597, 8.9s 1.6h/7.0h
+epoch 587/2500, train: loss=0.0054, val: loss=0.0059, psnr=45.8644, 8.9s 1.7h/7.0h
+epoch 588/2500, train: loss=0.0056, val: loss=0.0055, psnr=46.3383, 8.9s 1.7h/7.0h
+epoch 589/2500, train: loss=0.0054, val: loss=0.0061, psnr=46.0477, 8.9s 1.7h/7.0h
+epoch 590/2500, train: loss=0.0055, val: loss=0.0058, psnr=46.4268, 9.0s 1.7h/7.0h
+epoch 591/2500, train: loss=0.0054, val: loss=0.0058, psnr=46.3883, 9.0s 1.7h/7.0h
+epoch 592/2500, train: loss=0.0053, val: loss=0.0058, psnr=46.2751, 8.9s 1.7h/7.0h
+epoch 593/2500, train: loss=0.0053, val: loss=0.0060, psnr=45.6386, 8.9s 1.7h/7.0h
+epoch 594/2500, train: loss=0.0055, val: loss=0.0056, psnr=46.4119, 9.0s 1.7h/7.0h
+epoch 595/2500, train: loss=0.0053, val: loss=0.0056, psnr=46.5919, 8.9s 1.7h/7.0h
+epoch 596/2500, train: loss=0.0055, val: loss=0.0063, psnr=45.9662, 8.9s 1.7h/7.0h
+epoch 597/2500, train: loss=0.0054, val: loss=0.0061, psnr=46.0969, 9.0s 1.7h/7.0h
+epoch 598/2500, train: loss=0.0055, val: loss=0.0058, psnr=46.2319, 8.9s 1.7h/7.0h
+epoch 599/2500, train: loss=0.0054, val: loss=0.0060, psnr=45.9715, 9.0s 1.7h/7.0h
+epoch 600/2500, train: loss=0.0053, val: loss=0.0059, psnr=46.0849, 9.0s 1.7h/7.0h
+epoch 601/2500, train: loss=0.0054, val: loss=0.0059, psnr=46.2080, 9.0s 1.7h/7.0h
+epoch 602/2500, train: loss=0.0054, val: loss=0.0059, psnr=46.2476, 8.9s 1.7h/7.0h
+epoch 603/2500, train: loss=0.0055, val: loss=0.0060, psnr=46.0134, 8.9s 1.7h/7.0h
+epoch 604/2500, train: loss=0.0054, val: loss=0.0056, psnr=46.3698, 8.9s 1.7h/7.0h
+epoch 605/2500, train: loss=0.0052, val: loss=0.0058, psnr=46.0924, 8.9s 1.7h/7.0h
+epoch 606/2500, train: loss=0.0055, val: loss=0.0061, psnr=45.8076, 8.9s 1.7h/7.0h
+epoch 607/2500, train: loss=0.0055, val: loss=0.0055, psnr=46.5829, 8.9s 1.7h/7.0h
+epoch 608/2500, train: loss=0.0052, val: loss=0.0058, psnr=46.3046, 8.9s 1.7h/7.0h
+epoch 609/2500, train: loss=0.0054, val: loss=0.0057, psnr=45.9001, 8.9s 1.7h/7.0h
+epoch 610/2500, train: loss=0.0055, val: loss=0.0060, psnr=46.0803, 9.0s 1.7h/7.0h
+epoch 611/2500, train: loss=0.0054, val: loss=0.0053, psnr=47.0394, (best), 9.0s 1.7h/7.0h
+epoch 612/2500, train: loss=0.0054, val: loss=0.0056, psnr=46.7325, 8.9s 1.7h/7.0h
+epoch 613/2500, train: loss=0.0053, val: loss=0.0058, psnr=46.1773, 9.0s 1.7h/7.0h
+epoch 614/2500, train: loss=0.0052, val: loss=0.0055, psnr=46.2675, 9.0s 1.7h/7.0h
+epoch 615/2500, train: loss=0.0053, val: loss=0.0057, psnr=46.4621, 8.9s 1.7h/7.0h
+epoch 616/2500, train: loss=0.0053, val: loss=0.0061, psnr=45.5861, 8.9s 1.7h/7.0h
+epoch 617/2500, train: loss=0.0055, val: loss=0.0057, psnr=46.4671, 9.0s 1.7h/7.0h
+epoch 618/2500, train: loss=0.0054, val: loss=0.0060, psnr=46.0641, 9.0s 1.7h/7.0h
+epoch 619/2500, train: loss=0.0053, val: loss=0.0058, psnr=46.3311, 8.9s 1.7h/7.0h
+epoch 620/2500, train: loss=0.0054, val: loss=0.0058, psnr=46.1103, 8.9s 1.7h/7.0h
+epoch 621/2500, train: loss=0.0053, val: loss=0.0059, psnr=46.2224, 9.0s 1.7h/7.0h
+epoch 622/2500, train: loss=0.0053, val: loss=0.0058, psnr=46.1269, 8.9s 1.8h/7.0h
+epoch 623/2500, train: loss=0.0053, val: loss=0.0056, psnr=46.7023, 9.0s 1.8h/7.0h
+epoch 624/2500, train: loss=0.0054, val: loss=0.0057, psnr=46.5251, 9.0s 1.8h/7.0h
+epoch 625/2500, train: loss=0.0053, val: loss=0.0057, psnr=46.2700, 8.9s 1.8h/7.0h
+epoch 626/2500, train: loss=0.0053, val: loss=0.0056, psnr=46.3647, 9.0s 1.8h/7.0h
+epoch 627/2500, train: loss=0.0053, val: loss=0.0056, psnr=46.5295, 8.9s 1.8h/7.0h
+epoch 628/2500, train: loss=0.0052, val: loss=0.0056, psnr=46.2380, 8.9s 1.8h/7.0h
+epoch 629/2500, train: loss=0.0053, val: loss=0.0054, psnr=46.6923, 8.9s 1.8h/7.0h
+epoch 630/2500, train: loss=0.0053, val: loss=0.0058, psnr=46.2418, 8.9s 1.8h/7.0h
+epoch 631/2500, train: loss=0.0054, val: loss=0.0061, psnr=45.9694, 9.0s 1.8h/7.0h
+epoch 632/2500, train: loss=0.0053, val: loss=0.0066, psnr=45.1780, 8.9s 1.8h/7.0h
+epoch 633/2500, train: loss=0.0052, val: loss=0.0054, psnr=46.7635, 9.0s 1.8h/7.0h
+epoch 634/2500, train: loss=0.0053, val: loss=0.0056, psnr=46.7536, 8.9s 1.8h/7.0h
+epoch 635/2500, train: loss=0.0054, val: loss=0.0055, psnr=46.6834, 8.9s 1.8h/7.0h
+epoch 636/2500, train: loss=0.0053, val: loss=0.0056, psnr=46.2913, 9.0s 1.8h/7.0h
+epoch 637/2500, train: loss=0.0053, val: loss=0.0058, psnr=46.6176, 8.9s 1.8h/7.0h
+epoch 638/2500, train: loss=0.0052, val: loss=0.0054, psnr=46.6586, 9.0s 1.8h/7.0h
+epoch 639/2500, train: loss=0.0054, val: loss=0.0058, psnr=46.3511, 8.9s 1.8h/7.0h
+epoch 640/2500, train: loss=0.0055, val: loss=0.0060, psnr=46.1644, 8.9s 1.8h/7.0h
+epoch 641/2500, train: loss=0.0053, val: loss=0.0055, psnr=46.4773, 9.0s 1.8h/7.0h
+epoch 642/2500, train: loss=0.0053, val: loss=0.0061, psnr=45.8837, 9.0s 1.8h/7.0h
+epoch 643/2500, train: loss=0.0052, val: loss=0.0059, psnr=46.4179, 8.9s 1.8h/7.0h
+epoch 644/2500, train: loss=0.0053, val: loss=0.0055, psnr=46.2146, 8.9s 1.8h/7.0h
+epoch 645/2500, train: loss=0.0052, val: loss=0.0054, psnr=47.0342, 8.9s 1.8h/7.0h
+epoch 646/2500, train: loss=0.0053, val: loss=0.0054, psnr=46.9706, 8.9s 1.8h/7.0h
+epoch 647/2500, train: loss=0.0053, val: loss=0.0055, psnr=46.4559, 8.9s 1.8h/7.0h
+epoch 648/2500, train: loss=0.0053, val: loss=0.0053, psnr=47.2925, (best), 9.0s 1.8h/7.0h
+epoch 649/2500, train: loss=0.0053, val: loss=0.0057, psnr=46.6024, 9.0s 1.8h/7.0h
+epoch 650/2500, train: loss=0.0052, val: loss=0.0057, psnr=46.3837, 9.0s 1.8h/7.0h
+epoch 651/2500, train: loss=0.0053, val: loss=0.0056, psnr=46.4828, 8.9s 1.8h/7.0h
+epoch 652/2500, train: loss=0.0054, val: loss=0.0056, psnr=46.4341, 9.0s 1.8h/7.0h
+epoch 653/2500, train: loss=0.0053, val: loss=0.0058, psnr=46.1083, 8.9s 1.8h/7.0h
+epoch 654/2500, train: loss=0.0054, val: loss=0.0055, psnr=46.9679, 8.9s 1.8h/7.0h
+epoch 655/2500, train: loss=0.0053, val: loss=0.0060, psnr=45.9051, 9.0s 1.8h/7.0h
+epoch 656/2500, train: loss=0.0055, val: loss=0.0058, psnr=46.3974, 9.0s 1.8h/7.0h
+epoch 657/2500, train: loss=0.0054, val: loss=0.0057, psnr=46.4569, 9.0s 1.8h/7.0h
+epoch 658/2500, train: loss=0.0053, val: loss=0.0062, psnr=45.8906, 9.0s 1.9h/7.0h
+epoch 659/2500, train: loss=0.0054, val: loss=0.0058, psnr=46.3810, 9.0s 1.9h/7.0h
+epoch 660/2500, train: loss=0.0053, val: loss=0.0059, psnr=46.2412, 9.0s 1.9h/7.0h
+epoch 661/2500, train: loss=0.0053, val: loss=0.0055, psnr=46.8291, 8.9s 1.9h/7.0h
+epoch 662/2500, train: loss=0.0054, val: loss=0.0058, psnr=45.9475, 9.0s 1.9h/7.0h
+epoch 663/2500, train: loss=0.0054, val: loss=0.0053, psnr=47.0431, 9.0s 1.9h/7.0h
+epoch 664/2500, train: loss=0.0052, val: loss=0.0054, psnr=46.8561, 9.0s 1.9h/7.0h
+epoch 665/2500, train: loss=0.0052, val: loss=0.0054, psnr=47.1204, 8.9s 1.9h/7.0h
+epoch 666/2500, train: loss=0.0053, val: loss=0.0060, psnr=45.8357, 9.0s 1.9h/7.0h
+epoch 667/2500, train: loss=0.0053, val: loss=0.0058, psnr=45.8535, 8.9s 1.9h/7.0h
+epoch 668/2500, train: loss=0.0052, val: loss=0.0056, psnr=46.3165, 8.9s 1.9h/7.0h
+epoch 669/2500, train: loss=0.0052, val: loss=0.0056, psnr=46.5501, 8.9s 1.9h/7.0h
+epoch 670/2500, train: loss=0.0053, val: loss=0.0058, psnr=46.7200, 8.9s 1.9h/7.0h
+epoch 671/2500, train: loss=0.0053, val: loss=0.0059, psnr=45.6970, 8.9s 1.9h/7.0h
+epoch 672/2500, train: loss=0.0053, val: loss=0.0057, psnr=46.3389, 8.9s 1.9h/7.0h
+epoch 673/2500, train: loss=0.0052, val: loss=0.0053, psnr=46.8049, 8.9s 1.9h/7.0h
+epoch 674/2500, train: loss=0.0052, val: loss=0.0057, psnr=46.0884, 9.0s 1.9h/7.0h
+epoch 675/2500, train: loss=0.0052, val: loss=0.0058, psnr=46.0191, 8.9s 1.9h/7.0h
+epoch 676/2500, train: loss=0.0051, val: loss=0.0064, psnr=45.2443, 9.0s 1.9h/7.0h
+epoch 677/2500, train: loss=0.0053, val: loss=0.0061, psnr=45.7065, 8.9s 1.9h/7.0h
+epoch 678/2500, train: loss=0.0053, val: loss=0.0055, psnr=46.7030, 9.0s 1.9h/7.0h
+epoch 679/2500, train: loss=0.0053, val: loss=0.0055, psnr=46.8344, 9.0s 1.9h/7.0h
+epoch 680/2500, train: loss=0.0052, val: loss=0.0063, psnr=45.6254, 8.9s 1.9h/7.0h
+epoch 681/2500, train: loss=0.0053, val: loss=0.0053, psnr=46.9894, 9.0s 1.9h/7.0h
+epoch 682/2500, train: loss=0.0051, val: loss=0.0056, psnr=46.5571, 9.0s 1.9h/7.0h
+epoch 683/2500, train: loss=0.0052, val: loss=0.0058, psnr=45.9741, 9.0s 1.9h/7.0h
+epoch 684/2500, train: loss=0.0051, val: loss=0.0058, psnr=46.2009, 8.9s 1.9h/7.0h
+epoch 685/2500, train: loss=0.0052, val: loss=0.0056, psnr=46.3535, 9.0s 1.9h/7.0h
+epoch 686/2500, train: loss=0.0052, val: loss=0.0058, psnr=45.9779, 8.9s 1.9h/7.0h
+epoch 687/2500, train: loss=0.0054, val: loss=0.0060, psnr=46.0088, 8.9s 1.9h/7.0h
+epoch 688/2500, train: loss=0.0052, val: loss=0.0054, psnr=46.7760, 8.9s 1.9h/7.0h
+epoch 689/2500, train: loss=0.0053, val: loss=0.0053, psnr=46.9559, 8.9s 1.9h/7.0h
+epoch 690/2500, train: loss=0.0052, val: loss=0.0054, psnr=46.6970, 8.9s 1.9h/7.0h
+epoch 691/2500, train: loss=0.0052, val: loss=0.0052, psnr=47.0872, 8.9s 1.9h/7.0h
+epoch 692/2500, train: loss=0.0052, val: loss=0.0056, psnr=46.3285, 9.0s 1.9h/7.0h
+epoch 693/2500, train: loss=0.0053, val: loss=0.0057, psnr=46.3705, 8.9s 2.0h/7.0h
+epoch 694/2500, train: loss=0.0052, val: loss=0.0055, psnr=46.4354, 9.0s 2.0h/7.0h
+epoch 695/2500, train: loss=0.0052, val: loss=0.0056, psnr=46.2601, 9.0s 2.0h/7.0h
+epoch 696/2500, train: loss=0.0052, val: loss=0.0055, psnr=46.2130, 9.0s 2.0h/7.0h
+epoch 697/2500, train: loss=0.0054, val: loss=0.0057, psnr=46.4346, 8.9s 2.0h/7.0h
+epoch 698/2500, train: loss=0.0052, val: loss=0.0055, psnr=46.5436, 8.9s 2.0h/7.0h
+epoch 699/2500, train: loss=0.0053, val: loss=0.0057, psnr=46.2340, 9.0s 2.0h/7.0h
+epoch 700/2500, train: loss=0.0053, val: loss=0.0056, psnr=46.3906, 8.9s 2.0h/7.0h
+epoch 701/2500, train: loss=0.0052, val: loss=0.0054, psnr=46.6572, 8.9s 2.0h/7.0h
+epoch 702/2500, train: loss=0.0052, val: loss=0.0058, psnr=45.9808, 8.9s 2.0h/7.0h
+epoch 703/2500, train: loss=0.0053, val: loss=0.0054, psnr=46.6899, 9.0s 2.0h/7.0h
+epoch 704/2500, train: loss=0.0052, val: loss=0.0056, psnr=46.6115, 9.0s 2.0h/7.0h
+epoch 705/2500, train: loss=0.0053, val: loss=0.0059, psnr=45.7607, 8.9s 2.0h/7.0h
+epoch 706/2500, train: loss=0.0053, val: loss=0.0054, psnr=46.7042, 8.9s 2.0h/7.0h
+epoch 707/2500, train: loss=0.0052, val: loss=0.0056, psnr=46.3268, 8.9s 2.0h/7.0h
+epoch 708/2500, train: loss=0.0052, val: loss=0.0061, psnr=46.2923, 8.9s 2.0h/7.0h
+epoch 709/2500, train: loss=0.0053, val: loss=0.0061, psnr=45.5983, 9.0s 2.0h/7.0h
+epoch 710/2500, train: loss=0.0052, val: loss=0.0058, psnr=46.0457, 8.9s 2.0h/7.0h
+epoch 711/2500, train: loss=0.0051, val: loss=0.0056, psnr=46.4316, 8.9s 2.0h/7.0h
+epoch 712/2500, train: loss=0.0051, val: loss=0.0056, psnr=46.3653, 9.0s 2.0h/7.0h
+epoch 713/2500, train: loss=0.0052, val: loss=0.0060, psnr=46.1478, 8.9s 2.0h/7.0h
+epoch 714/2500, train: loss=0.0052, val: loss=0.0055, psnr=46.9021, 9.0s 2.0h/7.0h
+epoch 715/2500, train: loss=0.0053, val: loss=0.0055, psnr=46.4880, 8.9s 2.0h/7.0h
+epoch 716/2500, train: loss=0.0053, val: loss=0.0057, psnr=46.3111, 8.9s 2.0h/7.0h
+epoch 717/2500, train: loss=0.0052, val: loss=0.0056, psnr=46.6394, 8.9s 2.0h/7.0h
+epoch 718/2500, train: loss=0.0051, val: loss=0.0053, psnr=46.6048, 8.9s 2.0h/7.0h
+epoch 719/2500, train: loss=0.0052, val: loss=0.0055, psnr=46.4483, 8.9s 2.0h/7.0h
+epoch 720/2500, train: loss=0.0051, val: loss=0.0054, psnr=46.5364, 8.9s 2.0h/7.0h
+epoch 721/2500, train: loss=0.0052, val: loss=0.0054, psnr=46.5683, 8.9s 2.0h/7.0h
+epoch 722/2500, train: loss=0.0051, val: loss=0.0054, psnr=46.9705, 8.9s 2.0h/7.0h
+epoch 723/2500, train: loss=0.0051, val: loss=0.0060, psnr=46.2762, 9.0s 2.0h/7.0h
+epoch 724/2500, train: loss=0.0055, val: loss=0.0057, psnr=46.3874, 8.9s 2.0h/7.0h
+epoch 725/2500, train: loss=0.0052, val: loss=0.0055, psnr=46.6346, 8.9s 2.0h/7.0h
+epoch 726/2500, train: loss=0.0052, val: loss=0.0057, psnr=46.3937, 8.9s 2.0h/7.0h
+epoch 727/2500, train: loss=0.0052, val: loss=0.0056, psnr=46.2453, 8.9s 2.0h/7.0h
+epoch 728/2500, train: loss=0.0050, val: loss=0.0058, psnr=46.1941, 8.9s 2.0h/7.0h
+epoch 729/2500, train: loss=0.0051, val: loss=0.0055, psnr=46.5500, 8.9s 2.1h/7.0h
+epoch 730/2500, train: loss=0.0053, val: loss=0.0058, psnr=45.9884, 8.9s 2.1h/7.0h
+epoch 731/2500, train: loss=0.0051, val: loss=0.0057, psnr=46.3207, 8.9s 2.1h/7.0h
+Epoch 00732: reducing learning rate of group 0 to 2.5000e-05.
+Learning rate reduced from 5.00e-05 to 2.50e-05
+epoch 732/2500, train: loss=0.0052, val: loss=0.0055, psnr=46.4186, 9.0s 2.1h/7.0h
+epoch 733/2500, train: loss=0.0049, val: loss=0.0051, psnr=47.2799, 9.0s 2.1h/7.0h
+epoch 734/2500, train: loss=0.0047, val: loss=0.0052, psnr=46.7195, 9.0s 2.1h/7.0h
+epoch 735/2500, train: loss=0.0049, val: loss=0.0050, psnr=47.1317, 8.9s 2.1h/7.0h
+epoch 736/2500, train: loss=0.0049, val: loss=0.0052, psnr=46.9732, 8.9s 2.1h/7.0h
+epoch 737/2500, train: loss=0.0049, val: loss=0.0053, psnr=46.6234, 8.9s 2.1h/7.0h
+epoch 738/2500, train: loss=0.0048, val: loss=0.0052, psnr=46.8619, 9.0s 2.1h/7.0h
+epoch 739/2500, train: loss=0.0049, val: loss=0.0050, psnr=47.5505, (best), 9.0s 2.1h/7.0h
+epoch 740/2500, train: loss=0.0048, val: loss=0.0052, psnr=46.9399, 8.8s 2.1h/7.0h
+epoch 741/2500, train: loss=0.0048, val: loss=0.0051, psnr=47.1317, 8.9s 2.1h/7.0h
+epoch 742/2500, train: loss=0.0048, val: loss=0.0055, psnr=46.4193, 8.9s 2.1h/7.0h
+epoch 743/2500, train: loss=0.0048, val: loss=0.0052, psnr=47.0652, 8.9s 2.1h/7.0h
+epoch 744/2500, train: loss=0.0049, val: loss=0.0053, psnr=46.8801, 8.9s 2.1h/7.0h
+epoch 745/2500, train: loss=0.0048, val: loss=0.0057, psnr=46.0782, 8.9s 2.1h/7.0h
+epoch 746/2500, train: loss=0.0048, val: loss=0.0053, psnr=46.6476, 8.9s 2.1h/7.0h
+epoch 747/2500, train: loss=0.0049, val: loss=0.0052, psnr=46.8106, 8.9s 2.1h/7.0h
+epoch 748/2500, train: loss=0.0049, val: loss=0.0051, psnr=46.9110, 8.9s 2.1h/7.0h
+epoch 749/2500, train: loss=0.0048, val: loss=0.0055, psnr=46.3027, 8.9s 2.1h/7.0h
+epoch 750/2500, train: loss=0.0049, val: loss=0.0055, psnr=46.4180, 8.9s 2.1h/7.0h
+epoch 751/2500, train: loss=0.0048, val: loss=0.0054, psnr=46.3976, 8.9s 2.1h/7.0h
+epoch 752/2500, train: loss=0.0048, val: loss=0.0055, psnr=46.2772, 8.9s 2.1h/7.0h
+epoch 753/2500, train: loss=0.0049, val: loss=0.0053, psnr=46.4072, 9.0s 2.1h/7.0h
+epoch 754/2500, train: loss=0.0050, val: loss=0.0049, psnr=47.5645, (best), 9.0s 2.1h/7.0h
+epoch 755/2500, train: loss=0.0048, val: loss=0.0053, psnr=46.7684, 9.0s 2.1h/7.0h
+epoch 756/2500, train: loss=0.0048, val: loss=0.0053, psnr=46.9810, 8.9s 2.1h/7.0h
+epoch 757/2500, train: loss=0.0048, val: loss=0.0050, psnr=47.1619, 8.9s 2.1h/7.0h
+epoch 758/2500, train: loss=0.0048, val: loss=0.0053, psnr=46.8540, 8.9s 2.1h/7.0h
+epoch 759/2500, train: loss=0.0048, val: loss=0.0052, psnr=46.7298, 9.0s 2.1h/7.0h
+epoch 760/2500, train: loss=0.0048, val: loss=0.0050, psnr=47.1741, 8.9s 2.1h/7.0h
+epoch 761/2500, train: loss=0.0048, val: loss=0.0051, psnr=46.7713, 9.0s 2.1h/7.0h
+epoch 762/2500, train: loss=0.0049, val: loss=0.0051, psnr=47.2052, 8.9s 2.1h/7.0h
+epoch 763/2500, train: loss=0.0049, val: loss=0.0055, psnr=46.5830, 8.9s 2.1h/7.0h
+epoch 764/2500, train: loss=0.0049, val: loss=0.0053, psnr=46.4706, 8.9s 2.2h/7.0h
+epoch 765/2500, train: loss=0.0049, val: loss=0.0051, psnr=46.9848, 9.0s 2.2h/7.0h
+epoch 766/2500, train: loss=0.0048, val: loss=0.0055, psnr=46.6193, 8.9s 2.2h/7.0h
+epoch 767/2500, train: loss=0.0049, val: loss=0.0050, psnr=47.1818, 9.0s 2.2h/7.0h
+epoch 768/2500, train: loss=0.0048, val: loss=0.0053, psnr=46.8775, 8.9s 2.2h/7.0h
+epoch 769/2500, train: loss=0.0049, val: loss=0.0049, psnr=47.6928, (best), 9.0s 2.2h/7.0h
+epoch 770/2500, train: loss=0.0049, val: loss=0.0052, psnr=46.9373, 9.0s 2.2h/7.0h
+epoch 771/2500, train: loss=0.0050, val: loss=0.0054, psnr=46.4288, 8.9s 2.2h/7.0h
+epoch 772/2500, train: loss=0.0048, val: loss=0.0053, psnr=46.8691, 8.9s 2.2h/7.0h
+epoch 773/2500, train: loss=0.0050, val: loss=0.0052, psnr=47.1689, 8.9s 2.2h/7.0h
+epoch 774/2500, train: loss=0.0048, val: loss=0.0051, psnr=47.1877, 8.9s 2.2h/7.0h
+epoch 775/2500, train: loss=0.0049, val: loss=0.0052, psnr=46.9836, 8.9s 2.2h/7.0h
+epoch 776/2500, train: loss=0.0048, val: loss=0.0055, psnr=46.1034, 8.9s 2.2h/7.0h
+epoch 777/2500, train: loss=0.0050, val: loss=0.0053, psnr=46.4173, 9.0s 2.2h/7.0h
+epoch 778/2500, train: loss=0.0050, val: loss=0.0052, psnr=46.7293, 9.0s 2.2h/7.0h
+epoch 779/2500, train: loss=0.0048, val: loss=0.0054, psnr=46.2787, 9.0s 2.2h/7.0h
+epoch 780/2500, train: loss=0.0049, val: loss=0.0052, psnr=46.8782, 9.0s 2.2h/7.0h
+epoch 781/2500, train: loss=0.0049, val: loss=0.0053, psnr=46.4436, 8.9s 2.2h/7.0h
+epoch 782/2500, train: loss=0.0047, val: loss=0.0051, psnr=47.3352, 8.9s 2.2h/7.0h
+epoch 783/2500, train: loss=0.0048, val: loss=0.0052, psnr=47.0054, 9.1s 2.2h/7.0h
+epoch 784/2500, train: loss=0.0048, val: loss=0.0055, psnr=46.2926, 8.9s 2.2h/7.0h
+epoch 785/2500, train: loss=0.0048, val: loss=0.0056, psnr=45.8408, 9.0s 2.2h/7.0h
+epoch 786/2500, train: loss=0.0048, val: loss=0.0058, psnr=45.8956, 9.2s 2.2h/7.0h
+epoch 787/2500, train: loss=0.0049, val: loss=0.0052, psnr=46.5603, 8.9s 2.2h/7.0h
+epoch 788/2500, train: loss=0.0049, val: loss=0.0054, psnr=46.0001, 9.0s 2.2h/7.0h
+epoch 789/2500, train: loss=0.0049, val: loss=0.0053, psnr=46.5403, 8.9s 2.2h/7.0h
+epoch 790/2500, train: loss=0.0047, val: loss=0.0052, psnr=46.8950, 8.9s 2.2h/7.0h
+epoch 791/2500, train: loss=0.0049, val: loss=0.0054, psnr=46.5098, 9.0s 2.2h/7.0h
+epoch 792/2500, train: loss=0.0049, val: loss=0.0052, psnr=46.4949, 8.9s 2.2h/7.0h
+epoch 793/2500, train: loss=0.0048, val: loss=0.0051, psnr=46.9307, 9.0s 2.2h/7.0h
+epoch 794/2500, train: loss=0.0048, val: loss=0.0053, psnr=47.0220, 8.9s 2.2h/7.0h
+Epoch 00795: reducing learning rate of group 0 to 1.2500e-05.
+Learning rate reduced from 2.50e-05 to 1.25e-05
+epoch 795/2500, train: loss=0.0048, val: loss=0.0053, psnr=46.8608, 9.1s 2.2h/7.0h
+epoch 796/2500, train: loss=0.0048, val: loss=0.0052, psnr=47.0078, 9.0s 2.2h/7.0h
+epoch 797/2500, train: loss=0.0047, val: loss=0.0048, psnr=47.5357, 8.9s 2.2h/7.0h
+epoch 798/2500, train: loss=0.0046, val: loss=0.0052, psnr=46.3527, 8.9s 2.2h/7.0h
+epoch 799/2500, train: loss=0.0047, val: loss=0.0053, psnr=46.2718, 8.9s 2.2h/7.0h
+epoch 800/2500, train: loss=0.0047, val: loss=0.0054, psnr=46.2942, 9.0s 2.3h/7.0h
+epoch 801/2500, train: loss=0.0048, val: loss=0.0052, psnr=46.4195, 8.9s 2.3h/7.0h
+epoch 802/2500, train: loss=0.0048, val: loss=0.0051, psnr=46.8691, 8.9s 2.3h/7.0h
+epoch 803/2500, train: loss=0.0046, val: loss=0.0051, psnr=46.9620, 8.9s 2.3h/7.0h
+epoch 804/2500, train: loss=0.0047, val: loss=0.0051, psnr=47.2330, 8.9s 2.3h/7.0h
+epoch 805/2500, train: loss=0.0047, val: loss=0.0051, psnr=46.9983, 9.0s 2.3h/7.0h
+epoch 806/2500, train: loss=0.0047, val: loss=0.0050, psnr=46.7040, 8.9s 2.3h/7.0h
+epoch 807/2500, train: loss=0.0045, val: loss=0.0052, psnr=46.6915, 8.9s 2.3h/7.0h
+epoch 808/2500, train: loss=0.0047, val: loss=0.0050, psnr=47.1695, 9.0s 2.3h/7.0h
+epoch 809/2500, train: loss=0.0047, val: loss=0.0051, psnr=46.8388, 9.0s 2.3h/7.0h
+epoch 810/2500, train: loss=0.0046, val: loss=0.0051, psnr=46.8589, 8.9s 2.3h/7.0h
+epoch 811/2500, train: loss=0.0046, val: loss=0.0053, psnr=46.5307, 9.0s 2.3h/7.0h
+epoch 812/2500, train: loss=0.0045, val: loss=0.0051, psnr=46.8628, 8.9s 2.3h/7.0h
+epoch 813/2500, train: loss=0.0047, val: loss=0.0052, psnr=46.6090, 9.0s 2.3h/7.0h
+epoch 814/2500, train: loss=0.0047, val: loss=0.0052, psnr=46.5977, 9.0s 2.3h/7.0h
+epoch 815/2500, train: loss=0.0045, val: loss=0.0051, psnr=46.9749, 9.0s 2.3h/7.0h
+epoch 816/2500, train: loss=0.0046, val: loss=0.0051, psnr=46.6998, 9.0s 2.3h/7.0h
+epoch 817/2500, train: loss=0.0047, val: loss=0.0049, psnr=47.0781, 9.1s 2.3h/7.0h
+epoch 818/2500, train: loss=0.0047, val: loss=0.0052, psnr=46.4563, 9.0s 2.3h/7.0h
+epoch 819/2500, train: loss=0.0046, val: loss=0.0053, psnr=46.3445, 9.0s 2.3h/7.0h
+epoch 820/2500, train: loss=0.0048, val: loss=0.0050, psnr=46.8779, 9.0s 2.3h/7.0h
+epoch 821/2500, train: loss=0.0047, val: loss=0.0050, psnr=47.1851, 9.0s 2.3h/7.0h
+epoch 822/2500, train: loss=0.0047, val: loss=0.0049, psnr=47.4542, 8.8s 2.3h/7.0h
+epoch 823/2500, train: loss=0.0047, val: loss=0.0048, psnr=47.2567, 8.9s 2.3h/7.0h
+epoch 824/2500, train: loss=0.0047, val: loss=0.0052, psnr=46.8516, 9.0s 2.3h/7.0h
+epoch 825/2500, train: loss=0.0047, val: loss=0.0053, psnr=46.3937, 8.9s 2.3h/7.0h
+epoch 826/2500, train: loss=0.0046, val: loss=0.0052, psnr=46.6808, 8.9s 2.3h/7.0h
+epoch 827/2500, train: loss=0.0046, val: loss=0.0049, psnr=47.2754, 9.0s 2.3h/7.0h
+epoch 828/2500, train: loss=0.0047, val: loss=0.0052, psnr=46.8413, 9.0s 2.3h/7.0h
+epoch 829/2500, train: loss=0.0047, val: loss=0.0051, psnr=46.4515, 9.0s 2.3h/7.0h
+epoch 830/2500, train: loss=0.0048, val: loss=0.0049, psnr=47.3669, 9.0s 2.3h/7.0h
+epoch 831/2500, train: loss=0.0046, val: loss=0.0049, psnr=47.3399, 8.9s 2.3h/7.0h
+epoch 832/2500, train: loss=0.0046, val: loss=0.0052, psnr=46.7530, 8.9s 2.3h/7.0h
+epoch 833/2500, train: loss=0.0047, val: loss=0.0049, psnr=47.3082, 8.9s 2.3h/7.0h
+epoch 834/2500, train: loss=0.0046, val: loss=0.0049, psnr=47.4515, 9.0s 2.3h/7.0h
+epoch 835/2500, train: loss=0.0048, val: loss=0.0048, psnr=47.3329, 9.1s 2.4h/7.0h
+epoch 836/2500, train: loss=0.0048, val: loss=0.0050, psnr=47.1866, 8.9s 2.4h/7.0h
+epoch 837/2500, train: loss=0.0045, val: loss=0.0055, psnr=46.1069, 8.9s 2.4h/7.0h
+epoch 838/2500, train: loss=0.0045, val: loss=0.0052, psnr=46.4290, 8.9s 2.4h/7.0h
+epoch 839/2500, train: loss=0.0046, val: loss=0.0051, psnr=46.8839, 8.9s 2.4h/7.0h
+epoch 840/2500, train: loss=0.0047, val: loss=0.0050, psnr=47.0827, 8.9s 2.4h/7.0h
+Epoch 00841: reducing learning rate of group 0 to 6.2500e-06.
+Learning rate reduced from 1.25e-05 to 6.25e-06
+epoch 841/2500, train: loss=0.0046, val: loss=0.0052, psnr=46.5336, 9.0s 2.4h/7.0h
+epoch 842/2500, train: loss=0.0046, val: loss=0.0050, psnr=46.9102, 8.9s 2.4h/7.0h
+epoch 843/2500, train: loss=0.0047, val: loss=0.0049, psnr=47.1341, 9.0s 2.4h/7.0h
+epoch 844/2500, train: loss=0.0047, val: loss=0.0052, psnr=46.4263, 8.9s 2.4h/7.0h
+epoch 845/2500, train: loss=0.0046, val: loss=0.0050, psnr=46.7615, 9.0s 2.4h/7.0h
+epoch 846/2500, train: loss=0.0045, val: loss=0.0050, psnr=46.7541, 9.0s 2.4h/7.0h
+epoch 847/2500, train: loss=0.0046, val: loss=0.0052, psnr=46.8411, 8.9s 2.4h/7.0h
+epoch 848/2500, train: loss=0.0046, val: loss=0.0049, psnr=47.5142, 8.9s 2.4h/7.0h
+epoch 849/2500, train: loss=0.0046, val: loss=0.0050, psnr=46.8112, 9.0s 2.4h/7.0h
+epoch 850/2500, train: loss=0.0046, val: loss=0.0048, psnr=47.3355, 9.0s 2.4h/7.0h
+epoch 851/2500, train: loss=0.0046, val: loss=0.0050, psnr=47.0625, 9.0s 2.4h/7.0h
+epoch 852/2500, train: loss=0.0046, val: loss=0.0051, psnr=46.9689, 9.0s 2.4h/7.0h
+epoch 853/2500, train: loss=0.0045, val: loss=0.0052, psnr=46.7787, 9.1s 2.4h/7.0h
+epoch 854/2500, train: loss=0.0046, val: loss=0.0051, psnr=46.7814, 8.9s 2.4h/7.0h
+epoch 855/2500, train: loss=0.0046, val: loss=0.0050, psnr=46.8712, 9.0s 2.4h/7.0h
+epoch 856/2500, train: loss=0.0045, val: loss=0.0051, psnr=46.8497, 8.9s 2.4h/7.0h
+epoch 857/2500, train: loss=0.0045, val: loss=0.0052, psnr=46.5780, 9.0s 2.4h/7.0h
+epoch 858/2500, train: loss=0.0045, val: loss=0.0050, psnr=46.8835, 8.9s 2.4h/7.0h
+epoch 859/2500, train: loss=0.0046, val: loss=0.0049, psnr=46.9478, 8.9s 2.4h/7.0h
+epoch 860/2500, train: loss=0.0046, val: loss=0.0050, psnr=47.0738, 9.2s 2.4h/7.0h
+epoch 861/2500, train: loss=0.0046, val: loss=0.0047, psnr=47.0869, 8.9s 2.4h/7.0h
+epoch 862/2500, train: loss=0.0045, val: loss=0.0050, psnr=47.0284, 8.9s 2.4h/7.0h
+epoch 863/2500, train: loss=0.0046, val: loss=0.0050, psnr=47.0460, 9.0s 2.4h/7.0h
+epoch 864/2500, train: loss=0.0046, val: loss=0.0050, psnr=46.8681, 8.9s 2.4h/7.0h
+epoch 865/2500, train: loss=0.0045, val: loss=0.0053, psnr=46.4374, 8.9s 2.4h/7.0h
+epoch 866/2500, train: loss=0.0046, val: loss=0.0051, psnr=46.6547, 9.0s 2.4h/7.0h
+epoch 867/2500, train: loss=0.0045, val: loss=0.0051, psnr=46.9300, 9.0s 2.4h/7.0h
+epoch 868/2500, train: loss=0.0046, val: loss=0.0051, psnr=46.7579, 8.9s 2.4h/7.0h
+epoch 869/2500, train: loss=0.0045, val: loss=0.0049, psnr=46.9221, 8.9s 2.4h/7.0h
+epoch 870/2500, train: loss=0.0046, val: loss=0.0051, psnr=46.4532, 9.0s 2.4h/7.0h
+epoch 871/2500, train: loss=0.0045, val: loss=0.0050, psnr=47.0796, 9.0s 2.5h/7.0h
+epoch 872/2500, train: loss=0.0044, val: loss=0.0050, psnr=46.9824, 9.0s 2.5h/7.0h
+epoch 873/2500, train: loss=0.0046, val: loss=0.0050, psnr=46.7992, 9.0s 2.5h/7.0h
+epoch 874/2500, train: loss=0.0045, val: loss=0.0052, psnr=46.5807, 9.0s 2.5h/7.0h
+epoch 875/2500, train: loss=0.0045, val: loss=0.0048, psnr=47.3678, 8.9s 2.5h/7.0h
+epoch 876/2500, train: loss=0.0044, val: loss=0.0053, psnr=46.5628, 9.0s 2.5h/7.0h
+epoch 877/2500, train: loss=0.0046, val: loss=0.0050, psnr=46.6899, 8.9s 2.5h/7.0h
+epoch 878/2500, train: loss=0.0045, val: loss=0.0049, psnr=47.3574, 9.0s 2.5h/7.0h
+epoch 879/2500, train: loss=0.0047, val: loss=0.0048, psnr=47.3344, 8.9s 2.5h/7.0h
+epoch 880/2500, train: loss=0.0045, val: loss=0.0052, psnr=46.9315, 9.1s 2.5h/7.0h
+epoch 881/2500, train: loss=0.0045, val: loss=0.0051, psnr=46.3973, 9.1s 2.5h/7.0h
+epoch 882/2500, train: loss=0.0046, val: loss=0.0050, psnr=46.7623, 8.9s 2.5h/7.0h
+epoch 883/2500, train: loss=0.0046, val: loss=0.0051, psnr=46.6540, 9.0s 2.5h/7.0h
+epoch 884/2500, train: loss=0.0046, val: loss=0.0049, psnr=47.4467, 8.9s 2.5h/7.0h
+epoch 885/2500, train: loss=0.0046, val: loss=0.0052, psnr=46.8339, 8.9s 2.5h/7.0h
+epoch 886/2500, train: loss=0.0046, val: loss=0.0050, psnr=47.1764, 8.9s 2.5h/7.0h
+epoch 887/2500, train: loss=0.0046, val: loss=0.0046, psnr=48.2905, (best), 9.1s 2.5h/7.0h
+epoch 888/2500, train: loss=0.0045, val: loss=0.0051, psnr=46.7947, 8.9s 2.5h/7.0h
+epoch 889/2500, train: loss=0.0046, val: loss=0.0052, psnr=46.6964, 8.9s 2.5h/7.0h
+epoch 890/2500, train: loss=0.0046, val: loss=0.0052, psnr=46.4596, 8.9s 2.5h/7.0h
+epoch 891/2500, train: loss=0.0047, val: loss=0.0053, psnr=46.4475, 9.0s 2.5h/7.0h
+epoch 892/2500, train: loss=0.0046, val: loss=0.0049, psnr=47.1016, 9.0s 2.5h/7.0h
+epoch 893/2500, train: loss=0.0045, val: loss=0.0049, psnr=47.0519, 8.9s 2.5h/7.0h
+epoch 894/2500, train: loss=0.0046, val: loss=0.0051, psnr=46.9408, 8.9s 2.5h/7.0h
+epoch 895/2500, train: loss=0.0045, val: loss=0.0049, psnr=47.0541, 9.0s 2.5h/7.0h
+epoch 896/2500, train: loss=0.0045, val: loss=0.0050, psnr=46.7313, 8.9s 2.5h/7.0h
+epoch 897/2500, train: loss=0.0046, val: loss=0.0051, psnr=46.8450, 8.9s 2.5h/7.0h
+epoch 898/2500, train: loss=0.0045, val: loss=0.0050, psnr=47.0061, 8.9s 2.5h/7.0h
+epoch 899/2500, train: loss=0.0046, val: loss=0.0053, psnr=46.4918, 8.9s 2.5h/7.0h
+epoch 900/2500, train: loss=0.0045, val: loss=0.0050, psnr=47.2039, 9.0s 2.5h/7.0h
+epoch 901/2500, train: loss=0.0047, val: loss=0.0051, psnr=47.1469, 8.9s 2.5h/7.0h
+epoch 902/2500, train: loss=0.0045, val: loss=0.0050, psnr=47.2739, 9.0s 2.5h/7.0h
+epoch 903/2500, train: loss=0.0046, val: loss=0.0051, psnr=46.9410, 8.9s 2.5h/7.0h
+epoch 904/2500, train: loss=0.0045, val: loss=0.0049, psnr=47.4998, 8.9s 2.5h/7.0h
+epoch 905/2500, train: loss=0.0045, val: loss=0.0050, psnr=46.7083, 8.9s 2.5h/7.0h
+epoch 906/2500, train: loss=0.0047, val: loss=0.0050, psnr=46.6870, 8.9s 2.5h/7.0h
+epoch 907/2500, train: loss=0.0045, val: loss=0.0047, psnr=47.9902, 9.0s 2.6h/7.0h
+epoch 908/2500, train: loss=0.0046, val: loss=0.0053, psnr=46.3237, 8.9s 2.6h/7.0h
+epoch 909/2500, train: loss=0.0046, val: loss=0.0049, psnr=47.1739, 8.9s 2.6h/7.0h
+epoch 910/2500, train: loss=0.0045, val: loss=0.0053, psnr=46.3857, 8.9s 2.6h/7.0h
+epoch 911/2500, train: loss=0.0045, val: loss=0.0050, psnr=46.7098, 9.0s 2.6h/7.0h
+epoch 912/2500, train: loss=0.0047, val: loss=0.0048, psnr=46.7324, 8.9s 2.6h/7.0h
+epoch 913/2500, train: loss=0.0046, val: loss=0.0048, psnr=47.3705, 9.0s 2.6h/7.0h
+epoch 914/2500, train: loss=0.0047, val: loss=0.0050, psnr=46.7894, 8.9s 2.6h/7.0h
+epoch 915/2500, train: loss=0.0045, val: loss=0.0049, psnr=47.2683, 8.9s 2.6h/7.0h
+epoch 916/2500, train: loss=0.0046, val: loss=0.0050, psnr=46.5865, 8.9s 2.6h/7.0h
+epoch 917/2500, train: loss=0.0044, val: loss=0.0051, psnr=46.7810, 8.9s 2.6h/7.0h
+epoch 918/2500, train: loss=0.0045, val: loss=0.0050, psnr=46.8258, 9.0s 2.6h/7.0h
+epoch 919/2500, train: loss=0.0044, val: loss=0.0051, psnr=46.7853, 8.9s 2.6h/7.0h
+epoch 920/2500, train: loss=0.0046, val: loss=0.0050, psnr=46.8005, 8.9s 2.6h/7.0h
+epoch 921/2500, train: loss=0.0046, val: loss=0.0047, psnr=47.8275, 8.9s 2.6h/7.0h
+epoch 922/2500, train: loss=0.0046, val: loss=0.0049, psnr=46.9703, 8.9s 2.6h/7.0h
+epoch 923/2500, train: loss=0.0047, val: loss=0.0050, psnr=46.8218, 8.9s 2.6h/7.0h
+epoch 924/2500, train: loss=0.0046, val: loss=0.0049, psnr=46.9139, 8.9s 2.6h/7.0h
+epoch 925/2500, train: loss=0.0046, val: loss=0.0051, psnr=46.7500, 8.9s 2.6h/7.0h
+epoch 926/2500, train: loss=0.0047, val: loss=0.0048, psnr=47.4199, 8.9s 2.6h/7.0h
+epoch 927/2500, train: loss=0.0046, val: loss=0.0051, psnr=46.5948, 9.0s 2.6h/7.0h
+Epoch 00928: reducing learning rate of group 0 to 3.1250e-06.
+Learning rate reduced from 6.25e-06 to 3.13e-06
+epoch 928/2500, train: loss=0.0046, val: loss=0.0049, psnr=47.0328, 9.0s 2.6h/7.0h
+epoch 929/2500, train: loss=0.0045, val: loss=0.0050, psnr=46.6125, 9.0s 2.6h/7.0h
+epoch 930/2500, train: loss=0.0046, val: loss=0.0050, psnr=46.6058, 8.9s 2.6h/7.0h
+epoch 931/2500, train: loss=0.0045, val: loss=0.0052, psnr=46.8846, 9.0s 2.6h/7.0h
+epoch 932/2500, train: loss=0.0045, val: loss=0.0048, psnr=46.9808, 8.9s 2.6h/7.0h
+epoch 933/2500, train: loss=0.0044, val: loss=0.0049, psnr=47.1695, 8.9s 2.6h/7.0h
+epoch 934/2500, train: loss=0.0046, val: loss=0.0050, psnr=46.8135, 8.9s 2.6h/7.0h
+epoch 935/2500, train: loss=0.0044, val: loss=0.0051, psnr=46.8318, 9.0s 2.6h/7.0h
+epoch 936/2500, train: loss=0.0046, val: loss=0.0048, psnr=47.3747, 8.9s 2.6h/7.0h
+epoch 937/2500, train: loss=0.0045, val: loss=0.0048, psnr=47.3714, 9.0s 2.6h/7.0h
+epoch 938/2500, train: loss=0.0045, val: loss=0.0049, psnr=47.1268, 8.9s 2.6h/7.0h
+epoch 939/2500, train: loss=0.0046, val: loss=0.0047, psnr=47.3799, 9.1s 2.6h/7.0h
+epoch 940/2500, train: loss=0.0045, val: loss=0.0050, psnr=46.7126, 9.0s 2.6h/7.0h
+epoch 941/2500, train: loss=0.0045, val: loss=0.0051, psnr=46.5928, 8.9s 2.6h/7.0h
+epoch 942/2500, train: loss=0.0045, val: loss=0.0051, psnr=47.1225, 9.0s 2.7h/7.0h
+epoch 943/2500, train: loss=0.0045, val: loss=0.0050, psnr=46.9251, 9.0s 2.7h/7.0h
+epoch 944/2500, train: loss=0.0046, val: loss=0.0049, psnr=47.4046, 8.9s 2.7h/7.0h
+epoch 945/2500, train: loss=0.0045, val: loss=0.0048, psnr=47.3388, 8.9s 2.7h/7.0h
+epoch 946/2500, train: loss=0.0045, val: loss=0.0050, psnr=46.7793, 8.9s 2.7h/7.0h
+epoch 947/2500, train: loss=0.0045, val: loss=0.0048, psnr=47.2401, 9.0s 2.7h/7.0h
+epoch 948/2500, train: loss=0.0046, val: loss=0.0050, psnr=46.7649, 9.0s 2.7h/7.0h
+epoch 949/2500, train: loss=0.0046, val: loss=0.0052, psnr=46.4605, 9.0s 2.7h/7.0h
+epoch 950/2500, train: loss=0.0046, val: loss=0.0050, psnr=47.2720, 8.9s 2.7h/7.0h
+epoch 951/2500, train: loss=0.0047, val: loss=0.0050, psnr=47.3036, 8.9s 2.7h/7.0h
+epoch 952/2500, train: loss=0.0046, val: loss=0.0049, psnr=47.6807, 9.0s 2.7h/7.0h
+epoch 953/2500, train: loss=0.0045, val: loss=0.0050, psnr=46.8614, 8.9s 2.7h/7.0h
+epoch 954/2500, train: loss=0.0045, val: loss=0.0052, psnr=46.7698, 9.0s 2.7h/7.0h
+epoch 955/2500, train: loss=0.0045, val: loss=0.0052, psnr=46.5867, 8.9s 2.7h/7.0h
+epoch 956/2500, train: loss=0.0044, val: loss=0.0049, psnr=46.8926, 8.9s 2.7h/7.0h
+epoch 957/2500, train: loss=0.0045, val: loss=0.0051, psnr=46.6814, 8.9s 2.7h/7.0h
+epoch 958/2500, train: loss=0.0045, val: loss=0.0050, psnr=46.9962, 8.9s 2.7h/7.0h
+epoch 959/2500, train: loss=0.0044, val: loss=0.0051, psnr=46.6378, 9.0s 2.7h/7.0h
+epoch 960/2500, train: loss=0.0044, val: loss=0.0049, psnr=47.2111, 9.0s 2.7h/7.0h
+epoch 961/2500, train: loss=0.0046, val: loss=0.0050, psnr=46.9551, 9.0s 2.7h/7.0h
+epoch 962/2500, train: loss=0.0046, val: loss=0.0048, psnr=47.0638, 9.0s 2.7h/7.0h
+epoch 963/2500, train: loss=0.0045, val: loss=0.0048, psnr=47.5670, 8.9s 2.7h/7.0h
+epoch 964/2500, train: loss=0.0046, val: loss=0.0050, psnr=46.9804, 8.9s 2.7h/7.0h
+epoch 965/2500, train: loss=0.0044, val: loss=0.0048, psnr=47.4835, 9.0s 2.7h/7.0h
+epoch 966/2500, train: loss=0.0046, val: loss=0.0047, psnr=47.5561, 9.0s 2.7h/7.0h
+epoch 967/2500, train: loss=0.0046, val: loss=0.0048, psnr=47.2485, 8.9s 2.7h/7.0h
+epoch 968/2500, train: loss=0.0045, val: loss=0.0050, psnr=46.9575, 8.9s 2.7h/7.0h
+epoch 969/2500, train: loss=0.0045, val: loss=0.0050, psnr=46.9294, 9.0s 2.7h/7.0h
+epoch 970/2500, train: loss=0.0045, val: loss=0.0046, psnr=47.5843, 9.0s 2.7h/7.0h
+epoch 971/2500, train: loss=0.0046, val: loss=0.0049, psnr=47.1655, 8.9s 2.7h/7.0h
+epoch 972/2500, train: loss=0.0045, val: loss=0.0050, psnr=47.4184, 9.0s 2.7h/7.0h
+epoch 973/2500, train: loss=0.0045, val: loss=0.0050, psnr=47.1604, 8.9s 2.7h/7.0h
+Epoch 00974: reducing learning rate of group 0 to 1.5625e-06.
+Learning rate reduced from 3.13e-06 to 1.56e-06
+epoch 974/2500, train: loss=0.0046, val: loss=0.0051, psnr=46.6636, 9.0s 2.7h/7.0h
+epoch 975/2500, train: loss=0.0045, val: loss=0.0048, psnr=47.3635, 9.0s 2.7h/7.0h
+epoch 976/2500, train: loss=0.0044, val: loss=0.0049, psnr=46.5541, 8.9s 2.7h/7.0h
+epoch 977/2500, train: loss=0.0045, val: loss=0.0050, psnr=47.1140, 8.9s 2.7h/7.0h
+epoch 978/2500, train: loss=0.0045, val: loss=0.0049, psnr=47.4014, 8.9s 2.8h/7.0h
+epoch 979/2500, train: loss=0.0045, val: loss=0.0050, psnr=46.6759, 8.9s 2.8h/7.0h
+epoch 980/2500, train: loss=0.0046, val: loss=0.0052, psnr=46.3336, 9.0s 2.8h/7.0h
+epoch 981/2500, train: loss=0.0045, val: loss=0.0047, psnr=47.5262, 8.9s 2.8h/7.0h
+epoch 982/2500, train: loss=0.0044, val: loss=0.0049, psnr=47.2661, 9.0s 2.8h/7.0h
+epoch 983/2500, train: loss=0.0043, val: loss=0.0051, psnr=46.7508, 9.0s 2.8h/7.0h
+epoch 984/2500, train: loss=0.0045, val: loss=0.0051, psnr=46.5548, 9.0s 2.8h/7.0h
+epoch 985/2500, train: loss=0.0045, val: loss=0.0050, psnr=46.5806, 9.0s 2.8h/7.0h
+epoch 986/2500, train: loss=0.0045, val: loss=0.0049, psnr=47.4671, 8.9s 2.8h/7.0h
+epoch 987/2500, train: loss=0.0045, val: loss=0.0050, psnr=47.0732, 9.0s 2.8h/7.0h
+epoch 988/2500, train: loss=0.0046, val: loss=0.0049, psnr=46.9574, 8.9s 2.8h/7.0h
+epoch 989/2500, train: loss=0.0046, val: loss=0.0050, psnr=47.2753, 9.0s 2.8h/7.0h
+epoch 990/2500, train: loss=0.0045, val: loss=0.0052, psnr=46.3844, 8.9s 2.8h/7.0h
+epoch 991/2500, train: loss=0.0044, val: loss=0.0051, psnr=47.0511, 9.0s 2.8h/7.0h
+epoch 992/2500, train: loss=0.0045, val: loss=0.0052, psnr=46.4668, 8.9s 2.8h/7.0h
+epoch 993/2500, train: loss=0.0046, val: loss=0.0050, psnr=47.0028, 8.9s 2.8h/7.0h
+epoch 994/2500, train: loss=0.0044, val: loss=0.0049, psnr=46.8243, 8.9s 2.8h/7.0h
+epoch 995/2500, train: loss=0.0044, val: loss=0.0048, psnr=47.1279, 8.9s 2.8h/7.0h
+epoch 996/2500, train: loss=0.0045, val: loss=0.0048, psnr=47.0960, 9.0s 2.8h/7.0h
+epoch 997/2500, train: loss=0.0045, val: loss=0.0049, psnr=47.1845, 9.0s 2.8h/7.0h
+epoch 998/2500, train: loss=0.0045, val: loss=0.0048, psnr=47.2838, 9.0s 2.8h/7.0h
+epoch 999/2500, train: loss=0.0046, val: loss=0.0049, psnr=47.1191, 8.9s 2.8h/7.0h
+epoch 1000/2500, train: loss=0.0045, val: loss=0.0051, psnr=46.7358, 9.0s 2.8h/7.0h
+epoch 1001/2500, train: loss=0.0044, val: loss=0.0051, psnr=46.7838, 8.9s 2.8h/7.0h
+epoch 1002/2500, train: loss=0.0045, val: loss=0.0050, psnr=46.7422, 8.9s 2.8h/7.0h
+epoch 1003/2500, train: loss=0.0044, val: loss=0.0049, psnr=47.5819, 8.9s 2.8h/7.0h
+epoch 1004/2500, train: loss=0.0045, val: loss=0.0046, psnr=47.8152, 8.9s 2.8h/7.0h
+epoch 1005/2500, train: loss=0.0045, val: loss=0.0048, psnr=47.2293, 9.0s 2.8h/7.0h
+epoch 1006/2500, train: loss=0.0045, val: loss=0.0048, psnr=47.0253, 9.0s 2.8h/7.0h
+epoch 1007/2500, train: loss=0.0045, val: loss=0.0049, psnr=47.3095, 9.0s 2.8h/7.0h
+epoch 1008/2500, train: loss=0.0044, val: loss=0.0051, psnr=46.5342, 8.9s 2.8h/7.0h
+epoch 1009/2500, train: loss=0.0045, val: loss=0.0047, psnr=47.3719, 9.0s 2.8h/7.0h
+epoch 1010/2500, train: loss=0.0045, val: loss=0.0048, psnr=47.3536, 9.0s 2.8h/7.0h
+epoch 1011/2500, train: loss=0.0044, val: loss=0.0047, psnr=47.6407, 9.0s 2.8h/7.0h
+epoch 1012/2500, train: loss=0.0045, val: loss=0.0049, psnr=47.1799, 9.1s 2.8h/7.0h
+epoch 1013/2500, train: loss=0.0045, val: loss=0.0047, psnr=47.5924, 8.9s 2.8h/7.0h
+epoch 1014/2500, train: loss=0.0044, val: loss=0.0050, psnr=47.1762, 9.0s 2.9h/7.0h
+epoch 1015/2500, train: loss=0.0044, val: loss=0.0049, psnr=47.1595, 8.9s 2.9h/7.0h
+epoch 1016/2500, train: loss=0.0044, val: loss=0.0049, psnr=47.1268, 9.0s 2.9h/7.0h
+epoch 1017/2500, train: loss=0.0045, val: loss=0.0050, psnr=47.1371, 8.9s 2.9h/7.0h
+epoch 1018/2500, train: loss=0.0044, val: loss=0.0051, psnr=46.4397, 9.0s 2.9h/7.0h
+epoch 1019/2500, train: loss=0.0045, val: loss=0.0052, psnr=46.2325, 8.9s 2.9h/7.0h
+epoch 1020/2500, train: loss=0.0045, val: loss=0.0050, psnr=46.7676, 9.0s 2.9h/7.0h
+epoch 1021/2500, train: loss=0.0045, val: loss=0.0049, psnr=47.1694, 8.9s 2.9h/7.0h
+epoch 1022/2500, train: loss=0.0046, val: loss=0.0052, psnr=46.7169, 9.1s 2.9h/7.0h
+epoch 1023/2500, train: loss=0.0045, val: loss=0.0050, psnr=46.7663, 8.9s 2.9h/7.0h
+epoch 1024/2500, train: loss=0.0045, val: loss=0.0050, psnr=46.6423, 9.0s 2.9h/7.0h
+epoch 1025/2500, train: loss=0.0044, val: loss=0.0050, psnr=47.0602, 8.9s 2.9h/7.0h
+epoch 1026/2500, train: loss=0.0045, val: loss=0.0051, psnr=46.5678, 8.9s 2.9h/7.0h
+epoch 1027/2500, train: loss=0.0045, val: loss=0.0049, psnr=47.0346, 8.9s 2.9h/7.0h
+epoch 1028/2500, train: loss=0.0044, val: loss=0.0052, psnr=46.6873, 8.9s 2.9h/7.0h
+epoch 1029/2500, train: loss=0.0046, val: loss=0.0050, psnr=46.9313, 8.9s 2.9h/7.0h
+epoch 1030/2500, train: loss=0.0046, val: loss=0.0051, psnr=46.5086, 8.9s 2.9h/7.0h
+epoch 1031/2500, train: loss=0.0045, val: loss=0.0050, psnr=46.9113, 8.9s 2.9h/7.0h
+epoch 1032/2500, train: loss=0.0045, val: loss=0.0048, psnr=47.2029, 8.9s 2.9h/7.0h
+epoch 1033/2500, train: loss=0.0045, val: loss=0.0049, psnr=46.9043, 8.9s 2.9h/7.0h
+epoch 1034/2500, train: loss=0.0044, val: loss=0.0048, psnr=47.3826, 8.9s 2.9h/7.0h
+epoch 1035/2500, train: loss=0.0044, val: loss=0.0047, psnr=47.3335, 9.0s 2.9h/7.0h
+epoch 1036/2500, train: loss=0.0045, val: loss=0.0047, psnr=47.7534, 8.9s 2.9h/7.0h
+epoch 1037/2500, train: loss=0.0045, val: loss=0.0050, psnr=46.9402, 8.9s 2.9h/7.0h
+epoch 1038/2500, train: loss=0.0044, val: loss=0.0048, psnr=47.1883, 9.0s 2.9h/7.0h
+epoch 1039/2500, train: loss=0.0045, val: loss=0.0050, psnr=47.0326, 8.9s 2.9h/7.0h
+epoch 1040/2500, train: loss=0.0044, val: loss=0.0050, psnr=47.1624, 9.0s 2.9h/7.0h
+epoch 1041/2500, train: loss=0.0044, val: loss=0.0048, psnr=47.5023, 8.9s 2.9h/7.0h
+epoch 1042/2500, train: loss=0.0045, val: loss=0.0048, psnr=47.4894, 8.9s 2.9h/7.0h
+epoch 1043/2500, train: loss=0.0045, val: loss=0.0052, psnr=46.5909, 8.9s 2.9h/7.0h
+epoch 1044/2500, train: loss=0.0045, val: loss=0.0050, psnr=47.3271, 9.0s 2.9h/7.0h
+Epoch 01045: reducing learning rate of group 0 to 7.8125e-07.
+Learning rate reduced from 1.56e-06 to 7.81e-07
+epoch 1045/2500, train: loss=0.0045, val: loss=0.0051, psnr=46.8221, 9.0s 2.9h/7.0h
+epoch 1046/2500, train: loss=0.0044, val: loss=0.0050, psnr=47.1038, 8.9s 2.9h/7.0h
+epoch 1047/2500, train: loss=0.0045, val: loss=0.0052, psnr=46.4666, 9.0s 2.9h/7.0h
+epoch 1048/2500, train: loss=0.0045, val: loss=0.0051, psnr=46.7414, 8.9s 2.9h/7.0h
+epoch 1049/2500, train: loss=0.0044, val: loss=0.0047, psnr=47.0949, 8.9s 3.0h/7.0h
+epoch 1050/2500, train: loss=0.0045, val: loss=0.0051, psnr=46.6737, 9.0s 3.0h/7.0h
+epoch 1051/2500, train: loss=0.0044, val: loss=0.0049, psnr=47.0984, 8.9s 3.0h/7.0h
+epoch 1052/2500, train: loss=0.0046, val: loss=0.0049, psnr=47.0553, 9.0s 3.0h/7.0h
+epoch 1053/2500, train: loss=0.0045, val: loss=0.0047, psnr=48.0339, 8.9s 3.0h/7.0h
+epoch 1054/2500, train: loss=0.0045, val: loss=0.0052, psnr=46.3368, 9.0s 3.0h/7.0h
+epoch 1055/2500, train: loss=0.0044, val: loss=0.0049, psnr=46.9530, 9.1s 3.0h/7.0h
+epoch 1056/2500, train: loss=0.0045, val: loss=0.0051, psnr=46.9487, 8.9s 3.0h/7.0h
+epoch 1057/2500, train: loss=0.0046, val: loss=0.0050, psnr=47.0837, 8.9s 3.0h/7.0h
+epoch 1058/2500, train: loss=0.0045, val: loss=0.0050, psnr=47.1449, 9.0s 3.0h/7.0h
+epoch 1059/2500, train: loss=0.0046, val: loss=0.0050, psnr=46.9636, 8.9s 3.0h/7.0h
+epoch 1060/2500, train: loss=0.0045, val: loss=0.0049, psnr=46.9886, 8.9s 3.0h/7.0h
+epoch 1061/2500, train: loss=0.0045, val: loss=0.0049, psnr=47.2634, 9.0s 3.0h/7.0h
+epoch 1062/2500, train: loss=0.0046, val: loss=0.0050, psnr=46.6878, 8.9s 3.0h/7.0h
+epoch 1063/2500, train: loss=0.0046, val: loss=0.0048, psnr=47.6435, 8.9s 3.0h/7.0h
+epoch 1064/2500, train: loss=0.0044, val: loss=0.0048, psnr=47.0631, 8.9s 3.0h/7.0h
+epoch 1065/2500, train: loss=0.0045, val: loss=0.0051, psnr=46.5976, 8.9s 3.0h/7.0h
+epoch 1066/2500, train: loss=0.0044, val: loss=0.0050, psnr=46.6730, 9.0s 3.0h/7.0h
+epoch 1067/2500, train: loss=0.0045, val: loss=0.0049, psnr=46.9508, 9.0s 3.0h/7.0h
+epoch 1068/2500, train: loss=0.0044, val: loss=0.0049, psnr=47.0873, 9.0s 3.0h/7.0h
+epoch 1069/2500, train: loss=0.0046, val: loss=0.0050, psnr=46.9070, 8.9s 3.0h/7.0h
+epoch 1070/2500, train: loss=0.0045, val: loss=0.0050, psnr=46.4395, 8.9s 3.0h/7.0h
+epoch 1071/2500, train: loss=0.0043, val: loss=0.0050, psnr=46.7277, 9.0s 3.0h/7.0h
+epoch 1072/2500, train: loss=0.0045, val: loss=0.0048, psnr=47.2284, 8.9s 3.0h/7.0h
+epoch 1073/2500, train: loss=0.0044, val: loss=0.0051, psnr=46.9189, 8.9s 3.0h/7.0h
+epoch 1074/2500, train: loss=0.0046, val: loss=0.0049, psnr=47.1052, 8.9s 3.0h/7.0h
+epoch 1075/2500, train: loss=0.0045, val: loss=0.0047, psnr=47.6568, 8.9s 3.0h/7.0h
+epoch 1076/2500, train: loss=0.0045, val: loss=0.0050, psnr=46.7509, 9.0s 3.0h/7.0h
+epoch 1077/2500, train: loss=0.0046, val: loss=0.0050, psnr=46.5610, 9.0s 3.0h/7.0h
+epoch 1078/2500, train: loss=0.0045, val: loss=0.0051, psnr=46.7386, 8.9s 3.0h/7.0h
+epoch 1079/2500, train: loss=0.0046, val: loss=0.0047, psnr=47.4577, 9.0s 3.0h/7.0h
+epoch 1080/2500, train: loss=0.0045, val: loss=0.0049, psnr=47.0428, 8.9s 3.0h/7.0h
+epoch 1081/2500, train: loss=0.0045, val: loss=0.0051, psnr=46.9861, 8.9s 3.0h/7.0h
+epoch 1082/2500, train: loss=0.0045, val: loss=0.0051, psnr=46.5889, 8.9s 3.0h/7.0h
+epoch 1083/2500, train: loss=0.0044, val: loss=0.0049, psnr=47.0335, 8.9s 3.0h/7.0h
+epoch 1084/2500, train: loss=0.0045, val: loss=0.0049, psnr=47.3059, 8.9s 3.0h/7.0h
+epoch 1085/2500, train: loss=0.0045, val: loss=0.0050, psnr=46.9558, 9.0s 3.1h/7.0h
+epoch 1086/2500, train: loss=0.0045, val: loss=0.0050, psnr=46.7979, 8.9s 3.1h/7.0h
+Early stopping triggered! No improvement for 200 epochs.
+Best PSNR: 48.2905 at epoch 887
+Training completed! Best PSNR: 48.2905 at epoch 887
+Training completed!
