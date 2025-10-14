@@ -1,0 +1,31 @@
+#!/bin/bash
+#SBATCH --job-name=infer_coord_only
+#SBATCH --partition=gpu
+#SBATCH --gres=gpu:1
+#SBATCH --time=00:30:00
+#SBATCH --mem=16G
+#SBATCH --output=logs/inference_coord_only_mlp_%j.out
+#SBATCH --error=logs/inference_coord_only_mlp_%j.err
+
+# Load required modules
+module load cuda/12.2
+
+# Activate virtual environment
+source /cluster/home/tawal01/ASR/venv/bin/activate
+
+# Set environment variables
+export CUDA_VISIBLE_DEVICES=0
+export MPLBACKEND=Agg
+
+# Navigate to project directory
+cd /cluster/home/tawal01/ASR/2025-10-10-ASR
+
+# Run inference
+python inference.py \
+  --checkpoint save/coord_only_mlp/epoch-best.pth \
+  --data-root data/fem_sr_analytic_paired/val \
+  --sample-ids 0 1 2 3 4 5 6 7 8 9 \
+  --output-dir results/inference/coord_only_mlp \
+  --device cuda
+
+echo "Inference completed. Results saved to results/inference/coord_only_mlp/"

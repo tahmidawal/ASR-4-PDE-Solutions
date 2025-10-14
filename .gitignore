@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.swp
+.DS_Store
+Thumbs.db
+logs/
+results/
+save/
+data/
+checkpoints/
+.env
+.env.*
+*.ckpt
+*.pt
+*.pth
