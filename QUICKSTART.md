@@ -136,13 +136,13 @@ ls -lh save/conv_global_mlp/training_metrics.png
 ## Success Criteria
 
 ### ✓ Model is Working
-- Validation PSNR > 35 dB
+- Validation focuses on MAE/MSE
 - Training loss < 0.01
 - Loss decreasing steadily
 - Plots show clear convergence
 
 ### ✗ Model is Failing
-- PSNR stuck around 20-25 dB
+- Loss stuck high; adjust training settings
 - Loss plateaus early
 - No improvement after 50+ epochs
 - Training unstable (NaNs, oscillations)
@@ -234,7 +234,7 @@ model = models.make(checkpoint['model'], load_sd=True)
 
 ### Results include:
 - `epoch-best.pth` - Best checkpoint
-- `training_metrics.png` - Loss/PSNR plots
+- `training_metrics.png` - Loss/LR plots
 - `log.txt` - Full training log
 - `metrics_history.npy` - All metrics
 - `tensorboard/` - TensorBoard logs

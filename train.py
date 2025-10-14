@@ -7,6 +7,7 @@ import os
 import yaml
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 from tqdm import tqdm
 from torch.utils.data import DataLoader
 from torch.optim.lr_scheduler import ReduceLROnPlateau
@@ -56,26 +57,67 @@ def prepare_training():
     return model, optimizer, epoch_start, lr_scheduler
 
 
+def bicubic_query_at_coords(inp, coord, scale):
+    """Query bicubic-upsampled LR at HR coordinates.
+
+    Args:
+        inp:   (B, 1, H_lr, W_lr)
+        coord: (B, Q, 2) in [-1, 1] over HR grid
+        scale: (B,) scale factors (int)
+    Returns:
+        baseline: (B, Q, 1)
+    """
+    B = inp.shape[0]
+    baselines = []
+    for i in range(B):
+        s_i = int(scale[i].item()) if scale.dim() > 0 else int(scale.item())
+        h_lr, w_lr = inp.shape[-2:]
+        h_hr, w_hr = h_lr * s_i, w_lr * s_i
+        up = F.interpolate(inp[i:i+1], size=(h_hr, w_hr), mode='bicubic', align_corners=False)
+        q = F.grid_sample(up, coord[i:i+1].flip(-1).unsqueeze(1), mode='bilinear', align_corners=False)[:, :, 0, :]
+        q = q.permute(0, 2, 1)  # (1, Q, 1)
+        baselines.append(q)
+    return torch.cat(baselines, dim=0)  # (B, Q, 1)
+
+
 def train(train_loader, model, optimizer):
     model.train()
-    loss_fn = nn.L1Loss()
+    use_residual = bool(config.get('use_residual', False))
+    loss_type = config.get('loss', 'l1')  # 'l1' or 'mse_double'
     train_loss = utils.Averager()
 
     for batch in tqdm(train_loader, leave=False, desc='train'):
         for k, v in batch.items():
             batch[k] = v.cuda()
 
-        # Forward pass
-        pred = model(batch['inp'], batch['coord'], batch.get('cell'), batch.get('scale'))
+        pred = model(batch['inp'], batch['coord'], batch.get('cell'), batch.get('scale'))  # (B,Q,1)
         gt = batch['gt']
 
+        if use_residual:
+            # Compute bicubic baseline at query coords and subtract from both
+            scale = batch.get('scale')
+            # Ensure batch vector shape
+            if scale is None:
+                raise RuntimeError('scale required for residual mode')
+            if scale.dim() == 0:
+                scale = scale.view(1).repeat(pred.shape[0])
+            baseline = bicubic_query_at_coords(batch['inp'], batch['coord'], scale)
+            pred = pred - baseline
+            gt = gt - baseline
+
         # Loss
-        loss = loss_fn(pred, gt)
+        if loss_type == 'mse_double':
+            loss = F.mse_loss(pred.double(), gt.double())
+        else:
+            loss = nn.functional.l1_loss(pred, gt)
         train_loss.add(loss.item())
 
         # Backward
         optimizer.zero_grad()
         loss.backward()
+        # Optional grad clipping
+        if config.get('grad_clip') is not None:
+            nn.utils.clip_grad_norm_(model.parameters(), float(config['grad_clip']))
         optimizer.step()
 
     return train_loss.item()
@@ -84,10 +126,10 @@ def train(train_loader, model, optimizer):
 def evaluate(val_loader, model):
     """Evaluate model on validation set"""
     model.eval()
-    loss_fn = nn.L1Loss()
+    use_residual = bool(config.get('use_residual', False))
+    loss_type = config.get('loss', 'l1')
 
     val_loss = utils.Averager()
-    val_psnr = utils.Averager()
 
     with torch.no_grad():
         for batch in tqdm(val_loader, leave=False, desc='val'):
@@ -97,53 +139,49 @@ def evaluate(val_loader, model):
             pred = model(batch['inp'], batch['coord'], batch.get('cell'), batch.get('scale'))
             gt = batch['gt']
 
-            # Loss
-            loss = loss_fn(pred, gt)
+            if use_residual:
+                scale = batch.get('scale')
+                if scale.dim() == 0:
+                    scale = scale.view(1).repeat(pred.shape[0])
+                baseline = bicubic_query_at_coords(batch['inp'], batch['coord'], scale)
+                pred_for_loss = pred - baseline
+                gt_for_loss = gt - baseline
+            else:
+                pred_for_loss = pred
+                gt_for_loss = gt
+
+            if loss_type == 'mse_double':
+                loss = F.mse_loss(pred_for_loss.double(), gt_for_loss.double())
+            else:
+                loss = nn.functional.l1_loss(pred_for_loss, gt_for_loss)
             val_loss.add(loss.item())
 
-            # PSNR
-            mse = (pred - gt).pow(2).mean()
-            psnr = -10 * torch.log10(mse)
-            val_psnr.add(psnr.item(), batch['inp'].shape[0])
-
-    return val_psnr.item(), val_loss.item()
+    return val_loss.item()
 
 
 def plot_metrics(metrics_history, save_path):
     """Plot training metrics"""
     epochs = list(range(1, len(metrics_history['train_loss']) + 1))
 
-    fig, axes = plt.subplots(2, 2, figsize=(14, 10))
+    fig, axes = plt.subplots(1, 2, figsize=(14, 5))
 
     # Training loss
-    ax = axes[0, 0]
+    ax = axes[0]
     ax.plot(epochs, metrics_history['train_loss'], 'b-', linewidth=2, label='Train')
     if metrics_history['val_loss']:
         val_epochs = [e for e in epochs if e <= len(metrics_history['val_loss'])]
         ax.plot(val_epochs, metrics_history['val_loss'][:len(val_epochs)], 'r-', linewidth=2, label='Val')
     ax.set_xlabel('Epoch')
-    ax.set_ylabel('L1 Loss')
-    ax.set_title('Training & Validation Loss')
+    ax.set_ylabel('Loss')
+    ax.set_title('Training & Validation Loss (lower is better)')
     ax.grid(True, alpha=0.3)
     ax.set_yscale('log')
     ax.legend()
 
-    # Validation PSNR
-    ax = axes[0, 1]
-    if metrics_history['val_psnr']:
-        val_epochs = [e for e in epochs if e <= len(metrics_history['val_psnr'])]
-        ax.plot(val_epochs, metrics_history['val_psnr'][:len(val_epochs)], 'g-', linewidth=2)
-        if metrics_history['best_epoch'] > 0:
-            ax.plot(metrics_history['best_epoch'], metrics_history['best_psnr'],
-                   'r*', markersize=15, label='Best')
-        ax.set_xlabel('Epoch')
-        ax.set_ylabel('PSNR (dB)')
-        ax.set_title('Validation PSNR')
-        ax.grid(True, alpha=0.3)
-        ax.legend()
+    # (PSNR plot removed)
 
     # Learning rate
-    ax = axes[1, 0]
+    ax = axes[1]
     ax.plot(epochs, metrics_history['lr'], 'r-', linewidth=2)
     ax.set_xlabel('Epoch')
     ax.set_ylabel('Learning Rate')
@@ -151,30 +189,7 @@ def plot_metrics(metrics_history, save_path):
     ax.grid(True, alpha=0.3)
     ax.set_yscale('log')
 
-    # Summary text
-    ax = axes[1, 1]
-    ax.axis('off')
-
-    summary_text = f"""Training Summary
-
-Current Epoch: {len(epochs)}
-Best PSNR: {metrics_history['best_psnr']:.4f} dB
-  @ epoch {metrics_history['best_epoch']}
-
-Current Metrics:
-  Train Loss: {metrics_history['train_loss'][-1]:.6f}
-  Val Loss: {metrics_history['val_loss'][-1] if metrics_history['val_loss'] else 'N/A':.6f}
-  Val PSNR: {metrics_history['val_psnr'][-1] if metrics_history['val_psnr'] else 'N/A':.4f} dB
-
-Early Stopping:
-  Patience: {metrics_history['patience_counter']}/{metrics_history['patience']}
-"""
-
-    ax.text(0.1, 0.9, summary_text, transform=ax.transAxes, fontsize=10,
-            verticalalignment='top', fontfamily='monospace',
-            bbox=dict(boxstyle='round', facecolor='lightgray', alpha=0.8))
-
-    plt.suptitle('Simple SR Training Progress', fontsize=16)
+    plt.suptitle('Simple SR Training Progress (Loss & LR)', fontsize=16)
     plt.tight_layout()
     plt.savefig(os.path.join(save_path, 'training_metrics.png'), dpi=150, bbox_inches='tight')
     plt.close()
@@ -199,7 +214,7 @@ def main(config_, save_path):
 
     # Early stopping
     patience = config.get('early_stopping_patience', 50)
-    best_val_psnr = -1e18
+    best_val_loss = float('inf')
     best_epoch = 0
     patience_counter = 0
 
@@ -207,9 +222,8 @@ def main(config_, save_path):
     metrics_history = {
         'train_loss': [],
         'val_loss': [],
-        'val_psnr': [],
         'lr': [],
-        'best_psnr': best_val_psnr,
+        'best_val_loss': best_val_loss,
         'best_epoch': best_epoch,
         'patience': patience,
         'patience_counter': patience_counter
@@ -249,21 +263,18 @@ def main(config_, save_path):
 
         # Validation
         if (epoch_val is not None) and (epoch % epoch_val == 0):
-            val_psnr, val_loss = evaluate(val_loader, model)
-
-            metrics_history['val_psnr'].append(val_psnr)
+            val_loss = evaluate(val_loader, model)
             metrics_history['val_loss'].append(val_loss)
 
-            log_info.append('val: loss={:.6f}, psnr={:.4f}'.format(val_loss, val_psnr))
+            log_info.append('val: loss={:.6f}'.format(val_loss))
             writer.add_scalars('loss', {'train': train_loss, 'val': val_loss}, epoch)
-            writer.add_scalars('psnr', {'val': val_psnr}, epoch)
 
             # Check for improvement
-            if val_psnr > best_val_psnr:
-                best_val_psnr = val_psnr
+            if val_loss < best_val_loss:
+                best_val_loss = val_loss
                 best_epoch = epoch
                 patience_counter = 0
-                metrics_history['best_psnr'] = best_val_psnr
+                metrics_history['best_val_loss'] = best_val_loss
                 metrics_history['best_epoch'] = best_epoch
                 torch.save(sv_file, os.path.join(save_path, 'epoch-best.pth'))
                 log_info.append('(best)')
@@ -282,7 +293,7 @@ def main(config_, save_path):
             # Early stopping
             if patience_counter >= patience:
                 log('Early stopping triggered! No improvement for {} epochs.'.format(patience))
-                log('Best PSNR: {:.4f} at epoch {}'.format(best_val_psnr, best_epoch))
+                log('Best Val Loss: {:.6f} at epoch {}'.format(best_val_loss, best_epoch))
                 break
 
         t = timer.t()
@@ -299,7 +310,7 @@ def main(config_, save_path):
 
     # Final plot
     plot_metrics(metrics_history, save_path)
-    log('Training completed! Best PSNR: {:.4f} at epoch {}'.format(best_val_psnr, best_epoch))
+    log('Training completed! Best Val Loss: {:.6f} at epoch {}'.format(best_val_loss, best_epoch))
 
 
 if __name__ == '__main__':

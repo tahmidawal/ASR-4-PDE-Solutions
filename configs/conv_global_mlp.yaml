@@ -8,7 +8,7 @@ train_dataset:
     args:
       inp_size: 48
       augment: true
-      sample_q: 2304
+      sample_q: 4096
   batch_size: 16
 
 val_dataset:
@@ -20,7 +20,7 @@ val_dataset:
     name: sr-implicit-paired
     args:
       inp_size: 48
-      sample_q: 2304
+      sample_q: 4096
   batch_size: 16
 
 model:
@@ -40,9 +40,14 @@ reduce_lr_on_plateau:
   factor: 0.5
   patience: 20
   threshold: 1.0e-6
-  min_lr: 1.0e-7
+  min_lr: 1.0e-6
   cooldown: 5
   verbose: true
 
 epoch_val: 1
 early_stopping_patience: 50
+
+# Loss/Training options
+use_residual: true
+loss: mse_double
+grad_clip: 1.0

@@ -127,10 +127,4 @@ def to_pixel_samples(img):
     return coord, values
 
 
-def calc_psnr(sr, hr, rgb_range=1):
-    """Calculate PSNR between super-resolved and high-resolution fields"""
-    diff = (sr - hr) / rgb_range
-    mse = diff.pow(2).mean()
-    if mse == 0:
-        return float('inf')
-    return -10 * torch.log10(mse)
+# (Removed PSNR utility)

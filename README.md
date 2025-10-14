@@ -125,7 +125,7 @@ save/<model_name>/
 ├── epoch-last.pth              # Latest checkpoint
 ├── config.yaml                 # Saved config
 ├── log.txt                     # Text log
-├── training_metrics.png        # Loss/PSNR plots
+├── training_metrics.png        # Loss/LR plots
 ├── metrics_history.npy         # Full metrics
 └── tensorboard/                # TensorBoard logs
 ```
@@ -137,7 +137,7 @@ save/<model_name>/
 ### Success Criteria
 
 **Training should converge in ~50 epochs** with:
-- **Validation PSNR**: > 35 dB (for simple sine functions)
+- **Validation metrics**: MAE/MSE (for simple sine functions)
 - **Training loss**: < 0.01 (L1 loss)
 - **Improvement over bicubic**: Significant
 

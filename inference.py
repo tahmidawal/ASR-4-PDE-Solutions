@@ -5,6 +5,7 @@ Inference script to visualize model predictions vs ground truth.
 import argparse
 import os
 import torch
+import torch.nn.functional as F
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib
@@ -84,11 +85,26 @@ def visualize_comparison(lr, hr, pred, save_path):
     hr_np = hr.squeeze().numpy()
     pred_np = pred.numpy()
 
-    # Compute error
+    # Compute error (model @ HR)
     error = np.abs(pred_np - hr_np)
     mse = np.mean((pred_np - hr_np) ** 2)
-    psnr = -10 * np.log10(mse) if mse > 0 else float('inf')
     mae = np.mean(error)
+
+    # Baselines
+    # Bicubic upsample LR to HR and compute error vs HR
+    with torch.no_grad():
+        lr_bchw = lr.unsqueeze(0)  # (1,1,H_lr,W_lr)
+        hr_bchw = hr.unsqueeze(0)  # (1,1,H_hr,W_hr)
+        bicubic_hr = F.interpolate(lr_bchw, size=hr_np.shape, mode='bicubic', align_corners=False)
+        bic_err = (bicubic_hr.squeeze().numpy() - hr_np)
+        bic_mse = float((bic_err ** 2).mean())
+        bic_mae = float(np.abs(bic_err).mean())
+
+        # FEM LR error: downsample HR to LR, compare at LR grid
+        hr_to_lr = F.interpolate(hr_bchw, size=lr.shape[-2:], mode='area')
+        fem_err = (lr.squeeze().numpy() - hr_to_lr.squeeze().numpy())
+        fem_mse = float((fem_err ** 2).mean())
+        fem_mae = float(np.abs(fem_err).mean())
 
     # Create figure
     fig, axes = plt.subplots(2, 3, figsize=(18, 12))
@@ -127,11 +143,15 @@ def visualize_comparison(lr, hr, pred, save_path):
     # Statistics
     axes[1, 2].axis('off')
     stats_text = f"""
-Metrics:
-  PSNR: {psnr:.2f} dB
-  MAE:  {mae:.6f}
-  MSE:  {mse:.6f}
-  RMSE: {np.sqrt(mse):.6f}
+Metrics (HR grid):
+  Model  MAE: {mae:.6f}
+  Model  MSE: {mse:.6f}
+  Bicubic MAE: {bic_mae:.6f}
+  Bicubic MSE: {bic_mse:.6f}
+
+FEM discretization (LR grid):
+  FEM MAE: {fem_mae:.6f}
+  FEM MSE: {fem_mse:.6f}
 
 Data Range:
   LR:   [{lr_np.min():.3f}, {lr_np.max():.3f}]
@@ -146,15 +166,22 @@ Scale Factor:
                    fontsize=12, verticalalignment='top', fontfamily='monospace',
                    bbox=dict(boxstyle='round', facecolor='lightgray', alpha=0.8))
 
-    plt.suptitle(f'Model Inference Results - PSNR: {psnr:.2f} dB', fontsize=16, fontweight='bold')
+    plt.suptitle('Model Inference Results', fontsize=16, fontweight='bold')
     plt.tight_layout()
     plt.savefig(save_path, dpi=150, bbox_inches='tight')
     plt.close()
 
     print(f"Saved visualization to: {save_path}")
-    print(f"PSNR: {psnr:.2f} dB, MAE: {mae:.6f}")
+    print(f"Model - MAE: {mae:.6f}, MSE: {mse:.6f}; Bicubic - MAE: {bic_mae:.6f}, MSE: {bic_mse:.6f}; FEM(LR) - MAE: {fem_mae:.6f}, MSE: {fem_mse:.6f}")
 
-    return psnr, mae
+    return {
+        'model_mse': float(mse),
+        'model_mae': float(mae),
+        'bicubic_mse': float(bic_mse),
+        'bicubic_mae': float(bic_mae),
+        'fem_lr_mse': float(fem_mse),
+        'fem_lr_mae': float(fem_mae),
+    }
 
 
 def visualize_line_profiles(lr, hr, pred, save_path):
@@ -224,8 +251,13 @@ def main():
     model_name = os.path.basename(os.path.dirname(args.checkpoint))
 
     # Run inference on multiple samples
-    all_psnrs = []
+    all_mses = []
     all_maes = []
+    all_bic_mses = []
+    all_bic_maes = []
+    all_fem_lr_mses = []
+    all_fem_lr_maes = []
+    all_ids = []
 
     for sample_id in args.sample_ids:
         print(f"\n{'='*60}")
@@ -242,9 +274,14 @@ def main():
 
         # Visualize comparison
         save_path = os.path.join(args.output_dir, f'{model_name}_sample{sample_id:03d}_comparison.png')
-        psnr, mae = visualize_comparison(lr, hr, pred, save_path)
-        all_psnrs.append(psnr)
-        all_maes.append(mae)
+        metrics = visualize_comparison(lr, hr, pred, save_path)
+        all_maes.append(metrics['model_mae'])
+        all_mses.append(metrics['model_mse'])
+        all_bic_maes.append(metrics['bicubic_mae'])
+        all_bic_mses.append(metrics['bicubic_mse'])
+        all_fem_lr_maes.append(metrics['fem_lr_mae'])
+        all_fem_lr_mses.append(metrics['fem_lr_mse'])
+        all_ids.append(sample_id)
 
         # Visualize line profiles
         profile_path = os.path.join(args.output_dir, f'{model_name}_sample{sample_id:03d}_profiles.png')
@@ -254,11 +291,48 @@ def main():
     print(f"\n{'='*60}")
     print("SUMMARY STATISTICS")
     print(f"{'='*60}")
-    print(f"Average PSNR: {np.mean(all_psnrs):.2f} ± {np.std(all_psnrs):.2f} dB")
-    print(f"Average MAE:  {np.mean(all_maes):.6f} ± {np.std(all_maes):.6f}")
-    print(f"Min PSNR: {np.min(all_psnrs):.2f} dB")
-    print(f"Max PSNR: {np.max(all_psnrs):.2f} dB")
+    print(f"Average Model  MAE: {np.mean(all_maes):.6f} ± {np.std(all_maes):.6f}")
+    print(f"Average Model  MSE: {np.mean(all_mses):.6e} ± {np.std(all_mses):.6e}")
+    print(f"Average Bicubic MAE: {np.mean(all_bic_maes):.6f} ± {np.std(all_bic_maes):.6f}")
+    print(f"Average Bicubic MSE: {np.mean(all_bic_mses):.6e} ± {np.std(all_bic_mses):.6e}")
+    print(f"Average FEM(LR) MAE: {np.mean(all_fem_lr_maes):.6f} ± {np.std(all_fem_lr_maes):.6f}")
+    print(f"Average FEM(LR) MSE: {np.mean(all_fem_lr_mses):.6e} ± {np.std(all_fem_lr_mses):.6e}")
     print(f"\nResults saved to: {args.output_dir}")
+
+    # Create summary plot
+    try:
+        fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+        xs = np.arange(len(all_ids))
+        # MAE (model vs bicubic)
+        axes[0].plot(xs, all_maes, 'r-o', linewidth=2, label='Model')
+        axes[0].plot(xs, all_bic_maes, 'k--o', linewidth=2, label='Bicubic')
+        axes[0].set_title('MAE per sample (HR)')
+        axes[0].set_xlabel('sample idx')
+        axes[0].set_ylabel('MAE')
+        axes[0].grid(True, alpha=0.3)
+        axes[0].set_xticks(xs)
+        axes[0].set_xticklabels([str(i) for i in all_ids], rotation=45)
+        axes[0].legend()
+        # MSE (log scale, model vs bicubic)
+        axes[1].plot(xs, all_mses, 'b-o', linewidth=2, label='Model')
+        axes[1].plot(xs, all_bic_mses, 'k--o', linewidth=2, label='Bicubic')
+        axes[1].set_title('MSE per sample (HR, log)')
+        axes[1].set_xlabel('sample idx')
+        axes[1].set_ylabel('MSE')
+        axes[1].set_yscale('log')
+        axes[1].grid(True, which='both', alpha=0.3)
+        axes[1].set_xticks(xs)
+        axes[1].set_xticklabels([str(i) for i in all_ids], rotation=45)
+        axes[1].legend()
+
+        plt.suptitle('Inference Summary Metrics', fontsize=16)
+        plt.tight_layout()
+        summary_path = os.path.join(args.output_dir, 'summary_results.png')
+        plt.savefig(summary_path, dpi=150, bbox_inches='tight')
+        plt.close()
+        print(f"Saved summary plot to: {summary_path}")
+    except Exception as e:
+        print(f"Failed to save summary plot: {e}")
 
 
 if __name__ == '__main__':
