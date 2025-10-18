@@ -13,6 +13,7 @@ matplotlib.use('Agg')
 
 import models
 from utils import make_coord
+import yaml
 
 
 def load_model(checkpoint_path):
@@ -20,7 +21,17 @@ def load_model(checkpoint_path):
     checkpoint = torch.load(checkpoint_path, map_location='cpu')
     model = models.make(checkpoint['model'], load_sd=True)
     model.eval()
-    return model
+    # Try to load saved config to read use_residual flag
+    save_dir = os.path.dirname(checkpoint_path)
+    cfg_path = os.path.join(save_dir, 'config.yaml')
+    cfg = None
+    if os.path.isfile(cfg_path):
+        try:
+            with open(cfg_path, 'r') as f:
+                cfg = yaml.load(f, Loader=yaml.FullLoader)
+        except Exception:
+            cfg = None
+    return model, (cfg or {})
 
 
 def load_sample(data_root, sample_id):
@@ -34,7 +45,23 @@ def load_sample(data_root, sample_id):
     return torch.from_numpy(lr), torch.from_numpy(hr)
 
 
-def infer_at_resolution(model, lr_input, target_resolution, device='cpu'):
+def load_test_sample(test_root, sample_id, hr_size: int, hr_kind: str = 'analytic'):
+    """Load LR (fixed 48) and HR for test split with multi-resolution folders.
+
+    Expects structure under test_root:
+      - lr48/000000.npy
+      - hr{H}_analytic/000000.npy or hr{H}_fem/000000.npy
+    """
+    lr_path = os.path.join(test_root, 'lr48', f'{sample_id:06d}.npy')
+    hr_dir = f'hr{hr_size}_{"analytic" if hr_kind == "analytic" else "fem"}'
+    hr_path = os.path.join(test_root, hr_dir, f'{sample_id:06d}.npy')
+    lr = np.load(lr_path)
+    # For H=48, hr{H}_analytic may not exist; caller should avoid requesting it
+    hr = np.load(hr_path) if os.path.isfile(hr_path) else None
+    return torch.from_numpy(lr), (torch.from_numpy(hr) if hr is not None else None)
+
+
+def infer_at_resolution(model, lr_input, target_resolution, device='cpu', config_dict=None):
     """
     Generate HR prediction at target resolution.
 
@@ -69,6 +96,15 @@ def infer_at_resolution(model, lr_input, target_resolution, device='cpu'):
     # Run inference
     with torch.no_grad():
         pred = model(lr_batch, coord, cell, scale)
+
+        # Residual-aware: if training used residuals, add bicubic baseline back
+        use_residual = bool((config_dict or {}).get('use_residual', False))
+        if use_residual:
+            # Build bicubic baseline at HR grid and sample at coord (which is HR grid centers)
+            up = F.interpolate(lr_batch, size=target_resolution, mode='bicubic', align_corners=False)
+            base_q = F.grid_sample(up, coord.flip(-1).unsqueeze(1), mode='bilinear', align_corners=False)[:, :, 0, :]
+            base_q = base_q.permute(0, 2, 1)  # (1, H*W, 1)
+            pred = pred + base_q
 
     # Reshape to image
     pred = pred.view(1, H_target, W_target, 1)
@@ -229,7 +265,16 @@ def main():
     parser = argparse.ArgumentParser(description='Run inference and visualize results')
     parser.add_argument('--checkpoint', required=True, help='Path to model checkpoint (.pth)')
     parser.add_argument('--data-root', default='/cluster/home/tawal01/ASR/2025-10-10-ASR/data/fem_sr_analytic_paired/val',
-                       help='Path to data directory')
+                       help='Path to data directory (expects lr/ and hr/)')
+    # Test split options (fixed LR=48, multiple HR resolutions)
+    parser.add_argument('--test-root', default=None,
+                       help='Path to test split root (expects lr48/ and hr{H}_{analytic|fem}/)')
+    parser.add_argument('--test-hr-kind', default='analytic', choices=['analytic', 'fem'],
+                       help='Which HR to compare against in test mode')
+    parser.add_argument('--test-hr-size', type=int, default=None,
+                       help='Target HR size H (e.g., 96, 192, 288, 384) for test mode')
+    parser.add_argument('--test-scale', type=int, default=None,
+                       help='Alternative to --test-hr-size; H will be 48 * scale')
     parser.add_argument('--sample-ids', nargs='+', type=int, default=[0, 1, 2, 3, 4],
                        help='Sample IDs to visualize')
     parser.add_argument('--output-dir', default='./results/inference',
@@ -244,11 +289,21 @@ def main():
 
     # Load model
     print(f"Loading model from: {args.checkpoint}")
-    model = load_model(args.checkpoint)
+    model, cfg = load_model(args.checkpoint)
     print(f"Model loaded successfully")
 
     # Get model name from checkpoint path
     model_name = os.path.basename(os.path.dirname(args.checkpoint))
+
+    # Determine dataset mode
+    use_test_mode = args.test_root is not None
+
+    # Validate test mode arguments
+    test_hr_size = None
+    if use_test_mode:
+        if (args.test_hr_size is None) and (args.test_scale is None):
+            raise ValueError('In test mode, specify either --test-hr-size or --test-scale')
+        test_hr_size = args.test_hr_size if args.test_hr_size is not None else int(48 * args.test_scale)
 
     # Run inference on multiple samples
     all_mses = []
@@ -265,15 +320,22 @@ def main():
         print(f"{'='*60}")
 
         # Load data
-        lr, hr = load_sample(args.data_root, sample_id)
-        print(f"LR shape: {lr.shape}, HR shape: {hr.shape}")
+        if use_test_mode:
+            lr, hr = load_test_sample(args.test_root, sample_id, test_hr_size, args.test_hr_kind)
+            print(f"(test) LR shape: {lr.shape}, HR({args.test_hr_kind}) shape: {hr.shape}")
+            target_resolution = (test_hr_size, test_hr_size)
+        else:
+            lr, hr = load_sample(args.data_root, sample_id)
+            print(f"LR shape: {lr.shape}, HR shape: {hr.shape}")
+            target_resolution = hr.shape[-2:]
 
-        # Infer at HR resolution
-        hr_resolution = hr.shape[-2:]
-        pred = infer_at_resolution(model, lr, hr_resolution, device=args.device)
+        # Infer at target resolution
+        pred = infer_at_resolution(model, lr, target_resolution, device=args.device, config_dict=cfg)
 
         # Visualize comparison
-        save_path = os.path.join(args.output_dir, f'{model_name}_sample{sample_id:03d}_comparison.png')
+        suffix = 'test' if use_test_mode else 'val'
+        hr_tag = f'{args.test_hr_kind}_{test_hr_size}' if use_test_mode else f'{target_resolution[0]}'
+        save_path = os.path.join(args.output_dir, f'{model_name}_{suffix}_hr{hr_tag}_sample{sample_id:03d}_comparison.png')
         metrics = visualize_comparison(lr, hr, pred, save_path)
         all_maes.append(metrics['model_mae'])
         all_mses.append(metrics['model_mse'])
@@ -284,7 +346,7 @@ def main():
         all_ids.append(sample_id)
 
         # Visualize line profiles
-        profile_path = os.path.join(args.output_dir, f'{model_name}_sample{sample_id:03d}_profiles.png')
+        profile_path = os.path.join(args.output_dir, f'{model_name}_{suffix}_hr{hr_tag}_sample{sample_id:03d}_profiles.png')
         visualize_line_profiles(lr, hr, pred, profile_path)
 
     # Summary statistics

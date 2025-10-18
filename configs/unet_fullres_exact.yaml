@@ -1,0 +1,62 @@
+# Exact 2D adaptation of successful 1D U-Net
+# This is the most faithful port of the architecture that achieved 10^-9 MSE
+
+train_dataset:
+  dataset:
+    name: fem-paired-npy
+    args:
+      root: /cluster/home/tawal01/ASR/2025-10-10-ASR/data/fem_sr_analytic_paired_lr92/train
+  wrapper:
+    name: sr-implicit-paired
+    args:
+      inp_size: 48
+      augment: false  # No augmentation for maximum precision
+      sample_q: 4096  # Still sample for compatibility, but model processes full res
+  batch_size: 8  # Can use larger batch since no INR decoder
+
+val_dataset:
+  dataset:
+    name: fem-paired-npy
+    args:
+      root: /cluster/home/tawal01/ASR/2025-10-10-ASR/data/fem_sr_analytic_paired_lr92/val
+  wrapper:
+    name: sr-implicit-paired
+    args:
+      inp_size: 48
+      sample_q: 4096
+  batch_size: 8
+
+model:
+  name: unet-fullres-exact
+  args:
+    base_channels: 32  # Same as successful 1D model
+    num_levels: 4      # Same structure as 1D
+
+optimizer:
+  name: adam
+  args:
+    lr: 1.0e-3  # Same as successful 1D training
+
+# Training schedule - exactly like 1D success
+epoch_max: 500
+epoch_val: 1
+
+# Same LR schedule as 1D
+reduce_lr_on_plateau:
+  mode: min
+  factor: 0.5
+  patience: 20
+  threshold: 1.0e-6
+  min_lr: 1.0e-7
+  cooldown: 5
+  verbose: true
+
+early_stopping_patience: 50
+
+# Critical settings from 1D success
+use_residual: true  # Model internally adds to bicubic, so train as residual
+loss: mse_double    # Double precision for numerical accuracy
+grad_clip: 1.0
+
+# High-precision execution: run model and data in float64
+use_model_double: true

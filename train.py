@@ -45,6 +45,9 @@ def make_data_loaders():
 
 def prepare_training():
     model = models.make(config['model']).cuda()
+    # Optionally run the entire forward path in float64 for high-precision training
+    if bool(config.get('use_model_double', False)):
+        model = model.double()
     optimizer = utils.make_optimizer(model.parameters(), config['optimizer'])
     epoch_start = 1
 
@@ -85,16 +88,19 @@ def train(train_loader, model, optimizer):
     use_residual = bool(config.get('use_residual', False))
     loss_type = config.get('loss', 'l1')  # 'l1' or 'mse_double'
     train_loss = utils.Averager()
+    model_is_double = next(model.parameters()).dtype == torch.float64
 
     for batch in tqdm(train_loader, leave=False, desc='train'):
         for k, v in batch.items():
             batch[k] = v.cuda()
+            if model_is_double and isinstance(batch[k], torch.Tensor) and batch[k].dtype.is_floating_point:
+                batch[k] = batch[k].double()
 
         pred = model(batch['inp'], batch['coord'], batch.get('cell'), batch.get('scale'))  # (B,Q,1)
         gt = batch['gt']
 
         if use_residual:
-            # Compute bicubic baseline at query coords and subtract from both
+            # Compute bicubic baseline at query coords; train network to predict residual only
             scale = batch.get('scale')
             # Ensure batch vector shape
             if scale is None:
@@ -102,12 +108,15 @@ def train(train_loader, model, optimizer):
             if scale.dim() == 0:
                 scale = scale.view(1).repeat(pred.shape[0])
             baseline = bicubic_query_at_coords(batch['inp'], batch['coord'], scale)
-            pred = pred - baseline
             gt = gt - baseline
 
         # Loss
         if loss_type == 'mse_double':
-            loss = F.mse_loss(pred.double(), gt.double())
+            # If model runs in double, tensors are already float64
+            if model_is_double:
+                loss = F.mse_loss(pred, gt)
+            else:
+                loss = F.mse_loss(pred.double(), gt.double())
         else:
             loss = nn.functional.l1_loss(pred, gt)
         train_loss.add(loss.item())
@@ -128,6 +137,7 @@ def evaluate(val_loader, model):
     model.eval()
     use_residual = bool(config.get('use_residual', False))
     loss_type = config.get('loss', 'l1')
+    model_is_double = next(model.parameters()).dtype == torch.float64
 
     val_loss = utils.Averager()
 
@@ -135,6 +145,8 @@ def evaluate(val_loader, model):
         for batch in tqdm(val_loader, leave=False, desc='val'):
             for k, v in batch.items():
                 batch[k] = v.cuda()
+                if model_is_double and isinstance(batch[k], torch.Tensor) and batch[k].dtype.is_floating_point:
+                    batch[k] = batch[k].double()
 
             pred = model(batch['inp'], batch['coord'], batch.get('cell'), batch.get('scale'))
             gt = batch['gt']
@@ -144,14 +156,17 @@ def evaluate(val_loader, model):
                 if scale.dim() == 0:
                     scale = scale.view(1).repeat(pred.shape[0])
                 baseline = bicubic_query_at_coords(batch['inp'], batch['coord'], scale)
-                pred_for_loss = pred - baseline
+                pred_for_loss = pred
                 gt_for_loss = gt - baseline
             else:
                 pred_for_loss = pred
                 gt_for_loss = gt
 
             if loss_type == 'mse_double':
-                loss = F.mse_loss(pred_for_loss.double(), gt_for_loss.double())
+                if model_is_double:
+                    loss = F.mse_loss(pred_for_loss, gt_for_loss)
+                else:
+                    loss = F.mse_loss(pred_for_loss.double(), gt_for_loss.double())
             else:
                 loss = nn.functional.l1_loss(pred_for_loss, gt_for_loss)
             val_loss.add(loss.item())

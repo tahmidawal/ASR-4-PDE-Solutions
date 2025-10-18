@@ -1,0 +1,61 @@
+# Configuration for Poisson U-Net applied to ASR super-resolution
+# This uses the exact architecture that achieved 3e-9 MSE on 2D Poisson equations
+
+train_dataset:
+  dataset:
+    name: fem-paired-npy
+    args:
+      root: /cluster/home/tawal01/ASR/2025-10-10-ASR/data/fem_sr_analytic_paired_lr92/train
+  wrapper:
+    name: sr-implicit-paired
+    args:
+      inp_size: 48      # Low-resolution input size
+      augment: false    # No augmentation for initial testing
+      sample_q: 4096    # Query points for evaluation
+  batch_size: 16        # Can adjust based on GPU memory
+
+val_dataset:
+  dataset:
+    name: fem-paired-npy
+    args:
+      root: /cluster/home/tawal01/ASR/2025-10-10-ASR/data/fem_sr_analytic_paired_lr92/val
+  wrapper:
+    name: sr-implicit-paired
+    args:
+      inp_size: 48
+      sample_q: 4096
+  batch_size: 16
+
+model:
+  name: poisson-unet-asr  # ASR-compatible version
+  args:
+    base_channels: 32      # Same as successful Poisson solver (achieved 3e-9 MSE)
+    num_levels: 4          # Same depth as Poisson solver
+    kernel_size: 3
+    padding_mode: reflect  # Good for PDE boundaries
+
+optimizer:
+  name: adam
+  args:
+    lr: 1.0e-4  # Conservative learning rate based on Poisson experience
+
+# Training schedule from successful Poisson solver
+epoch_max: 300
+epoch_val: 1
+
+# Learning rate scheduling (same as Poisson solver)
+reduce_lr_on_plateau:
+  mode: min
+  factor: 0.5
+  patience: 20
+  threshold: 1.0e-6
+  min_lr: 1.0e-7
+  cooldown: 5
+  verbose: false
+
+early_stopping_patience: 50
+
+# Use same loss strategy as Poisson solver
+use_residual: false  # Learn full solution directly
+loss: mse           # MSE loss worked well for Poisson
+grad_clip: 1.0      # Gradient clipping for stability

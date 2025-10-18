@@ -140,7 +140,8 @@ def generate_sample(out_root: str, sample_idx: int, class_name: str, params: Dic
 
 
 def generate_split(out_root: str, num_samples: int, hr_size: int, scales: list[int], seed: int,
-                   hr_by_fem: bool = False, normalize_m11: bool = True) -> None:
+                   hr_by_fem: bool = False, normalize_m11: bool = True,
+                   lr_size_fixed: int | None = None) -> None:
     rng = np.random.default_rng(seed)
     solver = AnalyticalPoissonSolver()
 
@@ -152,12 +153,100 @@ def generate_split(out_root: str, num_samples: int, hr_size: int, scales: list[i
     for i, class_name in enumerate(class_cycle):
         params = sample_params(rng, class_name)
         scale = int(rng.choice(scales))
-        meta = generate_sample(out_root, i, class_name, params, hr_size, scale, solver, hr_by_fem, normalize_m11)
+        # If a fixed LR size is requested, derive HR size from LR and scale.
+        hr_size_local = hr_size if lr_size_fixed is None else int(lr_size_fixed * scale)
+        meta = generate_sample(out_root, i, class_name, params, hr_size_local, scale, solver, hr_by_fem, normalize_m11)
         metas.append(meta)
         print(f"[{i+1}/{num_samples}] class={class_name}, scale={scale}, hr_by_fem={hr_by_fem}, params={json.dumps(params)}")
 
     with open(os.path.join(out_root, 'meta.json'), 'w') as f:
         json.dump({'samples': metas}, f, indent=2)
+
+
+def generate_test_split(out_root: str, num_samples: int, lr_size_fixed: int, scales: list[int], seed: int,
+                        normalize_m11: bool = True, include_hr_fem: bool = True) -> None:
+    """Generate a test split with constant LR (FEM) and multiple HR resolutions.
+
+    Saves:
+      - LR (FEM) at lr_size_fixed → out_root/lr48/*.npy
+      - For each scale s:
+          HR analytic at H = lr_size_fixed * s → out_root/hr{H}_analytic/*.npy
+          HR FEM       at H = lr_size_fixed * s → out_root/hr{H}_fem/*.npy (if include_hr_fem)
+    All arrays are normalized to [-1, 1] using the analytic HR at the largest resolution
+    to keep a consistent scale for comparisons across resolutions.
+    """
+    rng = np.random.default_rng(seed)
+    solver = AnalyticalPoissonSolver()
+
+    os.makedirs(out_root, exist_ok=True)
+
+    # Prepare directories
+    lr_dir = os.path.join(out_root, f"lr{lr_size_fixed}")
+    os.makedirs(lr_dir, exist_ok=True)
+    # Always include scale 1 (H = lr_size_fixed) so losses at S=1 can be computed
+    hr_sizes = [int(lr_size_fixed * s) for s in scales]
+    if lr_size_fixed not in hr_sizes:
+        hr_sizes.append(lr_size_fixed)
+    hr_sizes_sorted = sorted(set(hr_sizes))
+    hr_dirs_analytic = {H: os.path.join(out_root, f"hr{H}_analytic") for H in hr_sizes_sorted}
+    hr_dirs_fem = {H: os.path.join(out_root, f"hr{H}_fem") for H in hr_sizes_sorted}
+    for H in hr_sizes_sorted:
+        os.makedirs(hr_dirs_analytic[H], exist_ok=True)
+        if include_hr_fem:
+            os.makedirs(hr_dirs_fem[H], exist_ok=True)
+
+    metas = []
+    for i in range(num_samples):
+        class_name = (DEFAULT_SCALES and 'single_sine')  # placeholder default; will be resampled below
+        # Balance classes similar to train/val
+        class_name = (['single_sine', 'sine_pairs', 'sine_superposition'][i % 3])
+        params = sample_params(rng, class_name)
+
+        # Compute normalization from analytic HR at the largest resolution
+        H_ref = max(hr_sizes_sorted)
+        u_hr_ref, f_hr_ref = eval_analytical(class_name, params, H_ref, solver)
+        umin = float(u_hr_ref.min()); umax = float(u_hr_ref.max())
+
+        def normalize(arr: np.ndarray) -> np.ndarray:
+            if not normalize_m11:
+                return arr
+            if abs(umax - umin) < 1e-12:
+                return np.zeros_like(arr)
+            return (2.0 * (arr - umin) / (umax - umin) - 1.0)
+
+        # Save LR FEM once (at fixed 48)
+        _, _, _ = make_grid(lr_size_fixed)
+        _, f_lr = eval_analytical(class_name, params, lr_size_fixed, solver)
+        u_lr_fem = solve_poisson_fem(f_lr)
+        u_lr_save = normalize(u_lr_fem)
+        np.save(os.path.join(lr_dir, f"{i:06d}.npy"), u_lr_save[None, ...].astype(np.float32))
+
+        # For each HR size, save analytic and FEM
+        for H in hr_sizes_sorted:
+            # Analytic HR
+            u_hr_analytic, f_hr = eval_analytical(class_name, params, H, solver)
+            u_hr_an_save = normalize(u_hr_analytic)
+            np.save(os.path.join(hr_dirs_analytic[H], f"{i:06d}.npy"), u_hr_an_save[None, ...].astype(np.float32))
+
+            # FEM HR (optional)
+            if include_hr_fem:
+                u_hr_fem = solve_poisson_fem(f_hr)
+                u_hr_fem_save = normalize(u_hr_fem)
+                np.save(os.path.join(hr_dirs_fem[H], f"{i:06d}.npy"), u_hr_fem_save[None, ...].astype(np.float32))
+
+        metas.append({
+            'id': i,
+            'class': class_name,
+            'params': params,
+            'lr_size': int(lr_size_fixed),
+            'hr_sizes': hr_sizes_sorted,
+            'normalize_m11': bool(normalize_m11)
+        })
+
+        print(f"[test {i+1}/{num_samples}] class={class_name}, params={json.dumps(params)}")
+
+    with open(os.path.join(out_root, 'meta.json'), 'w') as f:
+        json.dump({'samples': metas, 'lr_size': int(lr_size_fixed), 'hr_sizes': hr_sizes_sorted}, f, indent=2)
 
 
 def main():
@@ -167,13 +256,17 @@ def main():
                         help='Output root with train/ and val/ subfolders.')
     parser.add_argument('--num-train', type=int, default=2500, help='Number of training samples to generate.')
     parser.add_argument('--num-val', type=int, default=500, help='Number of validation samples to generate.')
-    parser.add_argument('--hr-size', type=int, default=384, help='HR grid size (must match training HR).')
+    parser.add_argument('--hr-size', type=int, default=384, help='HR grid size (used when lr-size-fixed is not set).')
     parser.add_argument('--scales', type=int, nargs='+', default=DEFAULT_SCALES,
                         help='Integer scales dividing HR (e.g., 2 3 4 6 8).')
     parser.add_argument('--seed', type=int, default=1234, help='Random seed base for reproducibility.')
     parser.add_argument('--normalize-m11', action='store_true', help='Normalize HR and LR to [-1,1] per sample.')
     parser.add_argument('--fast-demo', action='store_true', help='Generate a small demo set (e.g., 200/50).')
     parser.add_argument('--hr-by-fem', action='store_true', help='Solve HR with FEM from analytical source instead of using analytical HR solution.')
+    parser.add_argument('--lr-size-fixed', type=int, default=None,
+                        help='If set, keep LR size fixed (e.g., 48) and set HR size = LR * scale per sample.')
+    parser.add_argument('--num-test', type=int, default=0,
+                        help='If >0, also generate a test split with the given number of samples and multiple HR resolutions.')
 
     args = parser.parse_args()
 
@@ -181,10 +274,14 @@ def main():
         args.num_train = min(args.num_train, 200)
         args.num_val = min(args.num_val, 50)
 
-    # Validate scales
-    for s in args.scales:
-        if args.hr_size % s != 0:
-            raise ValueError(f"HR size {args.hr_size} must be divisible by scale {s}")
+    # Validate sizes/scales
+    if args.lr_size_fixed is None:
+        for s in args.scales:
+            if args.hr_size % s != 0:
+                raise ValueError(f"HR size {args.hr_size} must be divisible by scale {s}")
+    else:
+        if args.lr_size_fixed <= 0:
+            raise ValueError("lr-size-fixed must be a positive integer")
 
     # Create splits
     train_root = os.path.join(args.out_root, 'train')
@@ -193,10 +290,21 @@ def main():
     os.makedirs(val_root, exist_ok=True)
 
     print(f"Generating train split: {args.num_train} samples → {train_root}")
-    generate_split(train_root, args.num_train, args.hr_size, args.scales, args.seed, args.hr_by_fem, args.normalize_m11)
+    generate_split(train_root, args.num_train, args.hr_size, args.scales, args.seed,
+                   args.hr_by_fem, args.normalize_m11, lr_size_fixed=args.lr_size_fixed)
 
     print(f"\nGenerating val split: {args.num_val} samples → {val_root}")
-    generate_split(val_root, args.num_val, args.hr_size, args.scales, args.seed + 1, args.hr_by_fem, args.normalize_m11)
+    generate_split(val_root, args.num_val, args.hr_size, args.scales, args.seed + 1,
+                   args.hr_by_fem, args.normalize_m11, lr_size_fixed=args.lr_size_fixed)
+
+    # Optional: test split with multi-resolution outputs
+    if args.num_test and args.num_test > 0:
+        if args.lr_size_fixed is None:
+            raise ValueError("num-test requires --lr-size-fixed to be set (e.g., 48)")
+        test_root = os.path.join(args.out_root, 'test')
+        print(f"\nGenerating test split: {args.num_test} samples → {test_root}")
+        generate_test_split(test_root, args.num_test, args.lr_size_fixed, args.scales, args.seed + 2,
+                            normalize_m11=args.normalize_m11, include_hr_fem=True)
 
     print("\nDone.")
 

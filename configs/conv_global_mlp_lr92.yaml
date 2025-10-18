@@ -1,0 +1,53 @@
+train_dataset:
+  dataset:
+    name: fem-paired-npy
+    args:
+      root: /cluster/home/tawal01/ASR/2025-10-10-ASR/data/fem_sr_analytic_paired_lr92/train
+  wrapper:
+    name: sr-implicit-paired
+    args:
+      inp_size: 92
+      augment: true
+      sample_q: 4096
+  batch_size: 16
+
+val_dataset:
+  dataset:
+    name: fem-paired-npy
+    args:
+      root: /cluster/home/tawal01/ASR/2025-10-10-ASR/data/fem_sr_analytic_paired_lr92/val
+  wrapper:
+    name: sr-implicit-paired
+    args:
+      inp_size: 92
+      sample_q: 4096
+  batch_size: 16
+
+model:
+  name: conv-global-mlp
+  args:
+    hidden_dim: 128
+    use_scale: true
+
+optimizer:
+  name: adam
+  args:
+    lr: 1.0e-4
+
+epoch_max: 3000
+reduce_lr_on_plateau:
+  mode: min
+  factor: 0.5
+  patience: 20
+  threshold: 1.0e-6
+  min_lr: 1.0e-6
+  cooldown: 5
+  verbose: true
+
+epoch_val: 1
+early_stopping_patience: 50
+
+# Loss/Training options
+use_residual: true
+loss: mse_double
+grad_clip: 1.0

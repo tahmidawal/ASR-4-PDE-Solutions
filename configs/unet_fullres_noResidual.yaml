@@ -1,0 +1,58 @@
+# Full Resolution U-Net WITHOUT residual learning
+# This model learns the complete solution, not just the residual
+
+train_dataset:
+  dataset:
+    name: fem-paired-npy
+    args:
+      root: /cluster/home/tawal01/ASR/2025-10-10-ASR/data/fem_sr_analytic_paired_lr92/train
+  wrapper:
+    name: sr-implicit-paired
+    args:
+      inp_size: 48
+      augment: false
+      sample_q: 4096
+  batch_size: 8
+
+val_dataset:
+  dataset:
+    name: fem-paired-npy
+    args:
+      root: /cluster/home/tawal01/ASR/2025-10-10-ASR/data/fem_sr_analytic_paired_lr92/val
+  wrapper:
+    name: sr-implicit-paired
+    args:
+      inp_size: 48
+      sample_q: 4096
+  batch_size: 8
+
+model:
+  name: unet-fullres-fixed  # Use the fixed model that doesn't add residual internally
+  args:
+    base_channels: 32
+    num_levels: 4
+
+optimizer:
+  name: adam
+  args:
+    lr: 1.0e-3
+
+epoch_max: 500
+epoch_val: 1
+
+reduce_lr_on_plateau:
+  mode: min
+  factor: 0.5
+  patience: 20
+  threshold: 1.0e-6
+  min_lr: 1.0e-7
+  cooldown: 5
+  verbose: true
+
+early_stopping_patience: 50
+
+# CRITICAL: Turn OFF residual learning
+# The model will learn the full solution directly
+use_residual: false  # Model learns full solution, not residual
+loss: mse_double
+grad_clip: 1.0

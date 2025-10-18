@@ -101,11 +101,11 @@ class ConvGlobalMLP(nn.Module):
         coord_.clamp_(-1 + 1e-6, 1 - 1e-6)
 
         q_feat = F.grid_sample(
-            feat, coord_.flip(-1).unsqueeze(1), mode='nearest', align_corners=False
+            feat, coord_.flip(-1).unsqueeze(1), mode='bilinear', align_corners=False
         )[:, :, 0, :].permute(0, 2, 1)  # (B, Q, C)
 
         q_coord = F.grid_sample(
-            feat_coord, coord_.flip(-1).unsqueeze(1), mode='nearest', align_corners=False
+            feat_coord, coord_.flip(-1).unsqueeze(1), mode='bilinear', align_corners=False
         )[:, :, 0, :].permute(0, 2, 1)  # (B, Q, 2)
 
         rel_coord = coord - q_coord
@@ -172,10 +172,15 @@ class ConvGlobalMLPFourier(nn.Module):
     should help the network learn the spectral content directly.
     """
 
-    def __init__(self, hidden_dim=128, num_freqs=10, use_scale=True):
+    def __init__(self, hidden_dim=128, num_freqs=10, use_scale=True,
+                 use_cell=True, use_bicubic_input=True, scale_mapping: str = 's2'):
         super().__init__()
         self.use_scale = use_scale
         self.num_freqs = num_freqs
+        self.use_cell = use_cell
+        self.use_bicubic_input = use_bicubic_input
+        assert scale_mapping in ('s2', 'log2'), 'scale_mapping must be one of {s2, log2}'
+        self.scale_mapping = scale_mapping
 
         # Encoder
         self.encoder = nn.Sequential(
@@ -197,8 +202,12 @@ class ConvGlobalMLPFourier(nn.Module):
         # Fourier features: sin(x*freq), cos(x*freq) for each freq and each coord
         fourier_dim = 2 * 2 * num_freqs  # 2 coords × 2 (sin/cos) × num_freqs
         inr_input_dim = fourier_dim + hidden_dim
-        if use_scale:
-            inr_input_dim += 1
+        if self.use_cell:
+            inr_input_dim += 2  # rel cell (dx, dy) in normalized coords
+        if self.use_scale:
+            inr_input_dim += 1  # t embedding
+        if self.use_bicubic_input:
+            inr_input_dim += 1  # bicubic prior at query point
 
         self.inr = nn.Sequential(
             nn.Linear(inr_input_dim, 256),
@@ -239,7 +248,24 @@ class ConvGlobalMLPFourier(nn.Module):
         self.feat = self.encoder(inp).squeeze(-1).squeeze(-1)
         return self.feat
 
-    def query(self, coord, scale=None):
+    def _embed_scale(self, scale, batch_size: int, num_queries: int):
+        if scale is None or (not self.use_scale):
+            return None
+        # scale can be (B,) or (B, Q)
+        if scale.dim() == 1:
+            s = scale.unsqueeze(1).expand(batch_size, num_queries).unsqueeze(-1)
+        elif scale.dim() == 2:
+            s = scale.unsqueeze(-1)
+        else:
+            s = scale
+        if self.scale_mapping == 's2':
+            t = s ** 2
+        else:  # 'log2'
+            # clamp to avoid log(0)
+            t = torch.log2(torch.clamp(s, min=1e-6))
+        return t
+
+    def query(self, coord, scale=None, cell=None, bicubic_q=None):
         batch_size, num_queries, _ = coord.shape
 
         # Generate Fourier features
@@ -249,17 +275,15 @@ class ConvGlobalMLPFourier(nn.Module):
         feat = self.feat.unsqueeze(1).expand(batch_size, num_queries, -1)
 
         # Concatenate
-        inp = torch.cat([fourier_feat, feat], dim=-1)
-
-        if self.use_scale and scale is not None:
-            # Use diffusion time t = S^2
-            if scale.dim() == 1:
-                scale = (scale ** 2).unsqueeze(1).expand(batch_size, num_queries).unsqueeze(-1)
-            elif scale.dim() == 2:
-                scale = (scale ** 2).unsqueeze(-1)
-            else:
-                scale = scale ** 2
-            inp = torch.cat([inp, scale], dim=-1)
+        parts = [fourier_feat, feat]
+        if self.use_cell and (cell is not None):
+            parts.append(cell)
+        t = self._embed_scale(scale, batch_size, num_queries)
+        if t is not None:
+            parts.append(t)
+        if self.use_bicubic_input and (bicubic_q is not None):
+            parts.append(bicubic_q)
+        inp = torch.cat(parts, dim=-1)
 
         # Query INR
         inp_flat = inp.view(batch_size * num_queries, -1)
@@ -270,7 +294,29 @@ class ConvGlobalMLPFourier(nn.Module):
 
     def forward(self, inp, coord, cell=None, scale=None):
         self.gen_feat(inp)
-        return self.query(coord, scale)
+
+        bicubic_q = None
+        if self.use_bicubic_input and (scale is not None) and (cell is not None):
+            # Compute bicubic baseline at target resolution and sample at coord
+            # coord is on HR grid; use bilinear sampling on upsampled LR
+            B = inp.shape[0]
+            baselines = []
+            for i in range(B):
+                if scale.dim() == 0:
+                    s_i = int(scale.item())
+                elif scale.dim() == 1:
+                    s_i = int(scale[i].item())
+                else:  # (B, Q) not expected here; fallback to first query's scale
+                    s_i = int(scale[i, 0].item())
+                h_lr, w_lr = inp.shape[-2:]
+                h_hr, w_hr = h_lr * s_i, w_lr * s_i
+                up = F.interpolate(inp[i:i+1], size=(h_hr, w_hr), mode='bicubic', align_corners=False)
+                q = F.grid_sample(up, coord[i:i+1].flip(-1).unsqueeze(1), mode='bilinear', align_corners=False)[:, :, 0, :]
+                q = q.permute(0, 2, 1)  # (1, Q, 1)
+                baselines.append(q)
+            bicubic_q = torch.cat(baselines, dim=0)  # (B, Q, 1)
+
+        return self.query(coord, scale, cell, bicubic_q)
 
 
 @register('coord-only-mlp')

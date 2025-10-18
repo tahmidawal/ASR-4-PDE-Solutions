@@ -25,3 +25,9 @@ def make(model_spec, args=None, load_sd=False):
 
 # Import all model modules to trigger registration
 from . import simple_sr
+from . import unet_sr
+from . import unet_attention
+from . import unet_fullres
+from . import unet_fullres_fixed
+from . import poisson_unet
+from . import poisson_unet_asr

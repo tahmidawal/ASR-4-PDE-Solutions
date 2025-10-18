@@ -1,0 +1,68 @@
+# Enhanced U-Net Configuration for Higher Accuracy
+# Targeting 10^-8 MSE accuracy
+
+train_dataset:
+  dataset:
+    name: fem-paired-npy
+    args:
+      root: /cluster/home/tawal01/ASR/2025-10-10-ASR/data/fem_sr_analytic_paired_lr92/train
+  wrapper:
+    name: sr-implicit-paired
+    args:
+      inp_size: 48  # Keep same for now
+      augment: true
+      sample_q: 8192  # Double the sample points for better coverage
+  batch_size: 4  # Reduced further due to larger model
+
+val_dataset:
+  dataset:
+    name: fem-paired-npy
+    args:
+      root: /cluster/home/tawal01/ASR/2025-10-10-ASR/data/fem_sr_analytic_paired_lr92/val
+  wrapper:
+    name: sr-implicit-paired
+    args:
+      inp_size: 48
+      sample_q: 8192
+  batch_size: 4
+
+model:
+  name: unet-sr
+  args:
+    base_channels: 64  # DOUBLED from 32
+    num_levels: 5      # INCREASED from 4 (48→24→12→6→3)
+    kernel_size: 3
+    use_scale: true
+    use_fourier: true  # Enable Fourier features
+    num_fourier_freqs: 16  # More frequencies
+    padding_mode: reflect
+
+optimizer:
+  name: adam
+  args:
+    lr: 5.0e-4  # Start lower to avoid instability
+
+# Training schedule
+epoch_max: 1000  # Much longer training
+epoch_val: 1
+
+# More aggressive learning rate reduction
+reduce_lr_on_plateau:
+  mode: min
+  factor: 0.5
+  patience: 15  # Reduced patience
+  threshold: 1.0e-7  # Smaller threshold
+  min_lr: 1.0e-8  # Can go even lower
+  cooldown: 5
+  verbose: true
+
+# Longer patience
+early_stopping_patience: 100
+
+# Loss and training options
+use_residual: true
+loss: mse_double
+grad_clip: 1.0
+
+# Additional options for better convergence
+# weight_decay: 1.0e-6  # Small weight decay for regularization

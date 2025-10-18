@@ -1,0 +1,61 @@
+# U-Net with Attention for High-Precision Super-Resolution
+# Uses attention mechanisms and deeper INR for 10^-8 accuracy target
+
+train_dataset:
+  dataset:
+    name: fem-paired-npy
+    args:
+      root: /cluster/home/tawal01/ASR/2025-10-10-ASR/data/fem_sr_analytic_paired_lr92/train
+  wrapper:
+    name: sr-implicit-paired
+    args:
+      inp_size: 48
+      augment: false  # Disable augmentation for higher precision
+      sample_q: 16384  # 4x more samples for better coverage
+  batch_size: 2  # Very small due to large model
+
+val_dataset:
+  dataset:
+    name: fem-paired-npy
+    args:
+      root: /cluster/home/tawal01/ASR/2025-10-10-ASR/data/fem_sr_analytic_paired_lr92/val
+  wrapper:
+    name: sr-implicit-paired
+    args:
+      inp_size: 48
+      sample_q: 16384
+  batch_size: 2
+
+model:
+  name: unet-attention
+  args:
+    base_channels: 64
+    num_levels: 5
+    use_attention: true
+
+optimizer:
+  name: adam
+  args:
+    lr: 2.0e-4  # Conservative start
+    weight_decay: 1.0e-6
+
+# Very long training
+epoch_max: 2000
+epoch_val: 1
+
+# Aggressive LR reduction
+reduce_lr_on_plateau:
+  mode: min
+  factor: 0.5
+  patience: 10
+  threshold: 1.0e-8
+  min_lr: 1.0e-9
+  cooldown: 5
+  verbose: true
+
+early_stopping_patience: 200
+
+# Critical for high precision
+use_residual: true
+loss: mse_double
+grad_clip: 0.5  # Tighter clipping for stability

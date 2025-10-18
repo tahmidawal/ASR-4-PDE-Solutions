@@ -1,0 +1,55 @@
+# Deep Full Resolution U-Net with 5 levels
+# Designed for 48x48 patches with deeper processing
+
+train_dataset:
+  dataset:
+    name: fem-paired-npy
+    args:
+      root: /cluster/home/tawal01/ASR/2025-10-10-ASR/data/fem_sr_analytic_paired_lr92/train
+  wrapper:
+    name: sr-implicit-paired
+    args:
+      inp_size: 48
+      augment: false
+      sample_q: 4096
+  batch_size: 6  # Slightly smaller due to deeper model
+
+val_dataset:
+  dataset:
+    name: fem-paired-npy
+    args:
+      root: /cluster/home/tawal01/ASR/2025-10-10-ASR/data/fem_sr_analytic_paired_lr92/val
+  wrapper:
+    name: sr-implicit-paired
+    args:
+      inp_size: 48
+      sample_q: 4096
+  batch_size: 6
+
+model:
+  name: unet-fullres-deep
+  args: {}  # Uses default args from class
+
+optimizer:
+  name: adam
+  args:
+    lr: 1.0e-3
+
+# Longer training for deeper model
+epoch_max: 600
+epoch_val: 1
+
+reduce_lr_on_plateau:
+  mode: min
+  factor: 0.5
+  patience: 20
+  threshold: 1.0e-7
+  min_lr: 1.0e-8
+  cooldown: 5
+  verbose: true
+
+early_stopping_patience: 60
+
+use_residual: false
+loss: mse_double
+grad_clip: 1.0
